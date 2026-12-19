@@ -4,6 +4,7 @@ import {
   pozicaj, splat, splatDlh, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
+import { zapni, vypni } from './hudba.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -78,6 +79,18 @@ $('btn-losuj').addEventListener('click', () => {
   }).join('');
   ukaz('losovanie');
 });
+// hudba: zvuk smie začať až po kliknutí; voľba sa pamätá v prehliadači
+let hudba = true;
+try { hudba = localStorage.getItem('vzk-hudba') !== '0'; } catch { /* bez úložiska */ }
+const kresliHudbu = () => { $('btn-hudba').setAttribute('aria-pressed', hudba); $('btn-hudba').classList.toggle('vyp', !hudba); };
+$('btn-hudba').addEventListener('click', () => {
+  hudba = !hudba; kresliHudbu();
+  try { localStorage.setItem('vzk-hudba', hudba ? '1' : '0'); } catch { /* nič */ }
+  hudba && !$('hra').hidden ? zapni() : vypni();
+});
+kresliHudbu();
+for (const id of ['btn-start', 'btn-pokracuj']) $(id).addEventListener('click', () => { if (hudba) zapni(); });
+
 $('btn-start').addEventListener('click', () => { ukaz('hra'); hraj(); });
 $('btn-pokracuj').addEventListener('click', () => {
   try { g = JSON.parse(localStorage.getItem(ULOZENIE)); } catch { return; }

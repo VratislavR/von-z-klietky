@@ -71,6 +71,7 @@ npm start     # http://localhost:8000 (cez file:// sa moduly nenačítajú)
 | `js/engine.js` | pravidlá, banka, bankrot, bodovanie, počítačový hráč – bez DOM |
 | `js/ui.js` | obrazovky, doska, figúrky, rozvaha, dialógy |
 | `js/skrecok.js` | SVG škrečka |
+| `js/hudba.js` | podmazová hudba generovaná vo Web Audio (bez zvukových súborov) |
 | `js/data.js` | profesie a karty |
 | `test/engine.test.mjs` | testy a kalibrácia |
 | `navrhy.html` | pôvodné 4 návrhy dizajnu |

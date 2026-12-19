@@ -182,3 +182,8 @@ dialog .btns .btn { flex: 1 1 auto; }
 .leg { display: inline-flex; align-items: center; gap: .35rem; margin-right: .75rem; font-weight: 700; }
 .leg::before { content: ''; width: 18px; height: 6px; border-radius: 3px; background: var(--pc); }
 .debrief li { margin-bottom: .4rem; }
+
+/* tlačidlo hudby */
+.top { gap: .5rem; }
+.hudba { margin-left: auto; }
+.hudba.vyp { opacity: .55; text-decoration: line-through; }
