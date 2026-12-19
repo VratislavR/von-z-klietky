@@ -4,7 +4,7 @@ import {
   pozicaj, splat, splatDlh, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
-import { zapni, vypni } from './hudba.js';
+import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -79,15 +79,21 @@ $('btn-losuj').addEventListener('click', () => {
   }).join('');
   ukaz('losovanie');
 });
-// hudba: zvuk smie začať až po kliknutí; voľba sa pamätá v prehliadači
-let hudba = true;
-try { hudba = localStorage.getItem('vzk-hudba') !== '0'; } catch { /* bez úložiska */ }
+// hudba: zvuk smie začať až po kliknutí; voľby sa pamätajú v prehliadači
+const pamat = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+let hudba = pamat('vzk-hudba') !== '0';
+$('styl-hudby').innerHTML = Object.entries(STYLY).map(([k, s]) => `<option value="${k}">${s.nazov}</option>`).join('');
+$('styl-hudby').value = STYLY[pamat('vzk-styl')] ? pamat('vzk-styl') : 'marimba';
+$('hlasitost').value = pamat('vzk-hlasitost') ?? 60;
+nastavStyl($('styl-hudby').value);
+nastavHlasitost($('hlasitost').value / 100);
 const kresliHudbu = () => { $('btn-hudba').setAttribute('aria-pressed', hudba); $('btn-hudba').classList.toggle('vyp', !hudba); };
 $('btn-hudba').addEventListener('click', () => {
-  hudba = !hudba; kresliHudbu();
-  try { localStorage.setItem('vzk-hudba', hudba ? '1' : '0'); } catch { /* nič */ }
-  hudba && !$('hra').hidden ? zapni() : vypni();
+  hudba = !hudba; kresliHudbu(); pamat('vzk-hudba', hudba ? '1' : '0');
+  hudba ? zapni() : vypni();
 });
+$('styl-hudby').addEventListener('change', e => { nastavStyl(e.target.value); pamat('vzk-styl', e.target.value); if (hudba) zapni(); });
+$('hlasitost').addEventListener('input', e => { nastavHlasitost(e.target.value / 100); pamat('vzk-hlasitost', e.target.value); });
 kresliHudbu();
 for (const id of ['btn-start', 'btn-pokracuj']) $(id).addEventListener('click', () => { if (hudba) zapni(); });
 
@@ -367,6 +373,8 @@ function efektyPre(druh, ctx) {
   if (druh === 'vyplata' && ctx.suma < 0) return ['tras'];
   return FX[druh] || [];
 }
+const ZVUK_EFEKTU = { konfety: 'zvonky', mince: 'mince', srdce: 'srdce', dazd: 'smutny', tras: 'bzuk' };
+const zvukPre = (druh, efekty) => (druh === 'lotto' || druh === 'von' ? 'fanfara' : ZVUK_EFEKTU[efekty.find(e => e !== 'tras') || efekty[0]]);
 const FARBY_KONFIET = ['#e03131', '#fcc419', '#2f9e44', '#1c7ed6', '#d6336c', '#7048e8'];
 function fx(druhy) {
   if (!druhy.length || !animujem()) return;
@@ -398,7 +406,7 @@ const io = {
     let obsah = kartaHtml(druh, { ...ctx, p });
     if (!obsah) { const [n, t, typ] = TEXTY[druh] || [druh, '', 'P']; obsah = `<div class="karta" data-t="${typ}"><h2 id="dlg-nazov">${n}</h2><p>${t}</p></div>`; }
     const okno = dialog(p, obsah, moznosti);
-    fx(efektyPre(druh, ctx));
+    const ef = efektyPre(druh, ctx); fx(ef); zvuk(zvukPre(druh, ef));
     const v = await okno;
     return v;
   },
@@ -407,10 +415,11 @@ const io = {
     const obsah = kartaHtml(druh, { ...ctx, p });
     if (!obsah) return;
     const okno = p.ai ? dialog(p, obsah, [], 1700) : dialog(p, obsah, ['OK']);
-    fx(efektyPre(druh, ctx));
+    const ef = efektyPre(druh, ctx); fx(ef); zvuk(zvukPre(druh, ef));
     await okno;
   },
   async kocky(p, kocky) {
+    zvuk('kocka');
     for (let i = 0; i < 7; i++) {
       posledneKocky = kocky.map(() => 1 + Math.floor(Math.random() * 6)); kresliStred();
       document.querySelectorAll('#stred .kocka').forEach(k => k.classList.add('kotula'));

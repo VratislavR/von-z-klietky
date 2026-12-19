@@ -185,5 +185,8 @@ dialog .btns .btn { flex: 1 1 auto; }
 
 /* tlačidlo hudby */
 .top { gap: .5rem; }
-.hudba { margin-left: auto; }
-.hudba.vyp { opacity: .55; text-decoration: line-through; }
+.zvuk { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
+.zvuk select { width: auto; min-height: 40px; padding: .2rem .5rem; }
+.zvuk input[type=range] { width: 100px; min-height: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
+#btn-hudba.vyp { opacity: .55; text-decoration: line-through; }
+@media (max-width: 700px) { .zvuk { margin-left: 0; } .zvuk input[type=range] { width: 70px; } }
