@@ -53,6 +53,8 @@ function klietka() {
     <circle cx="100" cy="100" r="88" class="obruc"/>`;
 }
 
+const zostava = n => (n === 1 ? 'Zostáva 1 mreža' : n >= 2 && n <= 4 ? `Zostávajú ${n} mreže` : `Zostáva ${n} mreží`);
+
 function nastav(k) {
   $('koef').value = k;
   $('koef-hodnota').textContent = Number(k).toFixed(2).replace('.', ',');
@@ -61,7 +63,7 @@ function nastav(k) {
   $('klietka').classList.toggle('von', von);
   $('popis').textContent = von
     ? 'Dvierka sú otvorené – pasívny príjem pokryje všetky výdavky. Škrečok je von z klietky!'
-    : `Každá investícia odstráni ďalšiu mrežu. Zostáva ${document.querySelectorAll('.mreza:not(.prec)').length} mreží + dvierka.`;
+    : `Každá investícia odstráni ďalšiu mrežu. ${zostava(document.querySelectorAll('.mreza:not(.prec)').length)} + dvierka.`;
 }
 
 $('fig').innerHTML = skrecok('#e03131', false);
