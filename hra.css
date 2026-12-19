@@ -85,8 +85,8 @@ body:has(#hra:not([hidden])) .foot { display: none; }
 .zalozky { display: flex; gap: .35rem; flex: none; margin-bottom: .6rem; }
 .zalozky button { flex: 1; min-height: 44px; border: 0; border-radius: 16px; cursor: pointer; background: var(--surface); color: var(--fg); font: 700 .92rem var(--font-h); box-shadow: inset 0 -3px 0 #0000001a; }
 .zalozky button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
-.udalost { margin: 0; max-width: 86%; font-size: .8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (max-height: 760px) { .board.ring .center .title { display: none; } }
+.udalost { margin: 0; max-width: 88%; font-size: clamp(.78rem, 1.1vw, .95rem); line-height: 1.3; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+@media (max-height: 820px) { .board.ring .center .title { display: none; } }
 
 /* efekty udalostí */
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; pointer-events: none; overflow: hidden; }
@@ -98,9 +98,13 @@ body:has(#hra:not([hidden])) .foot { display: none; }
 @keyframes pad { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 105vh) rotate(var(--r)); } }
 dialog[open].tras { animation: vyskoc .25s cubic-bezier(.2, .8, .3, 1.3), tras .5s .25s; }
 @keyframes tras { 15%, 85% { transform: translateX(-3px); } 30%, 70% { transform: translateX(6px); } 45%, 55% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
-.board.ring .center { gap: .3rem; padding: 6%; }
+.board.ring .center { gap: .35rem; padding: 4% 7%; inset: 24%; }
+.board.ring .center > * { flex: none; }
+/* čitateľné popisky políčok: hrubé písmo s jemným obrysom */
+.board.ring .seg text { font-weight: 800; letter-spacing: .01em; paint-order: stroke; stroke: #0000004d; stroke-width: 3px; stroke-linejoin: round; }
+.board.ring .seg[data-t="V"] text, .board.ring .seg[data-t="L"] text { stroke: #ffffff80; }
 .board.ring .center .title { font-size: clamp(.9rem, 3.2vw, 2rem); }
-.board.ring .center .logo.big { width: clamp(36px, 16%, 110px); }
+.board.ring .center .logo.big { width: clamp(32px, 13%, 96px); }
 .seg { cursor: default; }
 
 .figurky { position: absolute; inset: 0; pointer-events: none; }

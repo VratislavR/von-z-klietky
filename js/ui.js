@@ -118,7 +118,9 @@ function ukaz(obrazovka) {
 }
 
 // ================= 3. hra =================
-const R_VON = 495, R_DNU = 380, STRED = 500;
+const R_VON = 495, R_DNU = 355, STRED = 500;
+// písmo na políčku: čo najväčšie, aby sa dlhý názov ešte zmestil do šírky pásu
+const velkostPisma = text => Math.min(24, Math.round((R_VON - R_DNU - 14) / (0.56 * text.length)));
 const bod = (r, uhol) => [STRED + r * Math.cos(uhol * Math.PI / 180), STRED + r * Math.sin(uhol * Math.PI / 180)];
 const uholPola = i => -90 + (i + 0.5) * 360 / DOSKA.length;
 
@@ -130,7 +132,7 @@ function kresliDosku() {
     const [tx, ty] = bod((R_VON + R_DNU) / 2, am), otoc = am > 90 && am < 270 ? 180 : 0;
     return `<g class="seg" data-t="${t === 'O' ? 'O' : t}" data-i="${i}"><title>${i + 1}. ${POLIA[t]}</title>
       <path d="M${x0} ${y0}A${R_VON} ${R_VON} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${R_DNU} ${R_DNU} 0 0 0 ${x3} ${y3}Z"/>
-      <text x="${tx}" y="${ty}" transform="rotate(${am + otoc} ${tx} ${ty})">${POLIA[t]}</text></g>`;
+      <text x="${tx}" y="${ty}" font-size="${velkostPisma(POLIA[t])}" transform="rotate(${am + otoc} ${tx} ${ty})">${POLIA[t]}</text></g>`;
   }).join('');
   $('board').innerHTML = `<svg viewBox="0 0 1000 1000" role="img" aria-label="Herná dráha, 56 polí">${polia}</svg>
     <div class="center" id="stred"></div><div class="figurky" id="figurky"></div>`;
@@ -165,7 +167,7 @@ function kresliStred() {
     <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
     <p class="udalost">${esc(g.log.at(-1) || '')}</p>
     ${mozeHodit ? `<button class="btn primary big" id="btn-hod">Hodiť kockou${p.dveKocky ? 'mi' : ''}</button>` : ''}
-    ${faza === 'koniec' ? '<button class="btn primary big" id="btn-koniec">Ukončiť ťah</button><small class="muted">Ešte môžeš splatiť dlh alebo si požičať v banke.</small>' : ''}`;
+    ${faza === 'koniec' ? '<button class="btn primary big" id="btn-koniec" title="Pred ukončením ešte môžeš splatiť dlh, požičať si alebo uzavrieť poistenie">Ukončiť ťah</button>' : ''}`;
   ($('btn-hod') || $('btn-koniec'))?.focus({ preventScroll: true });
 }
 
@@ -173,11 +175,11 @@ function kresliHracov() {
   $('rohy').innerHTML = g.hraci.map((p, i) => {
     const k = koef(p);
     return `<li class="roh r${i}${i === g.na ? ' active' : ''}">
-      <span class="kruh" title="Koeficient slobody ${fmtK(k)} – kruh sa naplní pri 1,00">
+      <span class="kruh" role="img" aria-label="Koeficient slobody ${fmtK(k)}" title="Koeficient slobody ${fmtK(k)} – kruh sa naplní pri 1,00">
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="dno"/><circle cx="32" cy="32" r="28" class="plny" pathLength="100" stroke-dasharray="${Math.min(100, k * 100).toFixed(1)} 100"/></svg>
         <span class="mini-fig">${fig(p)}</span></span>
       <div><strong>${esc(p.meno)}${p.ai ? ' <small class="tag">PC</small>' : ''}</strong><small class="muted">${esc(p.prof)}</small>
-        <span class="suma">${eur(p.hotovost)} <small>· koef. ${fmtK(k)}</small></span></div></li>`;
+        <span class="suma">${eur(p.hotovost)}</span></div></li>`;
   }).join('');
   if (zalozka === 'dennik') kresliRozvahu();
 }
