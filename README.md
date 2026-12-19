@@ -105,6 +105,16 @@ podiel v samoobslužnej autoumyvárni, nabíjačka pre elektromobily, prenájom 
 automat na kvety pri nemocnici, požičovňa svadobnej výzdoby a skladová bunka na prenájom (nízky, ale bezpečný výnos).
 **Fotovoltika na strechu rodičov** je zámerne zlá karta: elektrinu ušetria rodičia, hráč platí 15 € mesačne a panely strácajú 8 % hodnoty ročne.
 
+## Generované príležitosti a životné otázky
+
+- **Polovica príležitostí sa generuje:** byty v 12 slovenských mestách (cena a nájom za m², stav bytu, hypotéka 80 % a náklady v cashflow –
+  v drahých mestách preto často vychádzajú do mínusu) a 12 typov vedľajších biznisov s realistickým výnosom (asi každý desiaty zámerne zlý).
+  Ak hráč vytiahne kartu, ktorú už vlastní a druhýkrát kúpiť nemôže, vytiahne sa iná.
+- **Dieťa:** hra sa s partnerom pýta každé 3 roky od 26 do 40. Dieťa stojí ~250 €/mes., daňový bonus ~100 €/mes., osamostatní sa po 24 rokoch.
+- **Bývanie:** v 25 a potom každých 5 rokov od 30 do 60 – kúpa bytu alebo rodinného domu, majiteľ bytu ho môže vymeniť za dom.
+- Majiteľ bytu nedostane extra výdaje „kaucia“ a „sťahovanie do podnájmu“.
+- Počítačový hráč berie dieťa a bývanie len vtedy, keď ich cashflow utiahne.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.

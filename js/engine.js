@@ -197,15 +197,15 @@ function efekt(g, p, ef, nazov) {
   if (ef.trinasty) p.hotovost += p.mzda;
   if (ef.mzda) p.mzda += ef.mzda;
   if (ef.zivot) p.zivot = Math.max(0, p.zivot + ef.zivot);
-  if (ef.deti) { p.deti += ef.deti; if (ef.deti > 0) p.pocetDeti = (p.pocetDeti || 0) + 1; }
+  if (ef.deti) { p.deti += ef.deti; if (ef.deti > 0) { p.pocetDeti = (p.pocetDeti || 0) + 1; (p.detiRoky ||= []).push(rok(g)); } }
   if (ef.kurz) (p.kurzy ||= []).push(ef.kurz);
   if (ef.dlh) p.dlhy.push({ urok: 0.08, ...ef.dlh });
   if (ef.najom) p.najom = Math.max(0, p.najom + ef.najom);
   if (ef.najomPct) p.najom = Math.round(p.najom * (1 + ef.najomPct / 100) / 5) * 5;
   if (ef.partner) p.partner = true;
   if (ef.odRodicov) { p.najom = Math.round((p.najomPodnajom || 450) * index(g) * ef.odRodicov / 5) * 5; p.uRodicov = false; }
-  if (ef.detiOdchod) { p.mzda -= r10(g, 100) * (p.pocetDeti || 0); p.deti = 0; p.pocetDeti = 0; } // daňový bonus končí s výdavkami na deti
   if (ef.auto) p.auto = true;
+  if (ef.vymena) predajDomov(g, p); // výmena: najprv predaj súčasného bytu
   if (ef.domov) { // vlastné bývanie: nájom končí, pribudne hypotéka (dlh) a byt (majetok bez príjmu)
     const { nazov: n, cena, vklad } = ef.domov, uver = cena - vklad;
     zaplat(g, p, vklad, n);
@@ -250,10 +250,16 @@ export function ai(g, p, druh, ctx, moznosti) {
       return ma >= 0 ? ma : Math.max(0, v.findIndex(x => x.ai));
     }
     case 'milnik': {
-      const v = ctx.volby, id = ctx.milnik.id;
+      const v = ctx.volby, id = ctx.milnik.druh || ctx.milnik.id;
       let i = v.findIndex(x => x.ai);
-      if (id === 'dieta' && r > 0.6) i = v.length - 1;
-      if (id === 'byvanie') { const k = v.findIndex(x => x.ef.domov && p.hotovost >= x.ef.domov.vklad + 3 * b); if (k >= 0 && r < 0.5) i = k; }
+      // dieťa len keď ho cashflow utiahne s rezervou; s každým ďalším menej často
+      if (id === 'dieta') i = r < [0.5, 0.25, 0.05][Math.min(2, p.pocetDeti || 0)] && C(p) >= 1.5 * (v[0].ef.deti + v[0].ef.mzda) ? 0 : v.length - 1;
+      if (id === 'byvanie') { // kúpi len to, čo po novej splátke (mínus ušetrený nájom a stará hypotéka) ešte utiahne
+        const stara = p.dlhy.find(d => d.nazov.startsWith('Hypotéka'))?.splatka || 0;
+        const k = v.findIndex(x => x.ef.domov && p.hotovost >= x.ef.domov.vklad + 3 * b
+          && C(p) - (anuita(x.ef.domov.cena - x.ef.domov.vklad, 0.038, 30) - (p.najom || 0) - stara) >= 0.25 * b);
+        if (k >= 0 && r < 0.5) i = k;
+      }
       return Math.max(0, i);
     }
     case 'vzdelanie': {
@@ -391,6 +397,13 @@ export function stvrtrok(g, p) {
   }
   const f = (1 + INFLACIA) ** (mes / 12); // za obdobie výplaty rastú ceny aj mzdy, nájomné z nehnuteľností tiež
   for (const k of ['mzda', 'zivot', 'najom', 'deti']) p[k] = Math.round((p[k] || 0) * f);
+  for (const y of [...(p.detiRoky || [])]) if (rok(g) - y >= 24) { // dieťa sa osamostatní: výdavky aj daňový bonus končia
+    p.detiRoky.splice(p.detiRoky.indexOf(y), 1);
+    p.deti = Math.max(0, p.deti - Math.round(p.deti / (p.pocetDeti || 1)));
+    p.mzda -= r10(g, 100); p.pocetDeti = Math.max(0, (p.pocetDeti || 1) - 1);
+    zapis(g, `${p.meno}: dieťa sa osamostatnilo – výdavky na neho aj daňový bonus končia.`, p);
+    udalost(g, p, 'detiOdchod', {});
+  }
   const pr = profesia(p); // kariérny rast nad infláciu, kým nedosiahneš strop povolania
   if (pr?.rast && p.mzda < (p.zakladMzda || pr.mzda) * pr.strop * index(g)) {
     const nova = Math.round(p.mzda * (1 + pr.rast) ** (mes / 12));
@@ -486,7 +499,8 @@ export async function pole(g, io, p) {
     case 'E': {
       let c = tahaj(g, 'EXTRA');
       // bez auta žiadny servis ani pokuta, s autom žiadna autoškola
-      for (let i = 0; ((c.auto && !p.auto) || (c.bezAuta && p.auto)) && i < 10; i++) c = tahaj(g, 'EXTRA');
+      const maDomov = p.aktiva.some(a => a.typ === 'domov'); // majiteľ bytu neplatí kauciu ani sťahovanie do podnájmu
+      for (let i = 0; ((c.auto && !p.auto) || (c.bezAuta && p.auto) || (c.najomnik && maDomov)) && i < 10; i++) c = tahaj(g, 'EXTRA');
       c = { ...c, ef: { platba: r10(g, c.ef.platba) } };
       const dom = POISTENIA[0];
       const poistene = ma(p, 'domacnost') && dom.kryje.includes(c.id);
@@ -572,13 +586,42 @@ export async function pole(g, io, p) {
 }
 
 // Jeden ťah hráča na ťahu. io = { vyber, ukaz?, kocky? } – UI alebo test.
+// Opakované otázky: dieťa každé 3 roky (s partnerom, 26 – 40), bývanie každých 5 rokov (30 – 60).
+const DOM = { nazov: 'Rodinný dom', cena: 260000, vklad: 26000 };
+function opakovanaOtazka(g, p) {
+  const vek = rok(g); p.otazky ??= {};
+  if (p.partner && vek >= 26 && vek <= 40 && vek >= (p.otazky.dieta ?? 26)) {
+    p.otazky.dieta = vek + 3;
+    const n = p.pocetDeti || 0;
+    return { id: `dieta-${vek}`, druh: 'dieta', nazov: n ? 'Ďalšie dieťa?' : 'Dieťa?',
+      popis: `${n ? `Máte ${n} ${n === 1 ? 'dieťa' : n < 5 ? 'deti' : 'detí'}. ` : ''}Dieťa stojí ~250 € mesačne, kým sa o 24 rokov neosamostatní. Štát prispeje daňovým bonusom ~100 € mesačne, výbavička vyjde na ~1 000 €.`,
+      volby: [{ text: n ? 'Áno, chceme ďalšie dieťa' : 'Áno, chceme dieťa', ef: { deti: 250, mzda: 100, platba: 1000 } }, { text: 'Teraz nie', ef: {}, ai: true }] };
+  }
+  if (vek >= 30 && vek <= 60 && vek >= (p.otazky.byvanie ?? 30)) {
+    p.otazky.byvanie = vek - ((vek - 30) % 5) + 5;
+    const domov = p.aktiva.find(a => a.typ === 'domov');
+    if (domov?.nazov.startsWith('Rodinný dom')) return null;
+    return domov
+      ? { id: `byvanie-${vek}`, druh: 'byvanie', nazov: 'Väčšie bývanie?', popis: 'Predáš byt (3 % realitke, zvyšok hypotéky splatíš) a kúpiš rodinný dom s novou hypotékou? Dom stojí viac, ale ostane ti.',
+          volby: [{ text: 'Ostať v súčasnom byte', ef: {}, ai: true }, { text: 'Vymeniť byt za rodinný dom 260 000 € (vklad 26 000 €)', ef: { vymena: true, domov: DOM } }] }
+      : { id: `byvanie-${vek}`, druh: 'byvanie', nazov: 'Vlastné bývanie alebo nájom?', popis: 'Stále bývaš v nájme. Vlastné bývanie nie je investícia, ktorá ti platí – nájom však skončí a byt či dom ti ostane.',
+          volby: [{ text: 'Ostať v nájme', ef: {}, ai: true },
+            { text: 'Starší 2-izbový byt 120 000 € (vklad 12 000 €)', ef: { domov: { nazov: 'Vlastný byt – starší 2-izbový', cena: 120000, vklad: 12000 } } },
+            { text: 'Nový 2-izbový byt 180 000 € (vklad 18 000 €)', ef: { domov: { nazov: 'Vlastný byt – novostavba', cena: 180000, vklad: 18000 } } },
+            { text: 'Rodinný dom 260 000 € (vklad 26 000 €)', ef: { domov: DOM } }] };
+  }
+  return null;
+}
+
 async function milnik(g, io, p) {
   let m = MILNIKY.find(x => !p.milniky.includes(x.id) && x.vek <= rok(g)
     && (!x.podmienka || (x.podmienka === 'deti' ? p.deti > 0 : x.podmienka === 'bezAuta' ? !p.auto : p[x.podmienka])));
+  if (m) p.milniky.push(m.id); else m = opakovanaOtazka(g, p);
   if (!m) return;
-  p.milniky.push(m.id);
   m = upravKartu(g, m);
-  const volby = m.volby.filter(v => !v.ef.domov || v.ef.domov.vklad <= p.hotovost + limitPozicky(p));
+  const byt = p.aktiva.find(a => a.typ === 'domov'), hypo = p.dlhy.find(d => d.nazov.startsWith('Hypotéka'));
+  const zPredaja = byt ? Math.round(byt.cena * 0.97) - (hypo ? hypo.suma : 0) : 0; // pri výmene pomôže predaj bytu
+  const volby = m.volby.filter(v => !v.ef.domov || v.ef.domov.vklad <= p.hotovost + limitPozicky(p) + (v.ef.vymena ? zPredaja : 0));
   const v = volby[await rozhodni(g, io, p, 'milnik', { milnik: m, volby }, volby.map(x => x.text))];
   zapis(g, `${p.meno} – ${m.nazov}: ${v.text}.`, p);
   efekt(g, p, v.ef, m.nazov);

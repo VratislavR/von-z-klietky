@@ -376,3 +376,29 @@ test('ak hráč príležitosť už vlastní a nemôže ju kúpiť znova, ťahá 
     assert.ok(!videl.uzMa, `ponúkol kartu, ktorú už vlastní: ${videl.karta.nazov}`);
   }
 });
+
+test('opakované otázky: dieťa každé 3 roky do 40, bývanie každých 5 rokov od 30, deti odchádzajú po 24 rokoch', async () => {
+  const { rok } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR10', ai: true }], roky: 45, seed: 21 }), p = g.hraci[0];
+  const otazky = [];
+  const io2 = { vyber: () => 0 };
+  const orig = io2.vyber;
+  // počítač sa rozhoduje sám; otázky zachytíme z denníka
+  while (rok(g) < 62) { await tah(g, io); for (const l of g.log.slice(-6)) if (/Dieťa\\?|Ďalšie dieťa\\?|bývanie|Väčšie bývanie/.test(l) && !otazky.includes(l)) otazky.push(l); }
+  const deti = otazky.filter(l => /Dieťa\\?|Ďalšie dieťa\\?/.test(l)).length;
+  if (p.partner) assert.ok(deti >= 3, `otázok na dieťa: ${deti}`);
+  assert.ok((p.otazky?.byvanie || 0) > 60 || p.aktiva.some(a => a.nazov?.startsWith('Rodinný dom')), 'bývanie sa riešilo opakovane');
+  assert.ok((p.detiRoky || []).every(y => rok(g) - y < 24), 'staršie deti sa osamostatnili');
+  void orig;
+});
+
+test('majiteľ bytu nedostane kauciu ani sťahovanie do podnájmu', async () => {
+  const { pole } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 22 }), p = g.hraci[0];
+  p.aktiva.push({ id: 'DOMOV', nazov: 'Vlastný byt', typ: 'domov', cena: 120000, vklad: 12000, uver: 0, cf: 0, ks: 1 });
+  for (let i = 0; i < 40; i++) {
+    g.balicky.EXTRA = ['E01', 'E14', 'E16']; p.hotovost = 5000; p.pole = DOSKA.indexOf('E');
+    await pole(g, { vyber: () => 0 }, p);
+    assert.ok(!/podnájom|podnájmu/.test(g.log.at(-1)), g.log.at(-1));
+  }
+});

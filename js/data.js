@@ -121,15 +121,15 @@ export const TRH = [
 ];
 
 // auto = výdavok len pre toho, kto má auto (MHD cestujúci ho nedostane)
-// bezAuta = len pre toho, kto auto nemá (autoškola)
+// bezAuta = len pre toho, kto auto nemá (autoškola); najomnik = len pre toho, kto býva v nájme
 const X = (id, nazov, suma, auto, bezAuta) => ({ id, nazov, ef: { platba: suma }, auto, bezAuta });
 export const EXTRA = [
   X('E01', 'Rozbitý displej mobilu', 180), X('E02', 'Nový notebook – starý odišiel', 650), X('E03', 'Servis auta a nové pneumatiky', 420, true),
   X('E04', 'Pokuta za rýchlosť', 150, true), X('E05', 'Svadba kamaráta – dar a oblečenie', 250), X('E06', 'Dovolenka s partiou', 600),
   X('E07', 'Zubár – plomba a dentálna hygiena', 320), X('E08', 'Pokazená práčka', 380), X('E09', 'Black Friday „zľavy“', 290),
   X('E10', 'Vianočné darčeky', 350), X('E11', 'Lístky na festival a doprava', 220), X('E12', 'Nové okuliare', 260),
-  X('E13', 'Ročná permanentka do posilňovne', 400), X('E14', 'Sťahovanie do nového podnájmu', 300), X('E15', 'Autoškola', 900, false, true),
-  X('E16', 'Kaucia za nový podnájom', 700), X('E17', 'Oprava bicykla', 120), X('E18', 'Narodeninová oslava', 240),
+  X('E13', 'Ročná permanentka do posilňovne', 400), { ...X('E14', 'Sťahovanie do nového podnájmu', 300), najomnik: true }, X('E15', 'Autoškola', 900, false, true),
+  { ...X('E16', 'Kaucia za nový podnájom', 700), najomnik: true }, X('E17', 'Oprava bicykla', 120), X('E18', 'Narodeninová oslava', 240),
   X('E19', 'Prispel si rodičom na nový kotol', 500), X('E20', 'Pokazená herná konzola – nová', 450),
   X('E21', 'STK, emisná kontrola a povinné zmluvné poistenie auta', 280, true),
 ];
@@ -209,14 +209,6 @@ export const MILNIKY = [
     { text: 'Ostať v nájme', ef: {}, ai: true },
     { text: 'Starší 2-izbový byt 120 000 € (vklad 12 000 €, hypotéka ~500 €/mes.)', ef: { domov: { nazov: 'Vlastný byt – starší 2-izbový', cena: 120000, vklad: 12000 } } },
     { text: 'Nový 2-izbový byt 180 000 € (vklad 18 000 €, hypotéka ~760 €/mes.)', ef: { domov: { nazov: 'Vlastný byt – novostavba', cena: 180000, vklad: 18000 } } }] },
-  { id: 'dieta', vek: 26, podmienka: 'partner', nazov: 'Dieťa?', popis: 'Dieťa stojí ~250 € mesačne. Štát prispeje daňovým bonusom ~100 € mesačne a výbavička vyjde na ~1 000 €.', volby: [
-    { text: 'Áno, chceme dieťa', ef: { deti: 250, mzda: 100, platba: 1000 }, ai: true },
-    { text: 'Teraz ešte nie', ef: {} }] },
-  { id: 'dieta2', vek: 29, podmienka: 'deti', nazov: 'Druhé dieťa?', popis: 'Ďalších ~250 € mesačne, daňový bonus ~100 € mesačne.', volby: [
-    { text: 'Áno', ef: { deti: 250, mzda: 100, platba: 600 } },
-    { text: 'Jedno nám stačí', ef: {}, ai: true }] },
-  { id: 'detiOdchod', vek: 50, podmienka: 'deti', nazov: 'Deti sa osamostatnili', popis: 'Deti majú vlastnú prácu a bývanie. Výdavky na ne končia, rovnako aj daňový bonus.', volby: [
-    { text: 'Hurá, máme viac peňazí!', ef: { detiOdchod: true }, ai: true }] },
 ];
 
 // Pole Vzdelanie: kurzy zvyšujú mzdu (nie pasívny príjem!); rekvalifikácia = náhodné nové, lepšie platené povolanie.
