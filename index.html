@@ -42,6 +42,9 @@
     <label>Povolania
       <select id="rezim-prof"><option value="los">Losovať náhodne</option><option value="vyber">Každý si vyberie sám</option></select>
     </label>
+    <label>Rýchlosť ťahov počítača
+      <select id="rychlost"><option value="1.6">Pomaly</option><option value="1">Normálne</option><option value="0.45">Rýchlo</option></select>
+    </label>
     <label class="check"><input type="checkbox" id="skratena"> Skrátená verzia (bez polí Rodina a Podvod)</label>
     <div class="btns"><button class="btn primary big" id="btn-losuj">Losovať povolania</button><button class="btn" id="btn-pokracuj" hidden>Pokračovať v rozohratej hre</button></div>
   </section>
@@ -59,6 +62,7 @@
   <section class="plocha" aria-label="Hracia plocha">
     <div class="board ring" id="board"></div>
     <ul class="rohy" id="rohy" aria-label="Hráči"></ul>
+    <div class="banner" id="banner" aria-live="polite"></div>
   </section>
   <aside class="pravy" aria-label="Prehľad hráča na ťahu">
     <div class="zalozky" role="tablist" id="zalozky">

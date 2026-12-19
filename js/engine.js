@@ -281,6 +281,7 @@ async function trh(g, io, p) {
   const c = tahaj(g, 'TRH');
   await io.ukaz?.(p, 'trh', { karta: c });
   zapis(g, `Trh: ${c.nazov}.`);
+  (g.spravy ||= []).push(c.nazov); // pre súhrn roka
   if (c.vsetci) {
     const v = c.vsetci;
     for (const h of g.hraci) {

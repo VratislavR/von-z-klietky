@@ -200,3 +200,38 @@ dialog .btns .btn { flex: 1 1 auto; }
 .poistky li { display: flex; align-items: center; gap: .6rem; }
 .poistky li > div { min-width: 0; }
 .poistky .btn { flex: none; min-width: 108px; }
+
+/* A3: pás „Na ťahu“ */
+.banner { position: absolute; left: 50%; top: 31%; z-index: 5; display: flex; align-items: center; gap: .6rem; padding: .45rem 1.1rem .45rem .6rem;
+  border-radius: 999px; background: var(--surface); box-shadow: 0 10px 30px #7a4a1a33; pointer-events: none; opacity: 0; transform: translate(-50%, -20px); }
+.banner .mini-fig { width: 40px; }
+.banner small { display: block; font-size: .72rem; color: var(--muted); }
+.banner b { font: 800 1.15rem var(--font-h); }
+.banner.ukaz { animation: pas 2.2s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes pas { 0% { opacity: 0; transform: translate(-50%, -20px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+
+/* B5: počítadlá a letiace mince */
+.suma.plus, .cash.plus { color: var(--good); } .suma.minus, .cash.minus { color: var(--bad); }
+.leta-minca { position: fixed; z-index: 50; width: 26px; height: 26px; border-radius: 50%; pointer-events: none; text-align: center;
+  font: 800 15px/26px var(--font-h); color: #7a4a00; background: radial-gradient(circle at 35% 35%, #ffe066, #f59f00); box-shadow: inset 0 -2px 0 #c66a00, 0 3px 8px #0003; }
+
+/* A1: súhrn roka */
+dialog.siroky { width: min(860px, calc(100vw - 2rem)); }
+.suhrn h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 .75rem; color: var(--title); }
+.suhrn .spravy { padding: .6rem .8rem; border-radius: 14px; background: var(--surface-2); margin-bottom: .9rem; }
+.suhrn .spravy ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.suhrn td small { display: inline; margin-left: .3rem; font-weight: 700; }
+.suhrn .mini { display: inline-block; vertical-align: middle; width: 70px; }
+
+/* C8: jemnejšia paleta, papierová textúra a mäkšia hĺbka */
+[data-theme="skrecky"] {
+  --fP: #4f9b6a; --fE: #cf5d55; --fV: #f0c35a; --fT: #4a83c6; --fR: #c96490; --fS: #8068c4;
+  --fZ: #3a9c88; --fO: #474c5a; --fK: #5d6fc6; --fD: #d9823f; --fL: #7cc6d2;
+  --bg: #fbf1df; --surface: #fffaf2; --surface-2: #f7ead3; --border: #ecd8b6; --radius: 20px;
+  --box-shadow: 0 1px 0 #ffffff inset, 0 10px 28px #8a5a2014, 0 2px 6px #8a5a2010;
+  --seg-stroke: #fbf1df; --ring-shadow: drop-shadow(0 18px 28px #8a5a2030);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px;
+}
+[data-theme="skrecky"] .box, [data-theme="skrecky"] .roh, [data-theme="skrecky"] .zalozky button { border: 1px solid #ffffffaa; }
+[data-theme="skrecky"] .board.ring .center { box-shadow: inset 0 0 0 8px #f7ead3, inset 0 0 0 9px #e6cfa8, 0 0 0 1px #ffffff80; }

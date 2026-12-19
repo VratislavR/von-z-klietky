@@ -44,6 +44,15 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
 
+## Rytmus a pocit z hry
+
+- **Súhrn roka:** po každom hernom roku (v dlhej hre každých 5 rokov) obrazovka so správami zo sveta a zmenou majetku, pasívneho príjmu, výdavkov a koeficientu každého hráča.
+- **Tempo:** pomalší pohyb škrečka, pás „Na ťahu“ pri striedaní hráčov, rýchlosť ťahov počítača (pomaly / normálne / rýchlo) v nastavení.
+- **Peniaze:** sumy sa animovane pretočia k novej hodnote, pri výplate preletia mince ku kartičke hráča.
+- **Zvuk:** hudba počas okien stíchne, jemné zvuky kliknutí a otvorenia karty, melódia pri súhrne roka.
+- **Vzhľad:** jemnejšia paleta políčok, papierová textúra a mäkšie tiene.
+- **Ukážka ďalších návrhov:** [ukazka.html](ukazka.html) – klietka v strede dosky (mreže miznú s koeficientom) a ikony namiesto textu na políčkach.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.

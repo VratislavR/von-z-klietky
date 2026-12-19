@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Von z klietky – ukážka: klietka a ikony</title>
+<meta name="claude:search" content="Interaktívna ukážka dvoch návrhov pre finančnú hru so škrečkami: klietka v strede kruhovej dosky, ktorej mreže miznú podľa koeficientu slobody, a políčka s ikonami namiesto textu. Posuvník a prepínač na porovnanie.">
+<link rel="icon" href="assets/hamster-mask.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="hra.css">
+<style>
+  .ukazka { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 1.5rem; max-width: 1300px; margin: 0 auto; padding: 0 1.5rem 2rem; align-items: start; }
+  @media (max-width: 900px) { .ukazka { grid-template-columns: 1fr; } }
+  .board.ring { max-width: 760px; }
+  .seg .ikona { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .seg[data-t="V"] .ikona, .seg[data-t="L"] .ikona { stroke: #3b2412; }
+  .klietka { position: relative; width: 62%; aspect-ratio: 1; }
+  .klietka #fig { position: absolute; inset: 22% 26% 18%; transition: transform .8s cubic-bezier(.3, 1.6, .5, 1); }
+  .klietka svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .mreza { fill: #8b6b4a; transition: transform .6s ease, opacity .6s ease; transform-box: fill-box; }
+  .mreza.prec { transform: translateY(-60%); opacity: 0; }
+  .dvere { fill: #8b6b4a; transition: transform .9s cubic-bezier(.5, 0, .3, 1.3); transform-box: fill-box; transform-origin: left center; }
+  .dvere .ram { fill: none; stroke: #8b6b4a; stroke-width: 4; }
+  .dvere .kluc { fill: #f0c35a; }
+  .obruc { fill: none; stroke: #8b6b4a; stroke-width: 6; }
+  .klietka.von .dvere { transform: perspective(300px) rotateY(-75deg); }
+  .klietka.von #fig { transform: translateY(-8%) scale(1.15); animation: hop .7s .6s ease-in-out 3; }
+  .ovladanie { display: grid; gap: 1rem; }
+  .ovladanie input[type=range] { width: 100%; accent-color: var(--accent); }
+  .koef-velky { font: 800 2.4rem var(--font-h); color: var(--accent-text); }
+  #legenda { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  #legenda li { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: 12px; background: var(--fc); color: var(--oc); font-weight: 700; font-size: .9rem; }
+  #legenda svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+</style>
+</head>
+<body data-theme="skrecky">
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Von z klietky</strong><small>Ukážka návrhov B6 a C7 – zatiaľ nie sú v hre</small></div></div>
+  <a class="btn" href="index.html">Späť do hry</a>
+</header>
+<main class="ukazka">
+  <section aria-label="Hracia plocha">
+    <div class="board ring">
+      <svg viewBox="0 0 1000 1000" id="draha" role="img" aria-label="Kruhová dráha"></svg>
+      <div class="center"><div class="klietka" id="klietka"><div id="fig"></div><svg viewBox="0 0 200 200" id="mreze" aria-hidden="true"></svg></div>
+        <p class="udalost" id="popis" aria-live="polite"></p></div>
+    </div>
+  </section>
+  <aside class="ovladanie">
+    <article class="box">
+      <h2>B6 · Klietka v strede dosky</h2>
+      <p class="muted">Škrečok hráča na ťahu sedí v klietke. Každá investícia, ktorá zvýši koeficient slobody, odstráni mrežu. Pri 1,00 sa otvoria dvierka.</p>
+      <label for="koef">Koeficient slobody <span class="koef-velky" id="koef-hodnota"></span></label>
+      <input type="range" id="koef" min="0" max="1.2" step="0.01">
+      <div class="btns"><button class="btn" data-k="0">0,00</button><button class="btn" data-k="0.3">0,30</button><button class="btn" data-k="0.6">0,60</button><button class="btn" data-k="0.9">0,90</button><button class="btn primary" data-k="1">1,00 – von!</button></div>
+    </article>
+    <article class="box">
+      <h2>C7 · Ikony namiesto textu</h2>
+      <p class="muted">Ikona na políčku je čitateľná aj z poslednej lavice. Názov sa zobrazí po nabehnutí myšou a v legende.</p>
+      <div class="btns"><button class="btn" data-rezim="ikony">Ikony</button><button class="btn" data-rezim="text">Text (súčasný stav)</button></div>
+      <ul id="legenda"></ul>
+    </article>
+  </aside>
+</main>
+<script type="module" src="js/ukazka.js"></script>
+</body>
+</html>

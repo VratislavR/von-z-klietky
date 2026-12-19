@@ -81,7 +81,7 @@ export const STYLY = {
 };
 
 let ctx = null, hudbaGain = null, zvukyGain = null, sum = null, casovac = null, dalsiCas = 0, krok = 0;
-let styl = 'lofi', hlasitost = 0.6;
+let styl = 'lofi', hlasitost = 0.6, stlmenie = 1;
 
 function odomkni() {
   if (!ctx) {
@@ -168,9 +168,12 @@ export function nastavStyl(novy) {
 export function nastavHlasitost(v) {
   hlasitost = v;
   if (!ctx) return;
-  hudbaGain.gain.setTargetAtTime(0.13 * v * v, ctx.currentTime, 0.05);
+  hudbaGain.gain.setTargetAtTime(0.13 * v * v * stlmenie, ctx.currentTime, 0.15);
   zvukyGain.gain.setTargetAtTime(0.35 * v * v, ctx.currentTime, 0.05);
 }
+
+// počas okna hudba stíchne na tretinu, aby sa dalo sústrediť na rozhodnutie
+export function stlm(ano) { stlmenie = ano ? 0.35 : 1; nastavHlasitost(hlasitost); }
 
 // krátke zvuky k udalostiam
 const ZVUKY = {
@@ -181,6 +184,9 @@ const ZVUKY = {
   srdce: () => [77, 81].forEach((n, i) => hlasy(ctx.currentTime + i * 0.15, zvukyGain).ton(n, 0.9, 'sine', 0.3, 0.05)),
   smutny: () => [67, 66, 65, 64].forEach((n, i) => hlasy(ctx.currentTime + i * 0.28, zvukyGain).ton(n, i === 3 ? 0.9 : 0.3, 'sawtooth', 0.12, 0.03, i === 3 ? 6 : 0)),
   bzuk: () => hlasy(ctx.currentTime, zvukyGain).ton(40, 0.3, 'square', 0.18),
+  klik: () => hlasy(ctx.currentTime, zvukyGain).ton(96, 0.04, 'sine', 0.12),
+  karta: () => { const z = hlasy(ctx.currentTime, zvukyGain); z.sum('bandpass', 1400, 0.18, 0.35); z.sum('highpass', 4000, 0.08, 0.15); },
+  rok: () => [67, 72, 76, 79].forEach((n, i) => hlasy(ctx.currentTime + i * 0.16, zvukyGain).ton(n, 1.2, 'sine', 0.22, 0.02)),
 };
 export function zvuk(meno) {
   try { if (ctx && ctx.state === 'running' && ZVUKY[meno]) ZVUKY[meno](); } catch { /* bez zvuku */ }

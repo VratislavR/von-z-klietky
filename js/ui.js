@@ -5,7 +5,7 @@ import {
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { PROFESIE, RAST, POISTENIA } from './data.js';
-import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, STYLY } from './hudba.js';
+import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -15,6 +15,10 @@ const plus = n => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
 const fig = p => skrecok(p.farba, p.zena);
 
 let g = null, faza = 'nic', pokracuj = null, zalozka = 'karta';
+// A3: tempo – násobok čakania pri ťahoch počítača (pomaly 1,6 / normálne 1 / rýchlo 0,45)
+let tempoPC = 1;
+try { tempoPC = +(localStorage.getItem('vzk-tempo') || 1); } catch { /* bez úložiska */ }
+const pc = (p, ms) => (p.ai ? ms * tempoPC : ms);
 const fmtK = k => k.toFixed(2).replace('.', ',');
 const rod = (p, text) => text.replaceAll('(a)', p.zena ? 'a' : '');
 const nazovA = a => esc(a.nazov) + ((a.ks || 1) > 1 ? ` (${a.ks} ks)` : '');
@@ -95,12 +99,15 @@ $('styl-hudby').value = STYLY[pamat('vzk-styl')] ? pamat('vzk-styl') : 'lofi';
 $('hlasitost').value = pamat('vzk-hlasitost') ?? 60;
 nastavStyl($('styl-hudby').value);
 nastavHlasitost($('hlasitost').value / 100);
+document.addEventListener('pointerdown', e => { if (e.target.closest('.btn, .zalozky button')) zvuk('klik'); });
 const kresliHudbu = () => { $('btn-hudba').setAttribute('aria-pressed', hudba); $('btn-hudba').classList.toggle('vyp', !hudba); };
 $('btn-hudba').addEventListener('click', () => {
   hudba = !hudba; kresliHudbu(); pamat('vzk-hudba', hudba ? '1' : '0');
   hudba ? zapni() : vypni();
 });
 $('styl-hudby').addEventListener('change', e => { nastavStyl(e.target.value); pamat('vzk-styl', e.target.value); if (hudba) zapni(); });
+$('rychlost').value = String(tempoPC);
+$('rychlost').addEventListener('change', e => { tempoPC = +e.target.value; try { localStorage.setItem('vzk-tempo', e.target.value); } catch { /* nič */ } });
 $('hlasitost').addEventListener('input', e => { nastavHlasitost(e.target.value / 100); pamat('vzk-hlasitost', e.target.value); });
 kresliHudbu();
 for (const id of ['btn-start', 'btn-pokracuj']) $(id).addEventListener('click', () => { if (hudba) zapni(); });
@@ -179,7 +186,7 @@ function kresliHracov() {
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="dno"/><circle cx="32" cy="32" r="28" class="plny" pathLength="100" stroke-dasharray="${Math.min(100, k * 100).toFixed(1)} 100"/></svg>
         <span class="mini-fig">${fig(p)}</span></span>
       <div><strong>${esc(p.meno)}${p.ai ? ' <small class="tag">PC</small>' : ''}</strong><small class="muted">${esc(p.prof)}</small>
-        <span class="suma">${eur(p.hotovost)}</span></div></li>`;
+        <span class="suma" id="suma-${i}">${pocitadlo(`suma-${i}`, p.hotovost)}</span></div></li>`;
   }).join('');
   if (zalozka === 'dennik') kresliRozvahu();
 }
@@ -209,7 +216,7 @@ function kresliRozvahu() {
   <article class="box sheet">
     <header class="me"><span class="mini-fig velka">${fig(p)}</span>
       <div><strong>${esc(p.meno)}</strong><small class="muted">${esc(p.prof)} · ${rok(g)} r.</small></div>
-      <span class="cash" title="Hotovosť">${eur(p.hotovost)}</span></header>
+      <span class="cash" title="Hotovosť" id="cash-${g.na}">${pocitadlo(`cash-${g.na}`, p.hotovost)}</span></header>
     ${stavy ? `<p class="stavy">${stavy}</p>` : ''}
     <div class="abc">
       <div><span>Mzda</span><b>${eur(p.mzda)}</b></div>
@@ -384,16 +391,18 @@ const TEXTY = {
 };
 
 // auto = ms: okno sa zavrie samo (ťah počítača, aby trieda videla, čo sa stalo)
-function dialog(p, obsah, moznosti, auto = 0) {
+function dialog(p, obsah, moznosti, auto = 0, siroky = false) {
   const d = $('dlg');
-  d.innerHTML = `<div class="kto"><span class="mini-fig">${fig(p)}</span> ${moznosti.length > 1 ? 'Rozhoduje' : 'Na ťahu'} <b>${esc(p.meno)}</b></div>${obsah}
+  d.innerHTML = `${siroky ? '' : `<div class="kto"><span class="mini-fig">${fig(p)}</span> ${moznosti.length > 1 ? 'Rozhoduje' : 'Na ťahu'} <b>${esc(p.meno)}</b></div>`}${obsah}
     <div class="btns">${moznosti.map((m, i) => `<button class="btn${i === 0 ? ' primary' : ''}" value="${i}">${esc(m)}</button>`).join('')}</div>`;
   d.classList.remove('tras');
-  d.showModal();
+  d.classList.toggle('siroky', !!siroky);
+  d.showModal(); zvuk('karta'); stlm(true);
   return new Promise(res => {
-    d.onclick = e => { const b = e.target.closest('button[value]'); if (b) { d.close(); res(+b.value); } };
+    const zavri = v => { d.close(); stlm(false); res(v); };
+    d.onclick = e => { const b = e.target.closest('button[value]'); if (b) zavri(+b.value); };
     d.oncancel = e => e.preventDefault(); // rozhodnutie je povinné
-    if (auto) setTimeout(() => { d.close(); res(0); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : auto);
+    if (auto) setTimeout(() => zavri(0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : auto);
   });
 }
 
@@ -447,26 +456,26 @@ const io = {
     kresli();
     const obsah = kartaHtml(druh, { ...ctx, p });
     if (!obsah) return;
-    const okno = p.ai ? dialog(p, obsah, [], 1700) : dialog(p, obsah, ['OK']);
+    const okno = p.ai ? dialog(p, obsah, [], 2400 * tempoPC) : dialog(p, obsah, ['OK']);
     const ef = efektyPre(druh, ctx); fx(ef); zvuk(zvukPre(druh, ef));
     await okno;
   },
   async kocky(p, kocky) {
     zvuk('kocka');
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 9; i++) {
       posledneKocky = kocky.map(() => 1 + Math.floor(Math.random() * 6)); kresliStred();
       document.querySelectorAll('#stred .kocka').forEach(k => k.classList.add('kotula'));
-      await cakaj(70);
+      await cakaj(70 + i * 12); // kocka sa postupne spomaľuje
     }
     posledneKocky = kocky; kresliStred();
     document.querySelectorAll('#stred .kocka').forEach(k => k.classList.add('dopad'));
-    await cakaj(350);
+    await cakaj(pc(p, 550));
   },
   async krok(p, zostava) {
     const el = $(`fig-${g.hraci.indexOf(p)}`), pred = el.offsetLeft;
-    const ms = p.ai ? 170 : 260;
+    const ms = Math.round(pc(p, p.ai ? 280 : 320));
     el.style.setProperty('--krok', ms + 'ms');
-    el.classList.add('bezi'); polozFigurky(); kresliHracov();
+    el.classList.add('bezi'); polozFigurky();
     const naklon = el.offsetLeft >= pred ? 9 : -9;
     if (animujem()) el.firstElementChild.animate([
       { transform: 'translateY(0) rotate(0) scale(1, 1)' },
@@ -485,13 +494,51 @@ const io = {
     }
   },
   async vyplata(p, suma) {
-    efekt($(`fig-${g.hraci.indexOf(p)}`), suma >= 0 ? 'plavaj' : 'plavaj neg', plus(suma));
+    const i = g.hraci.indexOf(p);
+    efekt($(`fig-${i}`), suma >= 0 ? 'plavaj' : 'plavaj neg', plus(suma));
+    if (suma > 0) { leteMince($(`fig-${i}`), document.querySelector(`.roh.r${i} .kruh`)); zvuk('mince'); }
     kresliHracov(); kresliRozvahu();
-    await cakaj(p.ai ? 250 : 450);
+    await cakaj(pc(p, 650));
   },
 };
 
 const animujem = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// B5: sumy sa „pretočia“ k novej hodnote; animácia prežije aj prekreslenie (hľadá prvok podľa id každý snímok)
+const pocitadla = {};
+function pocitadlo(id, ciel) {
+  const a = pocitadla[id];
+  if (!a || !animujem()) { pocitadla[id] = { od: ciel, ciel, t0: 0, hodnota: ciel }; return eur(ciel); }
+  if (a.ciel !== ciel) { a.od = a.hodnota; a.ciel = ciel; a.t0 = performance.now(); requestAnimationFrame(tikPocitadiel); }
+  return eur(a.hodnota);
+}
+function tikPocitadiel(t) {
+  let bezi = false;
+  for (const [id, a] of Object.entries(pocitadla)) {
+    if (a.hodnota === a.ciel) continue;
+    const k = Math.min(1, (t - a.t0) / 900), e = 1 - (1 - k) ** 3;
+    a.hodnota = k >= 1 ? a.ciel : a.od + (a.ciel - a.od) * e;
+    const el = document.getElementById(id);
+    if (el) { el.textContent = eur(a.hodnota); el.classList.toggle('plus', k < 1 && a.ciel > a.od); el.classList.toggle('minus', k < 1 && a.ciel < a.od); }
+    if (k < 1) bezi = true;
+  }
+  if (bezi) requestAnimationFrame(tikPocitadiel);
+}
+// mince preletia od škrečka ku kartičke hráča v rohu
+function leteMince(od, kam) {
+  if (!animujem() || !od || !kam) return;
+  const a = od.getBoundingClientRect(), b = kam.getBoundingClientRect();
+  for (let i = 0; i < 7; i++) {
+    const m = document.createElement('i');
+    m.className = 'leta-minca'; m.textContent = '€';
+    m.style.left = a.left + a.width / 2 + 'px'; m.style.top = a.top + a.height / 3 + 'px';
+    document.body.append(m);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 3);
+    m.animate([{ transform: 'translate(-50%, -50%) scale(.6)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * 0.3 + (i - 3) * 14}px), calc(-50% + ${dy * 0.3 - 60}px)) scale(1.1)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.5)`, opacity: 0.2 }], { duration: 900, delay: i * 70, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' })
+      .finished.then(() => m.remove());
+  }
+}
 // krátky efekt na mieste figúrky: prach pri dopade, plávajúca suma pri výplate
 function efekt(fig, trieda, text) {
   if (!animujem()) return;
@@ -502,17 +549,54 @@ function efekt(fig, trieda, text) {
   setTimeout(() => d.remove(), 1400);
 }
 
+// A3: pás „Na ťahu“ pri striedaní hráčov
+async function pas(p) {
+  const b = $('banner');
+  b.innerHTML = `<span class="mini-fig">${fig(p)}</span><div><small>Na ťahu</small><b>${esc(p.meno)}</b></div>`;
+  b.classList.remove('ukaz'); void b.offsetWidth; b.classList.add('ukaz');
+  if (p.ai) await cakaj(pc(p, 900));
+}
+
+// A1: súhrn roka – pri bežnej hre každý rok, pri dlhej (ročné výplaty) každých 5 rokov
+const KALENDAR = 2026;
+const snimka = () => g.hraci.map(p => ({ imanie: imanie(p), a: A(p), b: B(p), k: koef(p) }));
+async function suhrnRoka(stara, odRoka) {
+  const roky = rok(g) - odRoka, koniecRoka = KALENDAR + rok(g) - 20 - 1;
+  const spravy = [...new Set(g.spravy || [])].slice(-3); g.spravy = [];
+  const riadky = g.hraci.map((p, i) => {
+    const s = stara[i], im = imanie(p), k = koef(p), d = im - s.imanie;
+    return { p, d, html: `<tr><td><span class="mini-fig">${fig(p)}</span> <b>${esc(p.meno)}</b></td>
+      <td>${eur(im)} <small class="${d >= 0 ? 'pos' : 'neg'}">${plus(d)}</small></td>
+      <td>${eur(A(p))} <small class="${A(p) >= s.a ? 'pos' : 'neg'}">${plus(A(p) - s.a)}</small></td>
+      <td>${eur(B(p))} <small class="${B(p) <= s.b ? 'pos' : 'neg'}">${plus(B(p) - s.b)}</small></td>
+      <td><span class="mini"><i style="width:${Math.min(100, k * 100)}%"></i></span> ${fmtK(s.k)} → <b>${fmtK(k)}</b></td></tr>` };
+  });
+  const naj = riadky.reduce((x, y) => (y.d > x.d ? y : x));
+  const obsah = `<div class="suhrn"><p class="muted">${roky > 1 ? `Roky ${koniecRoka - roky + 1} – ${koniecRoka} sú za nami` : `Rok ${koniecRoka} je za nami`}</p>
+    <h2 id="dlg-nazov">${roky > 1 ? `Uplynulo ${roky} rokov` : `Rok ${koniecRoka} sa skončil`}</h2>
+    ${spravy.length ? `<div class="spravy"><b>Správy zo sveta</b><ul>${spravy.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '<p class="spravy">Pokojný rok na trhoch – bez veľkých správ.</p>'}
+    <div class="scroll"><table class="tab"><thead><tr><th>Hráč</th><th>Majetok</th><th>Pasívny príjem</th><th>Výdavky</th><th>Koeficient slobody</th></tr></thead>
+    <tbody>${riadky.map(r => r.html).join('')}</tbody></table></div>
+    ${g.hraci.length > 1 && naj.d > 0 ? `<p class="pozn">Najväčší pokrok: <b>${esc(naj.p.meno)}</b> – majetok ${plus(naj.d)}.</p>` : ''}</div>`;
+  zvuk('rok');
+  await dialog(naTahu(g), obsah, g.hraci.every(p => p.ai) ? [] : [`Pokračovať do roku ${koniecRoka + 1}`], g.hraci.every(p => p.ai) ? 5000 * tempoPC : 0, true);
+}
+
 async function hraj() {
   kresliDosku(); kresli();
+  let stara = snimka(), odRoka = rok(g);
+  const kazdych = g.mesiacov === 12 ? 5 : 1;
   while (!g.koniec) {
     const p = naTahu(g);
+    await pas(p);
     if (!p.ai && !p.stoj) { faza = 'hod'; kresli(); await new Promise(r => { pokracuj = r; }); }
     faza = 'tah'; kresli();
     await odohraj(g, io);
     if (!p.ai) { faza = 'koniec'; kresli(); await new Promise(r => { pokracuj = r; }); }
     posun(g);
     uloz(); kresli();
-    if (p.ai) await cakaj(350);
+    if (p.ai) await cakaj(pc(p, 600));
+    if (!g.koniec && rok(g) - odRoka >= kazdych) { await suhrnRoka(stara, odRoka); stara = snimka(); odRoka = rok(g); }
   }
   faza = 'nic';
   try { localStorage.removeItem(ULOZENIE); } catch { /* nič */ }
