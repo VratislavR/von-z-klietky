@@ -1,10 +1,10 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
   DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
+  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, zdravie, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
-import { PROFESIE, RAST, POISTENIA } from './data.js';
+import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
@@ -15,9 +15,7 @@ const plus = n => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
 const fig = p => skrecok(p.farba, p.zena);
 
 let g = null, faza = 'nic', pokracuj = null, zalozka = 'karta';
-// A3: tempo – násobok čakania pri ťahoch počítača (pomaly 1,6 / normálne 1 / rýchlo 0,45)
-let tempoPC = 1;
-try { tempoPC = +(localStorage.getItem('vzk-tempo') || 1); } catch { /* bez úložiska */ }
+const tempoPC = 1.3; // pevné tempo počítača: medzi pomalým a normálnym
 const pc = (p, ms) => (p.ai ? ms * tempoPC : ms);
 const fmtK = k => k.toFixed(2).replace('.', ',');
 const rod = (p, text) => text.replaceAll('(a)', p.zena ? 'a' : '');
@@ -74,7 +72,7 @@ $('setup').addEventListener('input', e => {
 $('btn-losuj').addEventListener('click', () => {
   g = novaHra({
     hraci: nastavenie.slice(0, pocet).map((h, i) => ({ ...h, prof: rezimProf === 'vyber' ? h.prof : undefined, meno: h.meno.trim() || `Hráč ${i + 1}` })),
-    roky: +$('roky').value, skratena: $('skratena').checked,
+    roky: VEK_DOCHODOK - 20, skratena: $('skratena').checked, // hrá sa od 20 do 65 rokov
   });
   $('los').innerHTML = g.hraci.map((p, i) => {
     const d = p.dlhy[0];
@@ -106,8 +104,6 @@ $('btn-hudba').addEventListener('click', () => {
   hudba ? zapni() : vypni();
 });
 $('styl-hudby').addEventListener('change', e => { nastavStyl(e.target.value); pamat('vzk-styl', e.target.value); if (hudba) zapni(); });
-$('rychlost').value = String(tempoPC);
-$('rychlost').addEventListener('change', e => { tempoPC = +e.target.value; try { localStorage.setItem('vzk-tempo', e.target.value); } catch { /* nič */ } });
 $('hlasitost').addEventListener('input', e => { nastavHlasitost(e.target.value / 100); pamat('vzk-hlasitost', e.target.value); });
 kresliHudbu();
 for (const id of ['btn-start', 'btn-pokracuj']) $(id).addEventListener('click', () => { if (hudba) zapni(); });
@@ -558,7 +554,7 @@ async function pas(p) {
 }
 
 // A1: súhrn roka – pri bežnej hre každý rok, pri dlhej (ročné výplaty) každých 5 rokov
-const KALENDAR = 2026;
+const KALENDAR = 2026, VEK_DOCHODOK = 65;
 const snimka = () => g.hraci.map(p => ({ imanie: imanie(p), a: A(p), b: B(p), k: koef(p) }));
 async function suhrnRoka(stara, odRoka) {
   const roky = rok(g) - odRoka, koniecRoka = KALENDAR + rok(g) - 20 - 1;
@@ -582,10 +578,46 @@ async function suhrnRoka(stara, odRoka) {
   await dialog(naTahu(g), obsah, g.hraci.every(p => p.ai) ? [] : [`Pokračovať do roku ${koniecRoka + 1}`], g.hraci.every(p => p.ai) ? 5000 * tempoPC : 0, true);
 }
 
+// Bilancia vo veku 30, 40, 50, 60: úroveň finančného zdravia (7 stupňov) a porovnanie s orientačným cieľom pre vek
+const pct = x => `${Math.round(x * 100)} %`;
+function ukazovatel(nazov, hodnota, stav, popis) { return `<div class="uk ${stav}"><small>${nazov}</small><b>${hodnota}</b><span>${popis}</span></div>`; }
+async function bilancia(vek) {
+  const spravy = [...new Set(g.spravy || [])].slice(-3); g.spravy = [];
+  const karty = g.hraci.map(p => {
+    const z = zdravie(p), u = z.ukazovatele, rocny = 12 * z.prijem, nasobok = rocny > 0 ? imanie(p) / rocny : 0, ciel = CIEL_MAJETKU[vek];
+    return `<article class="bil" style="--zc:${z.c}">
+      <header><span class="mini-fig">${fig(p)}</span><div><b>${esc(p.meno)}</b><small class="muted">${esc(p.prof)}</small></div>
+        <span class="stupen">Úroveň ${z.uroven} z 7</span></header>
+      <div class="schody" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= z.uroven ? 'on' : ''}"></i>`).join('')}</div>
+      <h3>${z.t}</h3><p>${z.d}</p>
+      <p class="pozn ${nasobok >= ciel ? '' : 'zle'}"><b>Majetok ${eur(imanie(p))}</b> = ${nasobok.toFixed(1).replace('.', ',')} × ročný príjem.
+        Orientačný cieľ v ${vek} rokoch: ${ciel} ×. ${nasobok >= ciel ? 'Darí sa ti lepšie ako bežne odporúčané.' : 'Si pod bežne odporúčanou úrovňou.'}</p>
+      <div class="uks">
+        ${ukazovatel('Rezervný fond', `${u.rezerva.toFixed(1).replace('.', ',')} mes.`, u.rezerva >= 3 ? 'ok' : u.rezerva >= 1 ? 'warn' : 'bad', 'cieľ min. 3 mesiace')}
+        ${ukazovatel('Dlh / príjem', pct(u.dlh), u.dlh <= 0.2 ? 'ok' : u.dlh <= 0.35 ? 'warn' : 'bad', 'zdravé do 20 %')}
+        ${ukazovatel('Bývanie / príjem', pct(u.byvanie), u.byvanie <= 0.3 ? 'ok' : u.byvanie <= 0.4 ? 'warn' : 'bad', 'zdravé do 30 %')}
+        ${ukazovatel('Miera sporenia', pct(u.sporenie), u.sporenie >= 0.2 ? 'ok' : u.sporenie >= 0.1 ? 'warn' : 'bad', 'cieľ 20 %')}
+        ${ukazovatel('Pasívny príjem', pct(u.pasivny), u.pasivny >= 0.5 ? 'ok' : u.pasivny >= 0.1 ? 'warn' : 'bad', 'z celkového príjmu')}
+        ${ukazovatel('Celkový majetok', eur(u.majetok), u.majetok >= z.prijem * 12 ? 'ok' : u.majetok >= z.prijem * 3 ? 'warn' : 'bad', 'aspoň ročný príjem')}
+      </div>
+      <p class="muted"><b>Ďalší krok:</b> ${z.tip}</p></article>`;
+  }).join('');
+  const obsah = `<div class="suhrn"><p class="muted">Bilancia života</p><h2 id="dlg-nazov">Máš ${vek} rokov – ako sa ti darí?</h2>
+    ${spravy.length ? `<div class="spravy"><b>Správy zo sveta</b><ul>${spravy.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <div class="bilancie">${karty}</div>
+    <p class="muted mala">Úrovne podľa metodiky <b>7 stupňov finančného zdravia</b> (Mgr. Anita Klimková).
+      Cieľ majetku podľa veku je orientačné pravidlo (1× ročný príjem v 30, 3× v 40, 6× v 50, 8× v 60), nie slovenský priemer.
+      <a href="https://www.anitaklimkova.sk/financne-sluzby/financne-zdravie/" target="_blank" rel="noopener">Vypočítaj si svoje skutočné finančné zdravie →</a></p></div>`;
+  zvuk('rok');
+  const ai = g.hraci.every(p => p.ai);
+  await dialog(naTahu(g), obsah, ai ? [] : ['Pokračovať v hre'], ai ? 7000 * tempoPC : 0, true);
+}
+
 async function hraj() {
   kresliDosku(); kresli();
   let stara = snimka(), odRoka = rok(g);
   const kazdych = g.mesiacov === 12 ? 5 : 1;
+  const bilancie = Object.keys(CIEL_MAJETKU).map(Number).filter(v => v > rok(g));
   while (!g.koniec) {
     const p = naTahu(g);
     await pas(p);
@@ -596,7 +628,8 @@ async function hraj() {
     posun(g);
     uloz(); kresli();
     if (p.ai) await cakaj(pc(p, 600));
-    if (!g.koniec && rok(g) - odRoka >= kazdych) { await suhrnRoka(stara, odRoka); stara = snimka(); odRoka = rok(g); }
+    if (!g.koniec && bilancie.length && rok(g) >= bilancie[0]) { await bilancia(bilancie.shift()); stara = snimka(); odRoka = rok(g); }
+    else if (!g.koniec && g.mesiacov !== 12 && rok(g) - odRoka >= kazdych) { await suhrnRoka(stara, odRoka); stara = snimka(); odRoka = rok(g); } // krátke hry: súhrn každý rok
   }
   faza = 'nic';
   try { localStorage.removeItem(ULOZENIE); } catch { /* nič */ }
@@ -613,8 +646,9 @@ function koniec() {
   const krivkyI = g.hraci.map(p => `<polyline style="stroke:${p.farba}" points="${(p.imanieHist || []).map((v, i) => `${(i / (nI - 1)) * 600},${yI(v)}`).join(' ')}"/>`).join('');
   $('koniec').innerHTML = `
     <section class="box"><h1>Koniec hry</h1><p class="muted">Body: koeficient slobody × 100, 1 bod za každých 1 000 € čistého imania, rezerva +10, von z klietky +50, každý podvod −10.</p>
-      <div class="scroll"><table class="tab"><thead><tr><th>#</th><th>Hráč</th><th>Koeficient</th><th>Imanie</th><th>Rezerva</th><th>Von</th><th>Podvody</th><th>Spolu</th></tr></thead><tbody>
+      <div class="scroll"><table class="tab"><thead><tr><th>#</th><th>Hráč</th><th>Finančné zdravie</th><th>Koeficient</th><th>Imanie</th><th>Rezerva</th><th>Von</th><th>Podvody</th><th>Spolu</th></tr></thead><tbody>
       ${poradie.map(({ p, s }, i) => `<tr><td>${i + 1}.</td><td><span class="mini-fig">${fig(p)}</span> <b>${esc(p.meno)}</b><br><small class="muted">${esc(p.prof)}</small></td>
+        <td><b style="color:${zdravie(p).c}">${zdravie(p).uroven}/7</b> <small>${zdravie(p).t}</small></td>
         <td>${koef(p).toFixed(2).replace('.', ',')} → ${s.koef}</td><td>${eur(imanie(p))} → ${s.imanie}</td><td>${s.rezerva}</td><td>${s.von}</td><td>${s.podvody}</td><td><b>${s.spolu}</b></td></tr>`).join('')}
       </tbody></table></div></section>
     <section class="box"><h2>Ako sa hýbal koeficient slobody</h2><p class="muted">Zapisuje sa po každej výplate. Čiara hore = 1,00 = von z klietky.</p>

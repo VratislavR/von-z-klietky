@@ -257,3 +257,22 @@ dialog.siroky { width: min(860px, calc(100vw - 2rem)); }
 .board.ring .center .kocka { width: 8vh; width: 14cqi; padding: 1.2vh; padding: 2cqi; gap: .5vh; gap: .9cqi; }
 .board.ring .center .btn.big { font-size: clamp(1.1rem, 2.8vh, 1.8rem); font-size: 5.2cqi; min-height: 6.5vh; min-height: 12cqi; padding-inline: 4vh; padding-inline: 7cqi; }
 .banner { top: 18%; }
+
+/* bilancia života (vek 30, 40, 50, 60) */
+.bilancie { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; margin-bottom: .8rem; }
+.bil { border-radius: 18px; padding: 1rem; background: var(--surface-2); border-top: 8px solid var(--zc); }
+.bil header { display: flex; align-items: center; gap: .6rem; }
+.bil header > div { flex: 1; min-width: 0; }
+.bil header small { display: block; }
+.bil .stupen { padding: .2rem .65rem; border-radius: 999px; background: var(--zc); color: #fff; font-weight: 800; font-size: .85rem; white-space: nowrap; }
+.bil h3 { margin: .6rem 0 .2rem; color: var(--zc); font-size: 1.15rem; }
+.bil > p { margin: .3rem 0; }
+.schody { display: flex; gap: 4px; margin-top: .6rem; }
+.schody i { flex: 1; height: 8px; border-radius: 4px; background: #00000014; }
+.schody i.on { background: var(--zc); }
+.uks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .6rem 0; }
+.uk { padding: .4rem .5rem; border-radius: 12px; background: var(--surface); border-left: 4px solid #bbb; }
+.uk small, .uk span { display: block; font-size: .72rem; color: var(--muted); }
+.uk b { font: 800 1rem var(--font-h); }
+.uk.ok { border-color: #2e9e5b; } .uk.warn { border-color: #e6a23c; } .uk.bad { border-color: #d9534f; }
+dialog.siroky { max-height: 92vh; overflow-y: auto; }

@@ -239,3 +239,18 @@ test('dlhá hra (40 rokov): výplata raz ročne = 12 × cashflow, 80 kôl, hrá 
   assert.equal(rok(g), 60);
   assert.equal(kolZaRok(g), 2);
 });
+
+test('finančné zdravie: 7 úrovní podľa kalkulačky (cashflow, rezerva, pasívny príjem)', async () => {
+  const { zdravie } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 1 });
+  const p = g.hraci[0];
+  p.hotovost = 0; assert.equal(zdravie(p).uroven, 2, 'bez rezervy = prežívanie');
+  p.hotovost = 2 * B(p); assert.equal(zdravie(p).uroven, 3, 'rezerva 1-3 mesiace = stabilita');
+  p.hotovost = 4 * B(p); assert.equal(zdravie(p).uroven, 4, 'rezerva 3+ mesiace = bezpečnosť');
+  p.aktiva.push({ id: 'x', nazov: 'x', typ: 'biznis', cena: 0, vklad: 0, uver: 0, cf: 400, ks: 1 });
+  assert.equal(zdravie(p).uroven, 5, 'pasívny príjem 10-50 % = sloboda výberu');
+  p.aktiva[0].cf = 1200; assert.equal(zdravie(p).uroven, 6);
+  p.aktiva[0].cf = 5000; assert.equal(zdravie(p).uroven, 6, 'kým máš aj mzdu, pasívny príjem je pod 100 % príjmu');
+  p.mzda = 0; assert.equal(zdravie(p).uroven, 7, 'žiješ len z pasívneho príjmu');
+  p.zivot = 99999; assert.equal(zdravie(p).uroven, 1, 'záporný cashflow = kríza');
+});

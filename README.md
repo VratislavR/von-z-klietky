@@ -53,6 +53,15 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Vzhľad:** jemnejšia paleta políčok, papierová textúra a mäkšie tiene.
 - **Ukážka ďalších návrhov:** [ukazka.html](ukazka.html) – klietka v strede dosky (mreže miznú s koeficientom) a ikony namiesto textu na políčkach.
 
+## Celý pracovný život a finančné zdravie
+
+- Hra sa hrá vždy od 20 do 65 rokov (výplata raz ročne, 90 kôl). Učiteľ ju môže ukončiť skôr tlačidlom **Posledné kolo**.
+- Ťahy počítača majú pevné, pokojné tempo.
+- **Bilancia vo veku 30, 40, 50 a 60 rokov:** pre každého hráča úroveň podľa metodiky
+  [7 stupňov finančného zdravia](https://www.anitaklimkova.sk/financne-sluzby/financne-zdravie/) (Mgr. Anita Klimková)
+  so 6 ukazovateľmi (rezerva, dlh, bývanie, miera sporenia, pasívny príjem, majetok) a porovnanie čistého majetku
+  s orientačným cieľom pre vek (1× ročný príjem v 30, 3× v 40, 6× v 50, 8× v 60). Úroveň je aj v záverečnej tabuľke.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.
@@ -105,6 +114,6 @@ npm start     # http://localhost:8000 (cez file:// sa moduly nenačítajú)
 
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
 
-## Autor
+## Autori
 
-Ing. Vratislav Režo, PhD. · [www.anitaklimkova.sk](https://www.anitaklimkova.sk/)
+Ing. Vratislav Režo, PhD. a [Mgr. Anita Klimková](https://www.anitaklimkova.sk/)

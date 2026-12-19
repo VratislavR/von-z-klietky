@@ -202,3 +202,16 @@ export const POISTENIA = [
     popis: 'Rozbitý mobil, notebook, práčka či konzola: zaplatíš len spoluúčasť 50 €.' },
   { id: 'pn', nazov: 'Poistenie PN a úrazu', mesacne: 15, popis: 'Na poli Zdravie neplatíš nič – výpadok príjmu ti preplatí poisťovňa.' },
 ];
+
+// 7 stupňov finančného zdravia – metodika Mgr. Anity Klimkovej (anitaklimkova.sk/financne-sluzby/financne-zdravie/)
+export const ZDRAVIE = [
+  { t: 'Finančná kríza', c: '#c0392b', d: 'Výdavky presahujú príjmy. Každý mesiac sa zadlžuješ alebo čerpáš úspory – dlhodobo neudržateľné.', tip: 'Zostav rozpočet, zastav zbytočné výdavky a hľadaj vyšší príjem.' },
+  { t: 'Prežívanie – od výplaty k výplate', c: '#e67e22', d: 'Príjmy pokrývajú výdavky, ale bez rezervy. Akákoľvek neočakávaná udalosť môže spôsobiť problém.', tip: 'Buduj núdzový fond – aspoň 1 mesačný výdavok.' },
+  { t: 'Stabilita – záchranná sieť', c: '#d4a106', d: 'Máš malú rezervu na neočakávané výdavky, ale ešte nie si plne zabezpečený.', tip: 'Doplň rezervu na 3 – 6 mesačných výdavkov a začni pravidelne investovať.' },
+  { t: 'Bezpečnosť – finančný vankúš', c: '#2e9e5b', d: 'Máš núdzový fond a pokryješ výdavky aj pri výpadku príjmu na niekoľko mesiacov.', tip: 'Zvýš investície na 15 – 20 % príjmu a rozlož zdroje príjmov.' },
+  { t: 'Sloboda výberu – flexibilita', c: '#1a8a3e', d: 'Investície vytvárajú pasívny príjem, ktorý pokrýva časť výdavkov. Máš slobodu v rozhodnutiach.', tip: 'Zameraj sa na rast pasívneho príjmu a reinvestuj výnosy.' },
+  { t: 'Finančná nezávislosť', c: '#185FA5', d: 'Pasívny príjem pokrýva väčšinu výdavkov. Práca je voľbou, nie nutnosťou.', tip: 'Chráň a rozkladaj majetok, optimalizuj dane.' },
+  { t: 'Finančná sloboda a prosperita', c: '#7f4fc2', d: 'Majetok a pasívny príjem ti umožňujú žiť bez finančných obmedzení. Majetok rastie, aj keď spíš.', tip: 'Chráň a rozvíjaj bohatstvo, zdieľaj skúsenosti.' },
+];
+// Orientačné pravidlo: koľkonásobok ročného čistého príjmu by mal mať človek v danom veku ako čistý majetok.
+export const CIEL_MAJETKU = { 30: 1, 40: 3, 50: 6, 60: 8 };

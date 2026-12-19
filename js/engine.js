@@ -1,5 +1,5 @@
 // Herné pravidlá Von z klietky (dizajn v1.0). Čistá logika bez DOM – beží v prehliadači aj v Node testoch.
-import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA } from './data.js';
+import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE } from './data.js';
 
 export const POLIA = {
   V: 'Výplata', P: 'Príležitosť', E: 'Extra výdaj', T: 'Trh', R: 'Rodina', S: 'Strata práce',
@@ -535,6 +535,35 @@ export function posun(g) {
       g.koniec = true; zapis(g, 'Koniec hry. Ideme rátať body.');
     }
   }
+}
+
+// ---------- finančné zdravie: rovnaké pravidlá ako kalkulačka 7 stupňov na anitaklimkova.sk ----------
+const INVESTICIE = ['etf', 'akcie', 'dlhopis', 'zlato', 'krypto', 'izp'];
+export function zdravie(p) {
+  const pasivny = Math.max(0, A(p)), prijem = p.mzda + pasivny, vydavky = B(p), uspory = p.hotovost;
+  const investicie = p.aktiva.filter(a => INVESTICIE.includes(a.typ)).reduce((s, a) => s + a.cena, 0);
+  const majetok = p.aktiva.filter(a => !INVESTICIE.includes(a.typ)).reduce((s, a) => s + a.cena, 0);
+  const cf = prijem - vydavky, rez = vydavky > 0 ? uspory / vydavky : 0, pp = prijem > 0 ? pasivny / prijem : 0;
+  let u;
+  if (cf < 0) u = 1;
+  else if (rez < 1) u = 2;
+  else if (rez < 3) u = 3;
+  else if (pp < 0.1 && investicie < prijem * 6) u = 4;
+  else if (pp < 0.5) u = 5;
+  else if (pp < 1) u = 6;
+  else u = 7;
+  const hypo = p.dlhy.filter(d => d.nazov.startsWith('Hypotéka')).reduce((s, d) => s + d.splatka, 0);
+  return {
+    uroven: u, ...ZDRAVIE[u - 1], prijem, vydavky,
+    ukazovatele: {
+      rezerva: rez, // mesiace
+      dlh: prijem > 0 ? splatky(p) / prijem : 0,
+      byvanie: prijem > 0 ? ((p.najom || 0) + hypo) / prijem : 0,
+      sporenie: prijem > 0 && cf > 0 ? cf / prijem : 0,
+      pasivny: pp,
+      majetok: uspory + majetok + investicie,
+    },
+  };
 }
 
 // Učiteľ ukončí hru po dohraní aktuálneho kola.
