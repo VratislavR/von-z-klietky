@@ -105,7 +105,7 @@ npm start     # http://localhost:8000 (cez file:// sa moduly nenačítajú)
 
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
 
-## Škrečí sen – hra pre 1. stupeň ZŠ
+## Škrečkov sen – hra pre 1. stupeň ZŠ
 
 Sesterská hra pre deti od 6 do 10 rokov (šetrenie do prasiatka na sen, chcem vs. potrebujem) je v samostatnom repozitári
 [VratislavR/skreci-sen](https://github.com/VratislavR/skreci-sen). Preberá z tejto hry škrečky, hudbu, dosku a štýly.
