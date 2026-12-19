@@ -3,16 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD } from '../js/data.js';
 import { kalibruj } from './kalibracia.mjs';
-import { DOSKA, novaHra, tah, A, B, C, koef, skore, pozicaj, splat, splatDlh, limitPozicky } from '../js/engine.js';
+import { DOSKA, novaHra, tah, A, B, C, koef, skore, pozicaj, splat, splatDlh, limitPozicky, splatky } from '../js/engine.js';
 
 const pocet = t => DOSKA.filter(x => x === t).length;
 const vsetciAI = n => Array.from({ length: n }, (_, i) => ({ meno: `AI${i}`, ai: true }));
 const io = { vyber: () => { throw new Error('AI nemá volať io.vyber'); } };
 
-test('105 kariet v 7 balíčkoch (dizajn §7 + investičné životné poistenie)', () => {
-  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 20, 12, 8, 12]);
+test('112 kariet v 7 balíčkoch (dizajn §7 + IŽP, STK a 6 udalostí života)', () => {
+  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 21, 18, 8, 12]);
   const ids = [MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].flat().map(c => c.id);
-  assert.equal(new Set(ids).size, 105);
+  assert.equal(new Set(ids).size, 112);
 });
 
 test('doska má 56 polí v skladbe z dizajnu §4', () => {
@@ -85,13 +85,14 @@ test('bankrot: hráč bez peňazí a pôžičky nevypadne, len stratí právo po
 });
 
 // Kalibrácia (dizajn §13): ak zmena kariet alebo pravidiel rozbije ekonomiku, tento test spadne.
-test('kalibrácia: 300 partií po 8 rokov drží ciele', async () => {
-  const { sumar: m } = await kalibruj(300, 8);
+test('kalibrácia: 120 celoživotných partií (20 → 65) drží ciele', async () => {
+  const { sumar: m } = await kalibruj(120, 45); // hra sa hrá vždy od 20 do 65 rokov
   console.log(JSON.stringify(m));
   assert.ok(m['bankrot %'] <= 15, `bankrotov ${m['bankrot %']} %`);
   assert.ok(m['prvá investícia (kolo, medián)'] <= 12, 'prvá investícia príliš neskoro');
-  assert.ok(m['koef medián'] >= 0.08 && m['koef p90'] >= 0.4, 'koeficienty príliš nízko');
-  assert.ok(m['von %'] <= 20, 'von z klietky príliš ľahko');
+  assert.ok(m['koef medián'] >= 0.5 && m['koef medián'] <= 3, `medián koeficientu ${m['koef medián']}`);
+  assert.ok(m['koef p10'] < 0.5, 'hráči sa musia líšiť – nie všetci von');
+  assert.ok(m['von %'] <= 95, 'von z klietky príliš ľahko');
 });
 
 test('simulácia: hra vždy skončí, čísla sú konečné, hotovosť nie je záporná', async () => {
@@ -101,7 +102,7 @@ test('simulácia: hra vždy skončí, čísla sú konečné, hotovosť nie je z�
     while (!g.koniec) { await tah(g, io); if (++tahov > 5000) throw new Error('hra neskončila'); }
     for (const p of g.hraci) {
       for (const v of [A(p), B(p), C(p), p.hotovost, skore(p).spolu]) assert.ok(Number.isFinite(v));
-      assert.ok(p.hotovost >= 0);
+      assert.ok(p.hotovost >= -3 * p.mzda - 1, 'mínus najviac 3 mzdy');
     }
   }
 });
@@ -140,14 +141,14 @@ test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', asyn
 test('dlhy sa splácajú: istina klesá a po splatení zmizne splátka', async () => {
   const { stvrtrok } = await import('../js/engine.js');
   const g = novaHra({ hraci: [{ prof: 'PR05' }], seed: 1 }); // automechanik: auto 5 000 €, 120 €/mes., 8 %
-  const p = g.hraci[0], b0 = B(p);
+  const p = g.hraci[0], s0 = splatky(p);
   stvrtrok(g, p);
   const d = p.dlhy[0];
   assert.ok(d.suma < 4800 && d.suma > 4600, `po štvrťroku ${d.suma}`); // 3 × (120 − úrok ~33)
   let q = 1;
   while (p.dlhy.length && q < 40) { stvrtrok(g, p); q++; }
   assert.ok(q >= 15 && q <= 17, `splatené za ${q} štvrťrokov (~4 roky)`);
-  assert.equal(B(p), b0 - 120);
+  assert.equal(splatky(p), s0 - 120, 'splátka zmizla z výdavkov');
 });
 
 test('pôžička z banky sa spláca, splátka 2 % sa po splatení zruší', async () => {
@@ -209,9 +210,9 @@ test('poistenie: poistné zvýši výdavky, kryté udalosti stoja menej', async 
 test('investičné životné poistenie: prvé 2 roky sa hodnota netvorí, zrušenie vráti odkupnú hodnotu', async () => {
   const { stvrtrok, zrusIzp } = await import('../js/engine.js');
   const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 4 });
-  const p = g.hraci[0], c0 = C(p);
+  const p = g.hraci[0];
   p.aktiva.push({ id: 'M23', nazov: 'IŽP', typ: 'izp', cena: 0, vklad: 0, uver: 0, cf: -50, ks: 1 });
-  assert.equal(C(p), c0 - 50);
+  assert.equal(A(p), -50, 'platba znižuje cashflow');
   for (let q = 0; q < 8; q++) stvrtrok(g, p);
   const a = p.aktiva.find(x => x.typ === 'izp');
   assert.equal(a.cena, 0, 'po 2 rokoch je odkupná hodnota 0');
@@ -221,7 +222,7 @@ test('investičné životné poistenie: prvé 2 roky sa hodnota netvorí, zruše
   const h = p.hotovost;
   zrusIzp(g, p);
   assert.equal(p.hotovost, h + a.cena);
-  assert.equal(C(p), c0, 'po zrušení platby končia');
+  assert.equal(A(p), 0, 'po zrušení platby končia');
 });
 
 test('dlhá hra (40 rokov): výplata raz ročne = 12 × cashflow, 80 kôl, hrá sa do konca', async () => {
@@ -270,4 +271,35 @@ test('auto: povolania s autom nevolia MHD, cestujúci MHD nedostanú výdavky na
     await pole(h, { vyber: () => 0 }, p);
     assert.ok(!h.log.at(-1).includes('Servis auta') && !h.log.at(-1).includes('Pokuta za rýchlosť'), h.log.at(-1));
   }
+});
+
+test('mínus na účte: výdavok bez peňazí ide do mínusu s úrokom, nad 3 mzdy bankrot', async () => {
+  const { pole, stvrtrok } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 5 });
+  const p = g.hraci[0];
+  p.hotovost = 100; g.balicky.EXTRA = ['E02']; p.pole = DOSKA.indexOf('E');
+  await pole(g, { vyber: () => 0 }, p); // notebook 650 €
+  assert.equal(p.hotovost, -550);
+  assert.equal(p.pozicka, 0, 'žiadna automatická pôžička');
+  stvrtrok(g, p);
+  assert.ok(p.hotovost < -550, 'úrok z mínusu');
+  p.hotovost = -3 * p.mzda + 10; g.balicky.EXTRA = ['E02']; p.pole = DOSKA.indexOf('E');
+  await pole(g, { vyber: () => 0 }, p);
+  assert.ok(p.bankrot, 'za hranicou mínusu bankrot');
+});
+
+test('predaj vlastného bytu: splatí hypotéku, zvyšok do hotovosti, pribudne nájom', async () => {
+  const { predajDomov } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 6 });
+  const p = g.hraci[0];
+  p.hotovost = 20000; p.dlhy = [];
+  p.aktiva.push({ id: 'DOMOV', nazov: 'Vlastný byt', typ: 'domov', cena: 150000, vklad: 12000, uver: 0, cf: 0, ks: 1 });
+  p.dlhy.push({ nazov: 'Hypotéka na vlastný byt', suma: 100000, splatka: 470, urok: 0.038 });
+  p.najom = 0;
+  const r = predajDomov(g, p);
+  assert.equal(r.vynos, 150000 * 0.97 - 100000);
+  assert.equal(p.hotovost, 20000 + r.vynos);
+  assert.equal(p.dlhy.length, 0, 'hypotéka splatená');
+  assert.ok(p.najom > 500 && p.najom < 700, `nájom ${p.najom}`);
+  assert.ok(!p.aktiva.some(a => a.typ === 'domov'));
 });

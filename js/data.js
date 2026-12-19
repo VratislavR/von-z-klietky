@@ -60,7 +60,7 @@ export const MALA = [
   P('M15', 'Garsónka v Lučenci', 'garsonka', 52000, 11000, 41000, 45, 'Lacný byt, nájom nízky. Hypotéka je započítaná v cashflow.', undefined, true),
   P('M16', 'Pozemok pri obci na Orave', 'pozemok', 6000, 6000, 0, 0, 'Zatiaľ orná pôda. Ak obec zmení územný plán, cena vyskočí.'),
   P('M17', 'Podiel v e-shope kamaráta', 'biznis-maly', 5000, 5000, 0, 170, 'Predáva doplnky pre hráčov. Rastie, ale nemá žiadnu rezervu.'),
-  P('M18', 'Kurz a certifikát vo svojom odbore', 'kurz', 1200, 1200, 0, 0, 'Zvýši mzdu o 90 € mesačne. Pozor: mzda nie je pasívny príjem.', { mzda: 90 }),
+  P('M18', 'Kurz a certifikát vo svojom odbore', 'kurz', 1200, 1200, 0, 0, 'Zvýši mzdu o 90 € mesačne. Pozor: mzda nie je pasívny príjem.', { mzda: 90, kurz: 'certifikat' }),
   P('M19', 'Štátny dlhopis Slovenskej republiky', 'dlhopis', 500, 500, 0, 1, 'Bezpečné, ale výnos sotva pokryje infláciu.'),
   P('M20', 'Auto na lízing „kvôli odpisom“', 'auto', 22000, 4000, 18000, -60, 'Kamarát tvrdí, že sa to oplatí kvôli daniam. Ty nemáš firmu.'),
   P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.', undefined, true),
@@ -107,22 +107,25 @@ export const TRH = [
 ];
 
 // auto = výdavok len pre toho, kto má auto (MHD cestujúci ho nedostane)
-const X = (id, nazov, suma, auto) => ({ id, nazov, ef: { platba: suma }, auto });
+// bezAuta = len pre toho, kto auto nemá (autoškola)
+const X = (id, nazov, suma, auto, bezAuta) => ({ id, nazov, ef: { platba: suma }, auto, bezAuta });
 export const EXTRA = [
   X('E01', 'Rozbitý displej mobilu', 180), X('E02', 'Nový notebook – starý odišiel', 650), X('E03', 'Servis auta a nové pneumatiky', 420, true),
   X('E04', 'Pokuta za rýchlosť', 150, true), X('E05', 'Svadba kamaráta – dar a oblečenie', 250), X('E06', 'Dovolenka s partiou', 600),
   X('E07', 'Zubár – plomba a dentálna hygiena', 320), X('E08', 'Pokazená práčka', 380), X('E09', 'Black Friday „zľavy“', 290),
   X('E10', 'Vianočné darčeky', 350), X('E11', 'Lístky na festival a doprava', 220), X('E12', 'Nové okuliare', 260),
-  X('E13', 'Ročná permanentka do posilňovne', 400), X('E14', 'Sťahovanie do nového podnájmu', 300), X('E15', 'Autoškola', 900),
+  X('E13', 'Ročná permanentka do posilňovne', 400), X('E14', 'Sťahovanie do nového podnájmu', 300), X('E15', 'Autoškola', 900, false, true),
   X('E16', 'Kaucia za nový podnájom', 700), X('E17', 'Oprava bicykla', 120), X('E18', 'Narodeninová oslava', 240),
   X('E19', 'Prispel si rodičom na nový kotol', 500), X('E20', 'Pokazená herná konzola – nová', 450),
+  X('E21', 'STK, emisná kontrola a povinné zmluvné poistenie auta', 280, true),
 ];
 
+// Život: buď jeden efekt, alebo voľby. raz = udalosť príde hráčovi najviac raz; poistka = ktorá poistka ju kryje.
 // Život: buď jeden efekt, alebo voľby. ai = voľba počítačového hráča; aiAkMa = prednostná voľba, ak má toľko hotovosti.
 export const ZIVOT = [
   { id: 'Z01', nazov: 'Bonus za projekt', popis: 'Projekt, na ktorom si pracoval(a), dopadol výborne.', ef: { hotovost: 800 } },
-  { id: 'Z02', nazov: 'Svadba súrodenca', popis: 'Dar, oblek a cesta na svadbu.', ef: { platba: 400 } },
-  { id: 'Z03', nazov: 'Dedičstvo po starej mame', popis: 'Starká ti nechala úspory.', ef: { hotovost: 4000 } },
+  { id: 'Z02', raz: true, nazov: 'Svadba súrodenca', popis: 'Dar, oblek a cesta na svadbu.', ef: { platba: 400 } },
+  { id: 'Z03', raz: true, nazov: 'Dedičstvo po starej mame', popis: 'Starká ti nechala úspory.', ef: { hotovost: 4000 } },
   { id: 'Z04', nazov: 'Povýšenie', popis: 'Šéf si všimol tvoju prácu. Mzda +150 € mesačne.', ef: { mzda: 150 } },
   { id: 'Z05', nazov: 'Ponuka inej práce', popis: 'Ozval sa ti headhunter s ponukou úplne inej práce.', novaPraca: true },
   { id: 'Z06', nazov: 'Diaľkové štúdium popri práci', popis: 'Školné 900 €, po skončení mzda +120 €.', volby: [
@@ -130,9 +133,17 @@ export const ZIVOT = [
   { id: 'Z07', nazov: 'Víkendová brigáda', popis: 'Kamarát potreboval pomôcť so sťahovaním firmy.', ef: { hotovost: 500 } },
   { id: 'Z08', nazov: 'Zdraženie energií', popis: 'Dodávateľ zvýšil ceny elektriny a plynu. Výdavky +40 € mesačne.', ef: { zivot: 40 } },
   { id: 'Z09', nazov: 'Kamarát ti vrátil dlh', popis: 'Na peniaze si už ani nepamätal.', ef: { hotovost: 300 } },
-  { id: 'Z10', nazov: 'Pes z útulku', popis: 'Nový člen rodiny. Očkovanie a výbava 300 €, krmivo a veterinár 40 € mesačne.', ef: { zivot: 40, platba: 300 } },
+  { id: 'Z10', raz: true, nazov: 'Pes z útulku', popis: 'Nový člen rodiny. Očkovanie a výbava 300 €, krmivo a veterinár 40 € mesačne.', ef: { zivot: 40, platba: 300 } },
   { id: 'Z11', nazov: 'Trinásty plat', popis: 'Firma mala dobrý rok a vypláca ti jednu mzdu navyše.', ef: { trinasty: true } },
   { id: 'Z12', nazov: 'Rodičia potrebujú pomoc', popis: 'Prispel(a) si na opravu strechy u rodičov.', ef: { platba: 600 } },
+  { id: 'Z13', nazov: 'Kamarát si chce požičať 1 000 €', popis: 'Vraj ti ich vráti o mesiac. Zmluvu nechce podpísať – „veď sme kamaráti“.', volby: [
+    { text: 'Požičať 1 000 €', ef: { strata: 1000 } }, { text: 'Odmietnuť', ef: {}, ai: true }] },
+  { id: 'Z14', nazov: 'Susedia ti vytopili byt', popis: 'Oprava podlahy a nábytku stojí 900 €. Poistenie domácnosti kryje škodu, platíš len spoluúčasť.', ef: { platba: 900 }, poistka: 'domacnost' },
+  { id: 'Z15', nazov: 'Zlomená noha na lyžovačke', popis: 'Mesiac PN a rehabilitácia – výpadok príjmu 400 €. Poistenie PN a úrazu ho preplatí.', ef: { platba: 400 }, poistka: 'pn' },
+  { id: 'Z16', raz: true, nazov: 'Mačka z útulku', popis: 'Očkovanie a výbava 200 €, krmivo a veterinár 30 € mesačne.', ef: { zivot: 30, platba: 200 } },
+  { id: 'Z17', nazov: 'Dovolenka snov', popis: 'Partia plánuje dovolenku. Kam pôjdeš?', volby: [
+    { text: 'Exotika na dva týždne (3 000 €)', ef: { platba: 3000 } }, { text: 'Chata na Slovensku (400 €)', ef: { platba: 400 }, ai: true }] },
+  { id: 'Z18', nazov: 'Odmena za zlepšovák', popis: 'Tvoj nápad ušetril firme peniaze, dostávaš odmenu.', ef: { hotovost: 700 } },
 ];
 
 // Podvod: prvá voľba je vždy tá, ktorá naletí (podvod: true). strata = stratíš najviac toľko, koľko máš.

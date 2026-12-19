@@ -62,6 +62,18 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
   so 6 ukazovateľmi (rezerva, dlh, bývanie, miera sporenia, pasívny príjem, majetok) a porovnanie čistého majetku
   s orientačným cieľom pre vek (1× ročný príjem v 30, 3× v 40, 6× v 50, 8× v 60). Úroveň je aj v záverečnej tabuľke.
 
+## Život, peniaze a čas (schválené úpravy)
+
+- **Inflácia 2 % ročne:** pri každej výplate rastú mzdy, výdavky, nájom, výdavky na deti aj nájomné z nehnuteľností.
+  Ceny kariet (investície, výdavky, udalosti, kurzy, ponuky práce) sú vždy v dnešných cenách. Karty Inflácia na Trhu sú mimoriadne skoky navyše.
+- **Strata práce:** 3 mesiace bez mzdy – chýbajúca mzda sa odráta pri najbližšej výplate.
+- **Mínus na účte:** keď nemáš na výdavok, účet ide do mínusu (úrok 15 % ročne) až po 3 mesačné mzdy; za hranicou osobný bankrot.
+- **Auto:** výdavky na auto (servis, pokuta, STK a PZP) len pre hráčov s autom, autoškola len bez auta. Automechanik, elektrikár a vodič majú auto od začiatku.
+- **Kurzy** sa dajú absolvovať len raz. **Jednorazové udalosti** (pes, mačka, dedičstvo, svadba súrodenca) prídu najviac raz. Nové udalosti: pôžička kamarátovi, vytopený byt, zlomená noha, mačka, dovolenka snov, odmena za zlepšovák.
+- **Predaj kedykoľvek:** ETF, akcie, dlhopisy, zlato a krypto za trhovú cenu s poplatkom 1 %. **Vlastný byt** sa dá predať (−3 % realitke, splatí sa hypotéka) a ísť do nájmu.
+- **Dôchodok v 65:** záverečná tabuľka „Vyžiješ na dôchodku?“ – štátny dôchodok (orientačne polovica mzdy) + pasívny príjem oproti výdavkom.
+- **Návod** v 14 krokoch na začiatku hry a tlačidlo **⛶** pre celú obrazovku.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.
