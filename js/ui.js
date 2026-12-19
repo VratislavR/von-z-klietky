@@ -357,7 +357,7 @@ function kartaHtml(druh, ctx) {
   switch (druh) {
     case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
     case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), `Dostávaš ${mesiacov(g)} × mesačný cashflow C${mesiacov(g) === 12 ? ' – v dlhej hre je výplata raz za rok' : ''}.`, suma(ctx.suma, ctx.suma < 0));
-    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', ctx.poistene ? 'Kým nájdeš novú prácu, 2 kolá stojíš. Poistenie straty príjmu zaplatilo polovicu výdavkov.' : 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Poistenie straty príjmu by zaplatilo polovicu.', suma(ctx.suma, true));
+    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Tu pomôže núdzová rezerva.', suma(ctx.suma, true));
     case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.poistene ? 'Poistenie PN a úrazu preplatilo celý výpadok príjmu.' : ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) ani poistenia platíš celú sumu.', ctx.suma ? suma(ctx.suma, true) : '');
     case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
     case 'predane': return k('T', 'Predané', nazovA(ctx.aktivum), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));

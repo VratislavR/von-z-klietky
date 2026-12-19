@@ -425,10 +425,9 @@ export async function pole(g, io, p) {
       return;
     }
     case 'S':
-    { const suma = ma(p, 'prijem') ? Math.round(b / 2) : b;
-      zapis(g, `${p.meno} prišiel o prácu: platí ${eur(suma)}${ma(p, 'prijem') ? ' (polovicu zaplatila poisťovňa)' : ''} a 2 kolá stojí.`);
-      await io.ukaz?.(p, 'praca', { suma, poistene: ma(p, 'prijem') });
-      zaplat(g, p, suma, 'stratu práce'); p.stoj += 2; return; }
+      zapis(g, `${p.meno} prišiel o prácu: platí ${eur(b)} a 2 kolá stojí.`);
+      await io.ukaz?.(p, 'praca', { suma: b });
+      zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
     case 'Z': {
       const suma = ma(p, 'pn') ? 0 : rezerva(p) ? 100 : 200;
       zapis(g, `${p.meno} je na PN: −${eur(suma)}${ma(p, 'pn') ? ' (kryje poistenie)' : rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
