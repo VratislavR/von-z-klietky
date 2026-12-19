@@ -5,17 +5,17 @@
 // m / z = názov povolania pre škrečka / škrečicu; zivot = mesačné výdavky na život (bez splátok); dlh = štartovací dlh zo školských čias.
 export const PROFESIE = [
   { id: 'PR01', m: 'Predavač', z: 'Predavačka', mzda: 730, zivot: 660, dlh: null, hotovost: 150 },
-  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 740, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45 }, hotovost: 200 },
+  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45 }, hotovost: 200 },
   { id: 'PR03', m: 'Čašník', z: 'Čašníčka', mzda: 850, zivot: 770, dlh: null, hotovost: 250 },
-  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 810, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60 }, hotovost: 300 },
-  { id: 'PR05', m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 910, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120 }, hotovost: 300 },
-  { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 990, dlh: null, hotovost: 400 },
-  { id: 'PR07', m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1070, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160 }, hotovost: 500 },
-  { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1030, dlh: null, hotovost: 450 },
+  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60 }, hotovost: 300 },
+  { id: 'PR05', m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120 }, hotovost: 300 },
+  { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 1030, dlh: null, hotovost: 400 },
+  { id: 'PR07', m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160 }, hotovost: 500 },
+  { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1075, dlh: null, hotovost: 450 },
   { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50 }, hotovost: 350 },
-  { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1080, dlh: null, hotovost: 500 },
-  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1520, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90 }, hotovost: 700 },
-  { id: 'PR12', m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1230, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200 }, hotovost: 600 },
+  { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1120, dlh: null, hotovost: 500 },
+  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90 }, hotovost: 700 },
+  { id: 'PR12', m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200 }, hotovost: 600 },
 ];
 
 // Typy aktív – podľa nich karta Trh vie, komu dáva ponuku.
@@ -32,26 +32,26 @@ const P = (id, nazov, typ, cena, vklad, uver, cf, popis, ef) => ({ id, nazov, ty
 
 export const MALA = [
   P('M01', 'Pravidelná investícia do ETF na svetový index', 'etf', 500, 500, 0, 0, 'Tisíce firiem v jednom fonde. Nevypláca nič, hodnota rastie s trhom.'),
-  P('M02', 'ETF na európske akcie', 'etf', 1500, 1500, 0, 0, 'Široko rozložené riziko, nízke poplatky. Zarobíš až pri predaji.'),
-  P('M03', 'Akcie slovenskej energetickej firmy', 'akcie', 2000, 2000, 0, 8, 'Firma vypláca dividendu raz ročne.'),
-  P('M04', 'Dividendový akciový fond', 'akcie', 4000, 4000, 0, 14, 'Fond vyberá firmy, ktoré pravidelne vyplácajú zisk.'),
-  P('M05', 'Kryptomena po veľkom prepade ceny', 'krypto', 300, 300, 0, 0, 'Cena padla o 70 %. Môže sa vrátiť, alebo nie.'),
+  P('M02', 'ETF na európske akcie', 'etf', 1000, 1000, 0, 0, 'Široko rozložené riziko, nízke poplatky. Zarobíš až pri predaji.'),
+  P('M03', 'Akcie slovenskej energetickej firmy', 'akcie', 500, 500, 0, 2, 'Firma vypláca dividendu raz ročne.'),
+  P('M04', 'Dividendový akciový fond', 'akcie', 1000, 1000, 0, 4, 'Fond vyberá firmy, ktoré pravidelne vyplácajú zisk.'),
+  P('M05', 'Požičovňa stanov a spacákov na festivaly', 'biznis-maly', 600, 600, 0, 22, 'Lacný začiatok: výbavu požičiavaš cez inzerát, zarába hlavne v lete.'),
   P('M06', 'Nová kryptomena, o ktorej sa hovorí na TikToku', 'krypto', 1000, 1000, 0, 0, 'Influencer sľubuje stonásobok. Projekt existuje tri týždne.'),
   P('M07', 'Investičné zlato – tehlička 20 g', 'zlato', 2200, 2200, 0, 0, 'Uchováva hodnotu, ale nič nevypláca.'),
-  P('M08', 'Automat na kávu v autoservise', 'biznis-maly', 2500, 2500, 0, 70, 'Servis berie 15 % z tržby. Doplnenie raz týždenne.'),
-  P('M09', 'Automat na snacky na internáte', 'biznis-maly', 1800, 1800, 0, 45, 'Cez prázdniny nezarába nič.'),
-  P('M10', 'Požičovňa dvoch elektrokolobežiek', 'biznis-maly', 3000, 3000, 0, 75, 'Sezónny biznis cez aplikáciu.'),
-  P('M11', 'Stánok s langošmi na letných festivaloch', 'biznis-maly', 4000, 4000, 0, 110, 'Víkendy v lete stojíš pri stánku, brigádnici robia zvyšok.'),
+  P('M08', 'Automat na kávu v autoservise', 'biznis-maly', 2500, 2500, 0, 85, 'Servis berie 15 % z tržby. Doplnenie raz týždenne.'),
+  P('M09', 'Použitý automat na snacky na internáte', 'biznis-maly', 900, 900, 0, 30, 'Kúpený z bazáru. Cez prázdniny nezarába nič.'),
+  P('M10', 'Požičovňa dvoch použitých elektrokolobežiek', 'biznis-maly', 1200, 1200, 0, 40, 'Sezónny biznis cez aplikáciu.'),
+  P('M11', 'Stánok s langošmi na letných festivaloch', 'biznis-maly', 4000, 4000, 0, 140, 'Víkendy v lete stojíš pri stánku, brigádnici robia zvyšok.'),
   P('M12', 'Garáž v Košiciach na prenájom', 'garaz', 12000, 12000, 0, 60, 'Nájomník platí 60 € mesačne.'),
   P('M13', 'Parkovacie miesto v novostavbe v Bratislave', 'garaz', 18000, 18000, 0, 85, 'V centre je o parkovanie záujem.'),
   P('M14', 'Garsónka v Prievidzi na prenájom', 'garsonka', 68000, 14000, 54000, 55, 'Starší byt 28 m², nájomník už býva. Hypotéka je započítaná v cashflow.'),
   P('M15', 'Garsónka v Lučenci', 'garsonka', 52000, 11000, 41000, 45, 'Lacný byt, nájom nízky. Hypotéka je započítaná v cashflow.'),
   P('M16', 'Pozemok pri obci na Orave', 'pozemok', 6000, 6000, 0, 0, 'Zatiaľ orná pôda. Ak obec zmení územný plán, cena vyskočí.'),
-  P('M17', 'Podiel v e-shope kamaráta', 'biznis-maly', 5000, 5000, 0, 150, 'Predáva doplnky pre hráčov. Rastie, ale nemá žiadnu rezervu.'),
+  P('M17', 'Podiel v e-shope kamaráta', 'biznis-maly', 5000, 5000, 0, 170, 'Predáva doplnky pre hráčov. Rastie, ale nemá žiadnu rezervu.'),
   P('M18', 'Kurz a certifikát vo svojom odbore', 'kurz', 1200, 1200, 0, 0, 'Zvýši mzdu o 90 € mesačne. Pozor: mzda nie je pasívny príjem.', { mzda: 90 }),
-  P('M19', 'Štátny dlhopis Slovenskej republiky', 'dlhopis', 1500, 1500, 0, 4, 'Bezpečné, ale výnos sotva pokryje infláciu.'),
+  P('M19', 'Štátny dlhopis Slovenskej republiky', 'dlhopis', 500, 500, 0, 1, 'Bezpečné, ale výnos sotva pokryje infláciu.'),
   P('M20', 'Auto na lízing „kvôli odpisom“', 'auto', 22000, 4000, 18000, -60, 'Kamarát tvrdí, že sa to oplatí kvôli daniam. Ty nemáš firmu.'),
-  P('M21', 'Prenájom bytu ďalej cez Airbnb', 'biznis-maly', 3500, 3500, 0, 40, 'Prenajmeš si byt a ponúkaš ho turistom. Majiteľ môže zmluvu kedykoľvek ukončiť.'),
+  P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.'),
   P('M22', 'Fotovoltika na strechu rodičov', 'biznis-maly', 6000, 6000, 0, 45, 'Rodičia ti platia za ušetrenú elektrinu.'),
 ];
 
@@ -104,9 +104,9 @@ export const EXTRA = [
   X('E19', 'Prispel si rodičom na nový kotol', 500), X('E20', 'Pokazená herná konzola – nová', 450),
 ];
 
-// Život: buď jeden efekt, alebo voľby. ai = voľba, ktorú vyberie počítačový hráč.
+// Život: buď jeden efekt, alebo voľby. ai = voľba počítačového hráča; aiAkMa = prednostná voľba, ak má toľko hotovosti.
 export const ZIVOT = [
-  { id: 'Z01', nazov: 'Narodilo sa ti dieťa', popis: 'Gratulujeme! Výdavky na dieťa sú 180 € mesačne, výbavička stojí 600 €.', ef: { deti: 180, platba: 600 } },
+  { id: 'Z01', nazov: 'Narodilo sa ti dieťa', popis: 'Gratulujeme! Výdavky na dieťa sú 180 € mesačne, výbavička stojí 600 €. Štát ti vráti daňový bonus 100 € mesačne – pripočíta sa k mzde.', ef: { deti: 180, mzda: 100, platba: 600 } },
   { id: 'Z02', nazov: 'Svadba', popis: 'Aká bude?', volby: [
     { text: 'Veľká svadba pre 120 hostí (6 000 €)', ef: { platba: 6000 } },
     { text: 'Skromná svadba pre rodinu (1 500 €)', ef: { platba: 1500 }, ai: true }] },
@@ -123,8 +123,8 @@ export const ZIVOT = [
   { id: 'Z11', nazov: 'Trinásty plat', popis: 'Firma mala dobrý rok a vypláca ti jednu mzdu navyše.', ef: { trinasty: true } },
   { id: 'Z12', nazov: 'Potrebuješ auto', popis: 'Do novej práce sa nedá dostať autobusom.', volby: [
     { text: 'Nové auto na úver (18 000 €, splátka 320 €)', ef: { dlh: { nazov: 'Nové auto na úver', suma: 18000, splatka: 320 } } },
-    { text: 'Jazdené auto za hotovosť (4 000 €)', ef: { platba: 4000 }, ai: true },
-    { text: 'Spolujazda s kolegom (+40 € mesačne)', ef: { zivot: 40 } }] },
+    { text: 'Jazdené auto za hotovosť (4 000 €)', ef: { platba: 4000 }, aiAkMa: 4000 },
+    { text: 'Spolujazda s kolegom (+40 € mesačne)', ef: { zivot: 40 }, ai: true }] },
 ];
 
 // Podvod: prvá voľba je vždy tá, ktorá naletí (podvod: true). strata = stratíš najviac toľko, koľko máš.

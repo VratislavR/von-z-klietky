@@ -168,7 +168,10 @@ export function ai(g, p, druh, ctx, moznosti) {
       return vynos >= a.vklad * 2 ? 0 : 1;
     }
     case 'podvod': return r < 0.2 ? 0 : 1;
-    case 'zivot': return Math.max(0, ctx.karta.volby.findIndex(v => v.ai));
+    case 'zivot': {
+      const v = ctx.karta.volby, ma = v.findIndex(x => x.aiAkMa && p.hotovost - x.aiAkMa >= b);
+      return ma >= 0 ? ma : Math.max(0, v.findIndex(x => x.ai));
+    }
     case 'vzdelanie': return p.hotovost >= 1200 + b ? 0 : 1;
     case 'charita': return p.hotovost >= ctx.suma + 2 * b && r < 0.4 ? 0 : 1;
     default: return moznosti.length - 1;
@@ -271,7 +274,7 @@ async function pole(g, io, p) {
       zapis(g, `${p.meno} prišiel o prácu: platí ${eur(b)} a 2 kolá stojí.`);
       zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
     case 'Z': {
-      const suma = rezerva(p) ? 150 : 300;
+      const suma = rezerva(p) ? 100 : 200;
       zapis(g, `${p.meno} je na PN: −${eur(suma)}${rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
       return zaplat(g, p, suma, 'PN');
     }

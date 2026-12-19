@@ -24,9 +24,32 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 - **Núdzová pôžička:** keď nemáš na povinný výdavok, banka požičia aj nad limit. Bankrot (§3.4) nastáva až pri výplate so záporným cashflow.
 - **Inflácia** zvýši výdavky aj mzdy o 5 %; pasívny príjem sa nezmení, takže koeficient slobody klesá.
-- **Zdravie (PN):** 300 €, s rezervou 150 € (dizajn sumu neuvádzal).
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
+
+## Kalibrácia ekonomiky
+
+Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.
+Počítačový hráč hrá „priemerne rozumne“ – kupuje investície s výnosom aspoň 8 %, občas sa nechá nalákať.
+
+| Metrika (8 rokov) | Pred kalibráciou | Po kalibrácii |
+|---|---|---|
+| Bankrot počas hry | 28 % | **9 %** |
+| Koeficient slobody – medián / horných 10 % | 0,04 / 0,45 | **0,12 / 0,60** |
+| Prvá investícia (kolo, medián) | 23 | **9** |
+| Hráči bez jedinej investície | 23 % | **5 %** |
+| Výhry podľa profesie (férových je 25 %) | – | **18 – 34 %** |
+
+Čo sa zmenilo oproti dizajnu v1.0:
+
+- **Profesie:** výdavky na život upravené tak, aby C/B bolo 0,06 – 0,12 (dizajn chcel 0,03 – 0,15 a sám uvádzal, že automechanik s C = 20 € je priveľa).
+  Mzdy, dlhy a hotovosť sú podľa §6. Najnižšie C je teraz 55 € (kaderník), najvyššie 130 € (účtovník).
+- **Karta Dieťa:** k výdavkom 180 € pribudol daňový bonus 100 € mesačne (približne podľa slovenského daňového bonusu na dieťa do 15 rokov – treba overiť aktuálnu sumu). Bez neho jedno dieťa poslalo profesie s C pod 100 € do bankrotu.
+- **Lacnejšie malé príležitosti:** akcie, fond, dlhopis, automat a kolobežky od 500 €, nové karty Požičovňa stanov (600 €) a 3D tlačiareň (900 €). Výnos v % sa nezmenil.
+- **Malý biznis:** výnos 40 – 44 % ročne (horná hranica rozsahu 20 – 45 % z dizajnu).
+- **PN:** 200 €, s rezervou 100 €.
+
+Dlhšia hra = viac hráčov von: pri 6 rokoch ~1 %, pri 8 rokoch ~4 %, pri 10 rokoch ~11 %. Predvolená dĺžka je 8 rokov.
 
 ## Karty
 
@@ -36,7 +59,8 @@ a ceny 2026. Sú v jednom súbore [js/data.js](js/data.js) – čísla sa dajú 
 ## Vývoj
 
 ```bash
-npm test      # pravidlá + simulácia 200 partií počítačových hráčov
+npm test                          # pravidlá + strážca kalibrácie (300 partií)
+node test/kalibracia.mjs 600 8   # tabuľka metrík po profesiách
 npm start     # http://localhost:8000 (cez file:// sa moduly nenačítajú)
 ```
 
