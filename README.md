@@ -98,6 +98,13 @@ Vyberajú sa v nastavení (platia pre všetkých hráčov), hra vždy končí v 
 Pre každého SZČO platí: väčšie kolísanie príjmu, PN dvojnásobná (bez nemocenskej), štátny dôchodok 35 % mzdy namiesto 50 %.
 Simulácia (100 partií na scenár): medián koeficientu 1,45 – 1,63, bankrot do 4 %.
 
+## Vedľajšie biznisy
+
+Malé príležitosti obsahujú aj vedľajšie biznisy s pasívnym príjmom 30 – 40 % ročne (s rizikom krachu a nedostatku času):
+podiel v samoobslužnej autoumyvárni, nabíjačka pre elektromobily, prenájom dodávky na sťahovanie, e-shop s digitálnymi šablónami,
+automat na kvety pri nemocnici, požičovňa svadobnej výzdoby a skladová bunka na prenájom (nízky, ale bezpečný výnos).
+**Fotovoltika na strechu rodičov** je zámerne zlá karta: elektrinu ušetria rodičia, hráč platí 15 € mesačne a panely strácajú 8 % hodnoty ročne.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.

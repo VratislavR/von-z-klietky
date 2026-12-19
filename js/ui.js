@@ -359,7 +359,7 @@ function kartaHtml(druh, ctx) {
           `<div><dt>Cashflow</dt><dd class="${c.cf < 0 ? 'neg' : 'pos'}">${plus(c.cf)}/mes.</dd></div>
            ${c.vklad ? `<div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>` : ''}`}
       </dl>${rast ? '<p class="pozn">Rastové aktívum: mesačne nič neplatí, zarobíš až pri predaji na poli Trh.</p>' : ''}
-      ${RAST[c.typ] && !c.ef && c.typ !== 'izp' ? `<p class="pozn">Hodnota sa mení každý štvrťrok: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne, ale s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}.</p>` : ''}
+      ${RAST[c.typ] && !c.ef && c.typ !== 'izp' ? `<p class="pozn">Hodnota sa mení pri každej výplate: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne${RAST[c.typ][1] ? `, s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}` : ''}.</p>` : ''}
       ${c.typ === 'izp' ? '<p class="pozn zle">Porovnaj: rovnakých 50 € mesačne v ETF na celý svet by malo po 10 rokoch hodnotu ~9 000 €. Toto poistenie po 10 rokoch ~4 500 €. Poistenie a investovanie je lepšie mať zvlášť.</p>' : ''}
       ${ctx.mamKs && !ctx.uzMa ? `<p class="pozn">Už vlastníš ${ctx.mamKs} ks – môžeš dokúpiť ďalšie (najviac ${MAX_KUSOV} naraz).</p>` : ''}
       ${ctx.uzMa ? '<p class="pozn zle">Toto už máš. Druhú takú istú kúpiť nemôžeš.</p>' : ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;

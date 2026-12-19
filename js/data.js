@@ -29,13 +29,13 @@ export const PROFESIE = [
 export const TYPY = {
   etf: 'ETF fond', akcie: 'akcie', dlhopis: 'dlhopis', krypto: 'kryptomena', zlato: 'zlato',
   garaz: 'garáž / parkovanie', garsonka: 'garsónka', byt: 'byt', dom: 'dom / budova', pozemok: 'pozemok',
-  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie', domov: 'vlastné bývanie', izp: 'investičné životné poistenie',
+  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie', domov: 'vlastné bývanie', izp: 'investičné životné poistenie', fotovoltika: 'fotovoltika (u rodičov)',
 };
 // Hodnota aktív sa mení každú výplatu (štvrťrok): [priemerný rast ročne, výkyv za štvrťrok].
 // Dlhodobé priemery: akcie USA (S&P 500) ~9-10 % ročne, svetové akcie ~8 %, Európa ~6 %, zlato ~5 %, byty na SK ~3-5 %.
 export const RAST = {
   etf: [0.08, 0.07], akcie: [0.06, 0.09], dlhopis: [0.03, 0.01], zlato: [0.05, 0.06], krypto: [0, 0.3],
-  izp: [0.02, 0.01], pozemok: [0.04, 0.02], garsonka: [0.03, 0.02], byt: [0.03, 0.02], dom: [0.03, 0.02], domov: [0.03, 0.02], garaz: [0.02, 0.01],
+  izp: [0.02, 0.01], fotovoltika: [-0.08, 0], pozemok: [0.04, 0.02], garsonka: [0.03, 0.02], byt: [0.03, 0.02], dom: [0.03, 0.02], domov: [0.03, 0.02], garaz: [0.02, 0.01],
 };
 // Úver v cene aktíva sa spláca anuitne: [úrok ročne, roky]. Splátka je už odrátaná v cashflow karty.
 export const UVERY = { garsonka: [0.038, 30], byt: [0.038, 30], dom: [0.038, 30], pozemok: [0.05, 15], biznis: [0.06, 10], auto: [0.07, 5] };
@@ -70,8 +70,16 @@ export const MALA = [
   P('M19', 'Štátny dlhopis Slovenskej republiky', 'dlhopis', 500, 500, 0, 1, 'Bezpečné, ale výnos sotva pokryje infláciu.'),
   P('M20', 'Auto na lízing „kvôli odpisom“', 'auto', 22000, 4000, 18000, -60, 'Kamarát tvrdí, že sa to oplatí kvôli daniam. Ty nemáš firmu.'),
   P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.', undefined, true),
-  P('M22', 'Fotovoltika na strechu rodičov', 'biznis-maly', 6000, 6000, 0, 45, 'Rodičia ti platia za ušetrenú elektrinu.'),
+  P('M22', 'Fotovoltika na strechu rodičov', 'fotovoltika', 6000, 6000, 0, -15, 'Znie to ako investícia, ale elektrinu ušetria rodičia, nie ty. Ty platíš len poistenie a servis a panely každý rok strácajú hodnotu.'),
   P('M23', 'Investičné životné poistenie od známeho poradcu', 'izp', 0, 0, 0, -50, 'Poradca sľubuje poistenie aj zhodnotenie v jednom: 50 € mesačne na 20 rokov, nič neplatíš vopred. Z platieb prvých dvoch rokov však ide takmer všetko na jeho províziu a poplatky.'),
+  // vedľajšie biznisy (pasívny príjem popri práci, riziko krachu a nedostatku času ako pri malom biznise)
+  P('M24', 'Podiel v samoobslužnej autoumyvárni (1 box)', 'biznis-maly', 8000, 8000, 0, 230, 'Kamarát prevádzkuje umyváreň, ty financuješ jeden box. Funguje na mince a karty, nikto pri tom nemusí stáť.'),
+  P('M25', 'Nabíjačka pre elektromobily pri penzióne', 'biznis-maly', 3500, 3500, 0, 95, 'Majiteľ penziónu dá miesto, ty nabíjačku. Zarába, keď hostia nabíjajú.'),
+  P('M26', 'Prenájom dodávky na sťahovanie cez aplikáciu', 'biznis-maly', 7000, 7000, 0, 190, 'Jazdená dodávka, rezervácie cez internet. Pozor na servis a škody od zákazníkov.'),
+  P('M27', 'E-shop s digitálnymi šablónami', 'biznis-maly', 600, 600, 0, 20, 'Raz vyrobíš šablóny na faktúry a plánovače, potom sa predávajú samy.', undefined, true),
+  P('M28', 'Automat na kvety a darčeky pri nemocnici', 'biznis-maly', 3000, 3000, 0, 85, 'Doplníš ho dvakrát týždenne, predáva aj v noci.', undefined, true),
+  P('M29', 'Skladová bunka (self-storage) na prenájom', 'garaz', 4500, 4500, 0, 45, 'Bezpečný, nudný príjem: ľudia si v nej skladujú veci pri sťahovaní.'),
+  P('M30', 'Požičovňa svadobnej výzdoby a stanov', 'biznis-maly', 2500, 2500, 0, 70, 'V sezóne každý víkend na svadbách, v zime nič.'),
 ];
 
 export const VELKA = [

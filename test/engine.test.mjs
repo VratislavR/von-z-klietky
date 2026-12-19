@@ -9,10 +9,10 @@ const pocet = t => DOSKA.filter(x => x === t).length;
 const vsetciAI = n => Array.from({ length: n }, (_, i) => ({ meno: `AI${i}`, ai: true }));
 const io = { vyber: () => { throw new Error('AI nemá volať io.vyber'); } };
 
-test('100 kariet a 16 profesií', () => {
-  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 21, 18, 8, 16]);
+test('107 kariet a 16 profesií', () => {
+  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [30, 14, 16, 21, 18, 8, 16]);
   const ids = [MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].flat().map(c => c.id);
-  assert.equal(new Set(ids).size, 116);
+  assert.equal(new Set(ids).size, 123);
 });
 
 test('doska má 56 polí v skladbe z dizajnu §4', () => {
