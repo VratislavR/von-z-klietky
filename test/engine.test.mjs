@@ -341,3 +341,13 @@ test('štartovacie scenáre: vek, mzda, dlh, bývanie u rodičov, živnosť', as
   while (rok(g) < 23) await tah(g, io);
   assert.ok(!g.hraci[0].uRodicov && g.hraci[0].milniky.includes('odchod'), 'osamostatnil sa');
 });
+
+test('fotovoltika u rodičov sa nedá predať: žiadny kupec na Trhu, banka ju pri bankrote neberie', async () => {
+  const { pole } = await import('../js/engine.js');
+  assert.ok(TRH.every(c => !c.ponuka?.fotovoltika), 'žiadna karta Trh na ňu neponúka');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 8 }), p = g.hraci[0];
+  p.aktiva.push({ id: 'M22', nazov: 'Fotovoltika na strechu rodičov', typ: 'fotovoltika', cena: 6000, vklad: 6000, uver: 0, cf: -15, ks: 1 });
+  p.hotovost = -3 * p.mzda + 10; g.balicky.EXTRA = ['E02']; p.pole = DOSKA.indexOf('E');
+  await pole(g, { vyber: () => 0 }, p);
+  assert.ok(p.bankrot && p.aktiva.some(a => a.typ === 'fotovoltika'));
+});

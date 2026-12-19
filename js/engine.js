@@ -168,6 +168,7 @@ export function splatDlh(g, p, i) {
 // Povinná platba: hotovosť môže ísť do mínusu (prečerpanie účtu, úrok 15 % ročne) až po hranicu 3 mesačných miezd.
 // Za hranicou osobný bankrot: banka predá majetok za polovicu vkladu, a ak to nestačí, nasleduje oddlženie.
 export const UROK_MINUS = 0.15;
+export const NEPREDAJNE = ['fotovoltika']; // panely na streche rodičov nikto nekúpi, ani banka
 export const limitMinus = p => (p.bankrot ? 0 : 3 * p.mzda);
 function zaplat(g, p, suma, za) {
   if (suma <= 0) return;
@@ -177,7 +178,7 @@ function zaplat(g, p, suma, za) {
     if (p.hotovost < 0 && pred >= 0) zapis(g, `${p.meno} nemal(a) na ${za} – účet je v mínuse ${eur(-p.hotovost)} (úrok 15 % ročne).`, p);
     return;
   }
-  const poradie = [...p.aktiva].sort((a, b) => a.cf - b.cf);
+  const poradie = p.aktiva.filter(a => !NEPREDAJNE.includes(a.typ)).sort((a, b) => a.cf - b.cf);
   for (const a of poradie) {
     if (p.hotovost >= -limitMinus(p)) break;
     p.aktiva.splice(p.aktiva.indexOf(a), 1);
