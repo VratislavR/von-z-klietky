@@ -19,6 +19,8 @@ export const kolZaRok = g => KOL_ZA_ROK * 3 / mesiacov(g);
 
 // ---------- inflácia: 2 % ročne (ceny aj mzdy) + mimoriadne skoky z kariet Trh ----------
 export const INFLACIA = 0.02;
+export const ZIVOTNY_STYL = 0.5; // koľko z reálneho zvýšenia mzdy hráč „prežije“ vyššími výdavkami
+export const profesia = p => PROFESIE.find(x => x.id === p.profId) || PROFESIE.find(x => x.m === p.prof || x.z === p.prof);
 export const index = g => (1 + INFLACIA) ** (g.kolo / kolZaRok(g)) * (g.inflTrh || 1);
 const r10 = (g, x) => Math.round(x * index(g) / 10) * 10; // suma v dnešných cenách, zaokrúhlená na 10 €
 // prepočíta sumy „1 234 €“ v texte karty na dnešné ceny
@@ -96,7 +98,7 @@ export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now() 
     const pr = PROFESIE.find(x => x.id === h.prof) || volne[i % volne.length];
     const najom = Math.round(pr.zivot * 0.38 / 5) * 5; // podnájom je časť výdavkov profesie, vedie sa zvlášť
     const p = {
-      meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i], prof: h.zena ? pr.z : pr.m,
+      meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i], prof: h.zena ? pr.z : pr.m, profId: pr.id, zakladMzda: pr.mzda,
       mzda: pr.mzda, zivot: pr.zivot - najom, najom, deti: 0, dlhy: pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : [], pozicka: 0, pozickaSplatka: 0,
       hotovost: pr.hotovost, aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
       partner: false, auto: !!pr.auto, milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, koefHist: [0],
@@ -347,6 +349,12 @@ export function stvrtrok(g, p) {
   }
   const f = (1 + INFLACIA) ** (mes / 12); // za obdobie výplaty rastú ceny aj mzdy, nájomné z nehnuteľností tiež
   for (const k of ['mzda', 'zivot', 'najom', 'deti']) p[k] = Math.round((p[k] || 0) * f);
+  const pr = profesia(p); // kariérny rast nad infláciu, kým nedosiahneš strop povolania
+  if (pr?.rast && p.mzda < (p.zakladMzda || pr.mzda) * pr.strop * index(g)) {
+    const nova = Math.round(p.mzda * (1 + pr.rast) ** (mes / 12));
+    p.zivot += Math.round((nova - p.mzda) * ZIVOTNY_STYL); // rast životného štýlu: časť zvýšenia sa minie
+    p.mzda = nova;
+  }
   for (const a of p.aktiva) if (['garsonka', 'byt', 'dom', 'garaz'].includes(a.typ) && a.cf > 0) a.cf = Math.round(a.cf * f);
   for (const d of [...p.dlhy]) {
     d.suma = splacaj(d.suma, d.splatka, d.urok ?? 0.08, mes);
@@ -401,7 +409,7 @@ export function stvrtrok(g, p) {
 }
 
 // ---------- zmena povolania ----------
-function zmenPracu(g, p, pr) { p.prof = p.zena ? pr.z : pr.m; p.mzda = r10(g, pr.mzda); } // mzda v dnešných cenách; výdavky ostávajú
+function zmenPracu(g, p, pr) { p.prof = p.zena ? pr.z : pr.m; p.mzda = r10(g, pr.mzda); p.profId = pr.id; p.zakladMzda = pr.mzda; } // mzda v dnešných cenách; výdavky ostávajú
 
 async function ponukaPrace(g, io, p, c) {
   const ine = PROFESIE.filter(x => x.m !== p.prof && x.z !== p.prof);
@@ -419,11 +427,12 @@ async function ponukaPrace(g, io, p, c) {
 function vyplata(g, p) {
   const strata = stvrtrok(g, p);
   const mes = mesiacov(g), c = C(p) - strata / mes;
-  const suma = mes * c;
-  if (c >= 0) p.hotovost += suma; else zaplat(g, p, -suma, 'záporný cashflow');
+  const kolis = profesia(p)?.kolis || 0, odchylka = Math.round(mes * p.mzda * kolis * (2 * rnd(g) - 1)); // provízie, prepitné, zákazky
+  const suma = mes * c + odchylka;
+  if (suma >= 0) p.hotovost += suma; else zaplat(g, p, -suma, 'záporný cashflow');
   p.koefHist.push(Math.round(koef(p) * 100) / 100);
   p.imanieHist.push(Math.round(imanie(p)));
-  zapis(g, `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow).`);
+  zapis(g, `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow${Math.abs(odchylka) >= 50 ? `, ${odchylka > 0 ? 'lepší' : 'slabší'} rok o ${eur(Math.abs(odchylka))}` : ''}).`);
 }
 
 export async function pole(g, io, p) {
@@ -467,6 +476,11 @@ export async function pole(g, io, p) {
       return;
     }
     case 'S':
+      const sanca = Math.min(0.95, Math.max(0.05, (profesia(p)?.lay ?? 0.05) * 10)); // istota práce podľa povolania
+      if (rnd(g) >= sanca) {
+        zapis(g, `${p.meno}: vo firme prepúšťali, ale ${p.zena ? 'ona ostala' : 'on ostal'} – istá práca.`, p);
+        return io.ukaz?.(p, 'praca', { ista: true, sanca });
+      }
       if (p.prof.includes('SZČO')) { // živnostník neprichádza o mzdu, len nemá zákazky
         p.stoj += 3;
         zapis(g, `${p.meno} nemá zákazky: 3 kolá stojí, príjem sa nemení.`, p);

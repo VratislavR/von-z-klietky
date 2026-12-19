@@ -1,22 +1,28 @@
-// Dáta hry Von z klietky: profesie a 92 kariet (+ 12 profesií = 104).
+// Dáta hry Von z klietky: 16 profesií a karty.
 // Všetky sumy sú v eurách, ceny a mzdy Slovensko 2026. Texty sú vlastné.
 // Úprava: stačí zmeniť čísla tu, hra si ROI a súčty dopočíta sama.
 
+// lay = ročné riziko prepúšťania, rast = rast mzdy nad infláciu, strop = kariérny strop (× nástupná mzda),
+// kolis = kolísanie príjmu (provízie, prepitné, zákazky); inšpirované finančným simulátorom autorov.
 // auto = povolanie, ktoré už má auto (na úver) – hráč nevolí medzi MHD a autom;
 // m / z = názov povolania pre škrečka / škrečicu; zivot = mesačné výdavky na život (bez splátok); dlh = štartovací dlh zo školských čias.
 export const PROFESIE = [
-  { id: 'PR01', m: 'Predavač', z: 'Predavačka', mzda: 730, zivot: 660, dlh: null, hotovost: 150 },
-  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45, urok: 0.15 }, hotovost: 200 },
-  { id: 'PR03', m: 'Čašník', z: 'Čašníčka', mzda: 850, zivot: 770, dlh: null, hotovost: 250 },
-  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60, urok: 0.1 }, hotovost: 300 },
-  { id: 'PR05', auto: true, m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120, urok: 0.08 }, hotovost: 300 },
-  { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 1030, dlh: null, hotovost: 400 },
-  { id: 'PR07', auto: true, m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160, urok: 0.08 }, hotovost: 500 },
-  { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1075, dlh: null, hotovost: 450 },
-  { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50, urok: 0.02 }, hotovost: 350 },
-  { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1120, dlh: null, hotovost: 500 },
-  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90, urok: 0.12 }, hotovost: 700 },
-  { id: 'PR12', auto: true, m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200, urok: 0.08 }, hotovost: 600 },
+  { id: 'PR01', m: 'Predavač', z: 'Predavačka', mzda: 730, zivot: 660, dlh: null, hotovost: 150, lay: 0.06, rast: 0.006, strop: 1.4, kolis: 0.02, popis: 'Vstupná práca v obchode. Nízky plat, ale novú prácu nájdeš rýchlo.' },
+  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45, urok: 0.15 }, hotovost: 200, lay: 0.065, rast: 0.005, strop: 1.45, kolis: 0.02, popis: 'Nízky vstup, málo priestoru na rast. Automatizácia tlačí na miesta.' },
+  { id: 'PR03', m: 'Čašník', z: 'Čašníčka', mzda: 850, zivot: 770, dlh: null, hotovost: 250, lay: 0.085, rast: 0.008, strop: 1.65, kolis: 0.09, popis: 'Časť príjmu v prepitnom, silná sezónnosť a najvyššia fluktuácia.' },
+  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60, urok: 0.1 }, hotovost: 300, lay: 0.03, rast: 0.012, strop: 1.9, kolis: 0.1, popis: 'Živnosť: príjem podľa počtu klientov, bez nemocenskej od zamestnávateľa.' },
+  { id: 'PR05', auto: true, m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120, urok: 0.08 }, hotovost: 300, lay: 0.03, rast: 0.012, strop: 1.8, kolis: 0.03, popis: 'Remeslo s dopytom, s praxou rastie aj plat.' },
+  { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 1030, dlh: null, hotovost: 400, lay: 0.006, rast: 0.01, strop: 1.6, kolis: 0.03, popis: 'Nedostatkové povolanie, nadčasy a služby zvyšujú príjem.' },
+  { id: 'PR07', auto: true, m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160, urok: 0.08 }, hotovost: 500, lay: 0.025, rast: 0.014, strop: 2.05, kolis: 0.06, popis: 'Remeslo s dopytom. Na živnosti zarába viac, ale zákazky kolíšu.' },
+  { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1075, dlh: null, hotovost: 450, lay: 0.008, rast: 0.008, strop: 1.5, kolis: 0.02, popis: 'Istota a výsluhový dôchodok, ale nízky kariérny strop.' },
+  { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50, urok: 0.02 }, hotovost: 350, lay: 0.012, rast: 0.008, strop: 1.5, kolis: 0.015, popis: 'Vysoká istota, tabuľkový plat, prázdniny. Rast je pomalý.' },
+  { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1120, dlh: null, hotovost: 500, lay: 0.04, rast: 0.012, strop: 2.1, kolis: 0.03, popis: 'Stabilný odbor, príjem rastie s certifikátmi a skúsenosťami.' },
+  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90, urok: 0.12 }, hotovost: 700, lay: 0.05, rast: 0.02, strop: 2.9, kolis: 0.07, popis: 'Najvyšší strop, ale zručnosti rýchlo zastarávajú.' },
+  { id: 'PR12', auto: true, m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200, urok: 0.08 }, hotovost: 600, lay: 0.04, rast: 0.006, strop: 1.35, kolis: 0.05, popis: 'Slušný štart, ale strop príde skoro. Veľa času mimo domova.' },
+  { id: 'PR13', m: 'Obchodný zástupca', z: 'Obchodná zástupkyňa', mzda: 950, zivot: 860, dlh: null, hotovost: 300, lay: .075, rast: .016, strop: 2.7, kolis: .2, popis: 'Nízky základ plus provízie. Vysoký strop, ale príjem každý rok poriadne kolíše.' },
+  { id: 'PR14', m: 'Administratívny pracovník', z: 'Administratívna pracovníčka', mzda: 980, zivot: 900, dlh: null, hotovost: 350, lay: .055, rast: .009, strop: 1.6, kolis: .02, popis: 'Stabilné, pokojné miesto, ale najviac ohrozené automatizáciou.' },
+  { id: 'PR15', m: 'Kuchár', z: 'Kuchárka', mzda: 900, zivot: 820, dlh: null, hotovost: 250, lay: .085, rast: .008, strop: 1.65, kolis: .09, popis: 'Sezóna, víkendy a prepitné. Šikovní kuchári sa vypracujú, prevádzky však často končia.' },
+  { id: 'PR16', m: 'Junior marketér', z: 'Junior marketérka', mzda: 1050, zivot: 940, dlh: { nazov: 'Notebook a kurzy na splátky', suma: 1500, splatka: 60, urok: 0.12 }, hotovost: 400, lay: .065, rast: .012, strop: 2.0, kolis: .05, popis: 'Zaujímavá práca so sociálnymi sieťami, ale pri škrtoch v kríze ide ako prvá.' },
 ];
 
 // Typy aktív – podľa nich karta Trh vie, komu dáva ponuku.

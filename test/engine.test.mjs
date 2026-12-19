@@ -9,10 +9,10 @@ const pocet = t => DOSKA.filter(x => x === t).length;
 const vsetciAI = n => Array.from({ length: n }, (_, i) => ({ meno: `AI${i}`, ai: true }));
 const io = { vyber: () => { throw new Error('AI nemá volať io.vyber'); } };
 
-test('112 kariet v 7 balíčkoch (dizajn §7 + IŽP, STK a 6 udalostí života)', () => {
-  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 21, 18, 8, 12]);
+test('100 kariet a 16 profesií', () => {
+  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 21, 18, 8, 16]);
   const ids = [MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].flat().map(c => c.id);
-  assert.equal(new Set(ids).size, 112);
+  assert.equal(new Set(ids).size, 116);
 });
 
 test('doska má 56 polí v skladbe z dizajnu §4', () => {
@@ -23,7 +23,7 @@ test('doska má 56 polí v skladbe z dizajnu §4', () => {
 
 // Kalibrácia 12/2026: výdavky upravené tak, aby C/B bolo 0,06 – 0,12 (dizajn §13), mzdy a dlhy podľa §6.
 test('cashflow profesií po kalibrácii', () => {
-  const ocak = [70, 60, 80, 55, 75, 120, 90, 125, 100, 130, 100, 100];
+  const ocak = [70, 60, 80, 55, 75, 120, 90, 125, 100, 130, 100, 100, 90, 80, 80, 50];
   PROFESIE.forEach((pr, i) => {
     const g = novaHra({ hraci: [{ prof: pr.id }], seed: 1 });
     const p = g.hraci[0];
@@ -304,14 +304,24 @@ test('predaj vlastného bytu: splatí hypotéku, zvyšok do hotovosti, pribudne 
   assert.ok(!p.aktiva.some(a => a.typ === 'domov'));
 });
 
-test('strata práce: zamestnanec platí mesiac výdavkov a 2 kolá stojí, SZČO 3 kolá bez platby', async () => {
+test('strata práce: zamestnanec platí mesiac výdavkov a 2 kolá stojí, SZČO 3 kolá bez platby, istá práca nič', async () => {
   const { pole } = await import('../js/engine.js');
-  const g = novaHra({ hraci: [{ prof: 'PR08' }, { prof: 'PR04' }], seed: 7 });
-  const [zam, szco] = g.hraci;
-  zam.hotovost = 5000; const b = B(zam); zam.pole = DOSKA.indexOf('S');
-  await pole(g, { vyber: () => 0 }, zam);
-  assert.equal(zam.hotovost, 5000 - b); assert.equal(zam.stoj, 2);
-  szco.hotovost = 5000; szco.pole = DOSKA.indexOf('S');
-  await pole(g, { vyber: () => 0 }, szco);
-  assert.equal(szco.hotovost, 5000); assert.equal(szco.stoj, 3);
+  const skus = async prof => { // pole Strata práce zasiahne podľa istoty povolania – hľadáme seed, kde zasiahne
+    for (let seed = 1; seed < 300; seed++) {
+      const g = novaHra({ hraci: [{ prof }], seed }), p = g.hraci[0];
+      p.hotovost = 5000; const b = B(p); p.pole = DOSKA.indexOf('S');
+      await pole(g, { vyber: () => 0 }, p);
+      if (p.stoj) return { p, b };
+    }
+  };
+  const zam = await skus('PR15');
+  assert.equal(zam.p.hotovost, 5000 - zam.b); assert.equal(zam.p.stoj, 2);
+  const szco = await skus('PR04');
+  assert.equal(szco.p.hotovost, 5000); assert.equal(szco.p.stoj, 3);
+  let iste = 0; // policajt: prepustenie len zriedka
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = novaHra({ hraci: [{ prof: 'PR08' }], seed }), p = g.hraci[0]; p.pole = DOSKA.indexOf('S');
+    await pole(g, { vyber: () => 0 }, p); if (!p.stoj) iste++;
+  }
+  assert.ok(iste > 80, `policajt má istú prácu (${iste}/100)`);
 });

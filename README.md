@@ -74,6 +74,16 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Dôchodok v 65:** záverečná tabuľka „Vyžiješ na dôchodku?“ – štátny dôchodok (orientačne polovica mzdy) + pasívny príjem oproti výdavkom.
 - **Návod** v 14 krokoch na začiatku hry a tlačidlo **⛶** pre celú obrazovku.
 
+## Povolania (16) a ich vlastnosti
+
+Inšpirované finančným simulátorom autorov. Každé povolanie má popis a tri vlastnosti:
+
+- **Istota práce** – na poli Strata práce prídeš o prácu s pravdepodobnosťou podľa povolania (sestra, policajt zriedka; čašník, kuchár, obchodník často).
+- **Kariérny rast** – mzda rastie nad infláciu (0,5 – 2 % ročne) až po kariérny strop (×1,35 vodič … ×2,9 IT). Polovicu zvýšenia hráč „prežije“ vyšším životným štýlom.
+- **Kolísanie príjmu** – provízie, prepitné a zákazky: výplata obchodníka, čašníka, kuchára či živnostníka zakaždým kolíše.
+
+Nové povolania: obchodný zástupca, administratívny pracovník, kuchár, junior marketér.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.

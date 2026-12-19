@@ -1,7 +1,7 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
   DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, zdravie, predajHned, predajDomov, dochodok, limitMinus, LIKVIDNE, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
+  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, zdravie, profesia, predajHned, predajDomov, dochodok, limitMinus, LIKVIDNE, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { navod } from './navod.js';
@@ -14,6 +14,14 @@ const cakaj = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-
 const ULOZENIE = 'vzk-hra-v1';
 const plus = n => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
 const fig = p => skrecok(p.farba, p.zena);
+// vlastnosti povolania (istota práce, kariérny rast, kolísanie príjmu) – slovne
+function vlastnosti(pr) {
+  if (!pr?.lay) return '';
+  const ist = pr.lay <= 0.012 ? ['ok', 'vysoká'] : pr.lay <= 0.04 ? ['', 'stredná'] : ['zle', 'nízka'];
+  const rast = pr.strop >= 2.4 ? 'vysoký' : pr.strop >= 1.8 ? 'stredný' : 'nízky';
+  const kol = pr.kolis >= 0.08 ? ['zle', 'veľké'] : pr.kolis >= 0.05 ? ['', 'stredné'] : ['ok', 'malé'];
+  return `<p class="vlastnosti"><span class="tag ${ist[0]}">istota práce: ${ist[1]}</span> <span class="tag">kariérny rast: ${rast} (strop ×${String(pr.strop).replace('.', ',')})</span> <span class="tag ${kol[0]}">kolísanie príjmu: ${kol[1]}</span></p>`;
+}
 
 let g = null, faza = 'nic', pokracuj = null, zalozka = 'karta';
 const tempoPC = 1.3; // pevné tempo počítača: medzi pomalým a normálnym
@@ -44,7 +52,7 @@ function kresliNastavenie() {
       </fieldset>
       ${rezimProf === 'vyber' ? `<label>Povolanie <select id="prof-${i}">${PROFESIE.map(pr => {
         const c = pr.mzda - pr.zivot - (pr.dlh?.splatka || 0);
-        return `<option value="${pr.id}" ${h.prof === pr.id ? 'selected' : ''}>${h.zena ? pr.z : pr.m} · ${eur(pr.mzda)} · C ${plus(c)}</option>`;
+        return `<option value="${pr.id}" title="${esc(pr.popis || '')}" ${h.prof === pr.id ? 'selected' : ''}>${h.zena ? pr.z : pr.m} · ${eur(pr.mzda)} · C ${plus(c)}</option>`;
       }).join('')}</select></label>` : ''}
       <label class="check"><input type="checkbox" id="ai-${i}" ${h.ai ? 'checked' : ''}> Hrá počítač</label>
     </article>`).join('');
@@ -79,7 +87,8 @@ $('btn-losuj').addEventListener('click', () => {
     const d = p.dlhy[0];
     return `<article class="box los-karta" style="--d:${i * 0.35}s">
       <div class="los-hlava">${fig(p)}<div><strong>${esc(p.meno)}</strong><small class="muted">20 rokov</small></div></div>
-      <div class="los-prof"><span class="muted">Povolanie</span><b>${esc(p.prof)}</b></div>
+      <div class="los-prof"><span class="muted">Povolanie</span><b>${esc(p.prof)}</b><small>${esc(profesia(p)?.popis || '')}</small></div>
+      ${vlastnosti(profesia(p))}
       <dl class="rows">
         <div><dt>Čistá mzda</dt><dd>${eur(p.mzda)}</dd></div>
         <div><dt>B · výdavky</dt><dd class="neg">${eur(B(p))}</dd></div>
@@ -216,6 +225,7 @@ p.hotovost < 0 && '<span class="tag zle">účet v mínuse</span>',
       <div><strong>${esc(p.meno)}</strong><small class="muted">${esc(p.prof)} · ${rok(g)} r.</small></div>
       <span class="cash${p.hotovost < 0 ? ' neg' : ''}" title="Hotovosť" id="cash-${g.na}">${pocitadlo(`cash-${g.na}`, p.hotovost)}</span></header>
     ${stavy ? `<p class="stavy">${stavy}</p>` : ''}
+    ${vlastnosti(profesia(p))}
     <div class="abc">
       <div><span>Mzda</span><b>${eur(p.mzda)}</b></div>
       <div class="a"><span>A · pasívny príjem</span><b>${eur(a)}</b></div>
@@ -376,7 +386,8 @@ function kartaHtml(druh, ctx) {
   switch (druh) {
     case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
     case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), `Dostávaš ${mesiacov(g)} × mesačný cashflow C${mesiacov(g) === 12 ? ' – v dlhej hre je výplata raz za rok' : ''}.`, suma(ctx.suma, ctx.suma < 0));
-    case 'praca': return ctx.szco ? k('S', 'Bez zákaziek', 'Živnosti sa nedarí', 'Ako SZČO nemáš teraz zákazky: 3 kolá stojíš. Príjem sa ti nemení, ale čas plynie.')
+    case 'praca': return ctx.ista ? k('S', 'Strata práce', 'Vo firme prepúšťali', `Ty si ostal${p.zena ? 'a' : ''} – tvoja práca je istá. Riziko prepustenia pri tvojom povolaní je ${Math.round(ctx.sanca * 100)} %.`)
+      : ctx.szco ? k('S', 'Bez zákaziek', 'Živnosti sa nedarí', 'Ako SZČO nemáš teraz zákazky: 3 kolá stojíš. Príjem sa ti nemení, ale čas plynie.')
       : k('S', 'Strata práce', 'Firma prepúšťa', 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Tu pomôže núdzová rezerva.', suma(ctx.suma, true));
     case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.poistene ? 'Poistenie PN a úrazu preplatilo celý výpadok príjmu.' : ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) ani poistenia platíš celú sumu.', ctx.suma ? suma(ctx.suma, true) : '');
     case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
@@ -422,6 +433,7 @@ const FX = { lotto: ['konfety', 'mince'], von: ['konfety', 'konfety', 'mince'], 
   kurz: ['konfety'], dar: ['srdce'], krach: ['dazd', 'tras'], cas: ['tras'], splatene: ['konfety', 'mince'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
 function efektyPre(druh, ctx) {
   if (druh === 'poucenie') return ctx.naletel ? ['tras', 'dazd'] : ['konfety'];
+  if (druh === 'praca') return ctx.ista ? ['konfety'] : ctx.szco ? ['tras'] : ['dazd', 'tras'];
   if (druh === 'zivot') { const ef = ctx.karta.ef || {}; return ef.hotovost || ef.trinasty ? ['mince'] : ef.mzda > 0 ? ['konfety'] : ['srdce']; }
   if (druh === 'vyplata' && ctx.suma < 0) return ['tras'];
   return FX[druh] || [];
