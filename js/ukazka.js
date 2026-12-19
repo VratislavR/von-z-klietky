@@ -38,22 +38,36 @@ function doska() {
   document.querySelectorAll('[data-rezim]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rezim === rezim));
 }
 
-// Klietka: 12 mreží, 3 stredné tvoria dvierka. Ostatné miznú s rastúcim koeficientom, pri 1,00 sa dvierka otvoria.
-const MREZE = 12, DVERE = [5, 6];
+// Klietka pre škrečka: kupola z kovových mreží, obruče, vanička s pilinami a dvierka vpredu.
+// Bočné mreže (8) zapadnú do vaničky s rastúcim koeficientom, pri 1,00 sa dvierka vyklopia.
+const BOCNE = [36, 164, 48, 152, 60, 140, 72, 128]; // poradie odstraňovania: zvonka dnu, striedavo
+const KUPOLA = [36, 48, 60, 72, 86, 100, 114, 128, 140, 152, 164];
+const vrch = x => 92 - 58 * Math.sqrt(Math.max(0, 1 - ((x - 100) / 70) ** 2));
+function mreza(x, odY) { // rovná časť od vaničky hore, potom oblúk do vrcholu kupoly
+  return `M${x} ${odY}L${x} 92Q${x} ${vrch(x) - 4} ${100 + (x - 100) * 0.08} 34`;
+}
 function klietka() {
-  const x = i => 28 + i * (144 / (MREZE - 1));
-  const bezne = [...Array(MREZE).keys()].filter(i => !DVERE.includes(i));
-  $('mreze').innerHTML = `<defs><clipPath id="kruh"><circle cx="100" cy="100" r="88"/></clipPath></defs>
-    <g clip-path="url(#kruh)">
-      ${bezne.map((i, j) => `<rect class="mreza" data-prah="${((j + 1) / (bezne.length + 1)).toFixed(2)}" x="${x(i) - 2.5}" y="0" width="5" height="200" rx="2.5"/>`).join('')}
-      <g class="dvere"><rect x="${x(5) - 6}" y="40" width="${x(6) - x(5) + 12}" height="124" rx="6" class="ram"/>
-        ${DVERE.map(i => `<rect x="${x(i) - 2.5}" y="40" width="5" height="124" rx="2.5"/>`).join('')}
-        <circle cx="${x(6) + 1}" cy="104" r="4" class="kluc"/></g>
-    </g>
-    <circle cx="100" cy="100" r="88" class="obruc"/>`;
+  $('mreze').innerHTML = `<defs>
+      <linearGradient id="kov" x1="0" x2="1"><stop offset="0" stop-color="#8d939c"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa1ab"/></linearGradient>
+      <linearGradient id="vanicka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a3c"/><stop offset="1" stop-color="#c8611f"/></linearGradient>
+    </defs>
+    <circle cx="100" cy="22" r="9" class="hacik"/>
+    ${KUPOLA.filter(x => x > 72 && x < 128).map(x => `<path class="drot pevny" d="${mreza(x, 112)}"/>`).join('')}
+    ${BOCNE.map((x, j) => `<path class="drot mreza" data-prah="${((j + 1) / (BOCNE.length + 1)).toFixed(2)}" d="${mreza(x, 182)}"/>`).join('')}
+    <path class="obruc" d="M30 92Q100 104 170 92"/>
+    <path class="obruc tenka" d="M30 140Q100 150 170 140"/>
+    <path class="obruc" d="M30 182Q100 192 170 182"/>
+    <rect x="18" y="180" width="164" height="30" rx="12" fill="url(#vanicka)"/>
+    <rect x="24" y="183" width="152" height="5" rx="2.5" fill="#ffffff55"/>
+    ${Array.from({ length: 22 }, (_, i) => `<ellipse cx="${30 + i * 6.7}" cy="${181 + (i % 3)}" rx="4" ry="1.6" fill="${i % 2 ? '#e9c27a' : '#d9a85a'}"/>`).join('')}`;
+  $('dvere').innerHTML = `<svg viewBox="0 0 56 70" aria-hidden="true">
+      <rect x="2" y="2" width="52" height="66" rx="6" class="ram"/>
+      ${[14, 28, 42].map(x => `<line x1="${x}" y1="4" x2="${x}" y2="66" class="drot"/>`).join('')}
+      <line x1="4" y1="35" x2="52" y2="35" class="drot"/>
+      <rect x="46" y="28" width="9" height="14" rx="3" class="zapadka"/></svg>`;
 }
 
-const zostava = n => (n === 1 ? 'Zostáva 1 mreža' : n >= 2 && n <= 4 ? `Zostávajú ${n} mreže` : `Zostáva ${n} mreží`);
+const zostava = n => (n === 0 ? 'Ostali už len' : n === 1 ? 'Zostáva 1 mreža' : n >= 2 && n <= 4 ? `Zostávajú ${n} mreže` : `Zostáva ${n} mreží`);
 
 function nastav(k) {
   $('koef').value = k;
@@ -63,7 +77,7 @@ function nastav(k) {
   $('klietka').classList.toggle('von', von);
   $('popis').textContent = von
     ? 'Dvierka sú otvorené – pasívny príjem pokryje všetky výdavky. Škrečok je von z klietky!'
-    : `Každá investícia odstráni ďalšiu mrežu. ${zostava(document.querySelectorAll('.mreza:not(.prec)').length)} + dvierka.`;
+    : `Každá investícia odstráni ďalšiu mrežu. ${zostava(document.querySelectorAll('.mreza:not(.prec)').length)}${document.querySelectorAll('.mreza:not(.prec)').length ? ' +' : ''} dvierka.`;
 }
 
 $('fig').innerHTML = skrecok('#e03131', false);

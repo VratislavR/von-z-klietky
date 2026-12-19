@@ -235,3 +235,6 @@ dialog.siroky { width: min(860px, calc(100vw - 2rem)); }
 }
 [data-theme="skrecky"] .box, [data-theme="skrecky"] .roh, [data-theme="skrecky"] .zalozky button { border: 1px solid #ffffffaa; }
 [data-theme="skrecky"] .board.ring .center { box-shadow: inset 0 0 0 8px #f7ead3, inset 0 0 0 9px #e6cfa8, 0 0 0 1px #ffffff80; }
+
+/* autorstvo */
+.autor { margin: 0 0 .35rem; } .autor b { color: var(--fg); }

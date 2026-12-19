@@ -17,17 +17,23 @@
   .board.ring { max-width: 760px; }
   .seg .ikona { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
   .seg[data-t="V"] .ikona, .seg[data-t="L"] .ikona { stroke: #3b2412; }
-  .klietka { position: relative; width: 62%; aspect-ratio: 1; }
-  .klietka #fig { position: absolute; inset: 22% 26% 18%; transition: transform .8s cubic-bezier(.3, 1.6, .5, 1); }
-  .klietka svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mreza { fill: #8b6b4a; transition: transform .6s ease, opacity .6s ease; transform-box: fill-box; }
-  .mreza.prec { transform: translateY(-60%); opacity: 0; }
-  .dvere { fill: #8b6b4a; transition: transform .9s cubic-bezier(.5, 0, .3, 1.3); transform-box: fill-box; transform-origin: left center; }
-  .dvere .ram { fill: none; stroke: #8b6b4a; stroke-width: 4; }
-  .dvere .kluc { fill: #f0c35a; }
-  .obruc { fill: none; stroke: #8b6b4a; stroke-width: 6; }
-  .klietka.von .dvere { transform: perspective(300px) rotateY(-75deg); }
-  .klietka.von #fig { transform: translateY(-8%) scale(1.15); animation: hop .7s .6s ease-in-out 3; }
+  .klietka { position: relative; width: 74%; aspect-ratio: 200 / 215; perspective: 600px; }
+  .klietka #fig { position: absolute; left: 31%; right: 31%; top: 46%; bottom: 13%; transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); z-index: 1; }
+  .klietka #mreze { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2; filter: drop-shadow(0 6px 6px #8a5a2030); }
+  .klietka .drot { fill: none; stroke: url(#kov); stroke-width: 3.4; stroke-linecap: round; }
+  .klietka .obruc { fill: none; stroke: url(#kov); stroke-width: 5; stroke-linecap: round; }
+  .klietka .obruc.tenka { stroke-width: 3; }
+  .klietka .hacik { fill: none; stroke: url(#kov); stroke-width: 4; }
+  .mreza { transition: transform .7s cubic-bezier(.5, 0, .7, .4), opacity .7s ease; }
+  .mreza.prec { transform: translateY(60px); opacity: 0; }
+  #dvere { position: absolute; left: 36%; width: 28%; top: 52%; height: 32%; z-index: 3; transform-origin: left center;
+    transition: transform 1s cubic-bezier(.5, 0, .25, 1.35); }
+  #dvere svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #dvere .ram { fill: #ffffff18; stroke: url(#kov); stroke-width: 4; }
+  #dvere .drot { stroke: #c3c8cf; stroke-width: 3; stroke-linecap: round; }
+  #dvere .zapadka { fill: #f0c35a; stroke: #b8862b; stroke-width: 1.5; }
+  .klietka.von #dvere { transform: rotateY(-115deg); }
+  .klietka.von #fig { transform: translateY(10%) scale(1.25); animation: hop .7s .9s ease-in-out 3; z-index: 4; }
   .ovladanie { display: grid; gap: 1rem; }
   .ovladanie input[type=range] { width: 100%; accent-color: var(--accent); }
   .koef-velky { font: 800 2.4rem var(--font-h); color: var(--accent-text); }
@@ -46,7 +52,7 @@
   <section aria-label="Hracia plocha">
     <div class="board ring">
       <svg viewBox="0 0 1000 1000" id="draha" role="img" aria-label="Kruhová dráha"></svg>
-      <div class="center"><div class="klietka" id="klietka"><div id="fig"></div><svg viewBox="0 0 200 200" id="mreze" aria-hidden="true"></svg></div>
+      <div class="center"><div class="klietka" id="klietka"><div id="fig"></div><svg viewBox="0 0 200 215" id="mreze" aria-hidden="true"></svg><div id="dvere"></div></div>
         <p class="udalost" id="popis" aria-live="polite"></p></div>
     </div>
   </section>
@@ -66,6 +72,7 @@
     </article>
   </aside>
 </main>
+<footer class="foot"><p class="autor">Autor: <b>Ing. Vratislav Režo, PhD.</b> · <a href="https://www.anitaklimkova.sk/" target="_blank" rel="noopener">www.anitaklimkova.sk</a></p></footer>
 <script type="module" src="js/ukazka.js"></script>
 </body>
 </html>

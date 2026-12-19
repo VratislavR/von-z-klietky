@@ -104,3 +104,7 @@ npm start     # http://localhost:8000 (cez file:// sa moduly nenačítajú)
 ## Zverejnenie na github.io
 
 Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
+
+## Autor
+
+Ing. Vratislav Režo, PhD. · [www.anitaklimkova.sk](https://www.anitaklimkova.sk/)
