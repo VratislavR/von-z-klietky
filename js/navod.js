@@ -14,7 +14,7 @@ export const KROKY = [
   { sel: '#rozvaha', zalozka: 'dennik', nazov: 'Denník', text: 'Všetko, čo sa v hre stalo – výplaty, kúpy, predaje, udalosti všetkých hráčov. Keď nevieš, prečo sa ti zmenili peniaze, pozri sem.' },
   { sel: '#zalozky', zalozka: 'karta', nazov: 'Prepínanie záložiek', text: 'Medzi kartou hráča, finančným výkazom a denníkom sa prepínaš týmito tlačidlami.' },
   { sel: '.top .zvuk', nazov: 'Hudba a obrazovka', text: 'Hudbu zapneš, vypneš alebo stíšiš tu. Tlačidlom <b>⛶</b> prepneš hru na celú obrazovku (vhodné na projektor).' },
-  { sel: '#menu', nazov: 'Učiteľ', text: '<b>Posledné kolo</b> ukončí hru po dohraní kola (keď končí hodina). <b>Návod</b> spustí tento návod znova. Vo veku 30, 40, 50 a 60 rokov uvidíš <b>bilanciu finančného zdravia</b>. Veľa šťastia!' },
+  { sel: '#menu', nazov: 'Navigácia', text: '<b>Návod</b> spustí tento návod znova. <b>Posledné kolo</b> ukončí hru po dohraní kola (napríklad keď končí hodina). <b>Nová hra</b> začne odznova. Vo veku 30, 40, 50 a 60 rokov uvidíš <b>bilanciu finančného zdravia</b>. Veľa šťastia!' },
 ];
 
 export function navod(nastavZalozku, kroky = KROKY) {

@@ -325,3 +325,19 @@ test('strata práce: zamestnanec platí mesiac výdavkov a 2 kolá stojí, SZČO
   }
   assert.ok(iste > 80, `policajt má istú prácu (${iste}/100)`);
 });
+
+test('štartovacie scenáre: vek, mzda, dlh, bývanie u rodičov, živnosť', async () => {
+  const { rok, kolZaRok } = await import('../js/engine.js');
+  const po = novaHra({ hraci: [{ prof: 'PR08' }], roky: 47, scenar: 'po-strednej', seed: 1 });
+  assert.equal(rok(po), 18); assert.equal(po.maxKol / kolZaRok(po), 47);
+  assert.equal(po.hraci[0].najom, 180); assert.equal(po.hraci[0].mzda, 1080);
+  const abs = novaHra({ hraci: [{ prof: 'PR08' }], roky: 41, scenar: 'absolvent', seed: 1 });
+  assert.equal(rok(abs), 24); assert.equal(abs.hraci[0].mzda, 1500);
+  assert.ok(abs.hraci[0].dlhy.some(d => d.nazov.includes('štúdium')));
+  const ziv = novaHra({ hraci: [{ prof: 'PR08' }], roky: 38, scenar: 'zivnostnik', seed: 1 }).hraci[0];
+  assert.ok(ziv.prof.includes('SZČO') && ziv.auto); assert.equal(ziv.hotovost, 450 + 2200);
+  // po strednej: v 21 sa osamostatní, nájom už nie je príspevok rodičom
+  const g = novaHra({ hraci: [{ prof: 'PR08', ai: true }], roky: 47, scenar: 'po-strednej', seed: 2 });
+  while (rok(g) < 23) await tah(g, io);
+  assert.ok(!g.hraci[0].uRodicov && g.hraci[0].milniky.includes('odchod'), 'osamostatnil sa');
+});

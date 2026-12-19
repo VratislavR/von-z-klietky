@@ -5,7 +5,7 @@ import {
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { navod } from './navod.js';
-import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU } from './data.js';
+import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU, SCENARE } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
@@ -35,6 +35,9 @@ const nastavenie = Array.from({ length: 4 }, (_, i) => ({
   meno: '', zena: i % 2 === 1, farba: FARBY_OBLECENIA[i], ai: false,
 }));
 let pocet = 2, rezimProf = 'los';
+$('scenar').innerHTML = SCENARE.map(x => `<option value="${x.id}">${x.nazov}</option>`).join('');
+const popisScenara = () => { $('scenar-popis').textContent = SCENARE.find(x => x.id === $('scenar').value).popis; };
+$('scenar').addEventListener('change', popisScenara);
 
 function kresliNastavenie() {
   $('pocet').innerHTML = [1, 2, 3, 4].map(n =>
@@ -81,12 +84,12 @@ $('setup').addEventListener('input', e => {
 $('btn-losuj').addEventListener('click', () => {
   g = novaHra({
     hraci: nastavenie.slice(0, pocet).map((h, i) => ({ ...h, prof: rezimProf === 'vyber' ? h.prof : undefined, meno: h.meno.trim() || `Hráč ${i + 1}` })),
-    roky: VEK_DOCHODOK - 20, skratena: $('skratena').checked, // hrá sa od 20 do 65 rokov
+    scenar: $('scenar').value, roky: VEK_DOCHODOK - SCENARE.find(x => x.id === $('scenar').value).vek, skratena: $('skratena').checked, // hrá sa do 65 rokov
   });
   $('los').innerHTML = g.hraci.map((p, i) => {
     const d = p.dlhy[0];
     return `<article class="box los-karta" style="--d:${i * 0.35}s">
-      <div class="los-hlava">${fig(p)}<div><strong>${esc(p.meno)}</strong><small class="muted">20 rokov</small></div></div>
+      <div class="los-hlava">${fig(p)}<div><strong>${esc(p.meno)}</strong><small class="muted">${rok(g)} rokov</small></div></div>
       <div class="los-prof"><span class="muted">Povolanie</span><b>${esc(p.prof)}</b><small>${esc(profesia(p)?.popis || '')}</small></div>
       ${vlastnosti(profesia(p))}
       <dl class="rows">
@@ -175,7 +178,7 @@ function kresliStred() {
   $('stred').innerHTML = `
     <span class="logo big" aria-hidden="true"></span>
     <div class="title">VON Z KLIETKY</div>
-    <div class="sub">Rok ${Math.min(rok(g) - 19, g.maxKol / kolZaRok(g))} z ${g.maxKol / kolZaRok(g)} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
+    <div class="sub">Rok ${Math.min(rok(g) - (g.vek0 ?? 20) + 1, g.maxKol / kolZaRok(g))} z ${g.maxKol / kolZaRok(g)} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
     <div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
     <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
     <p class="udalost">${esc(g.log.at(-1) || '')}</p>
@@ -584,7 +587,7 @@ async function pas(p) {
 const KALENDAR = 2026, VEK_DOCHODOK = 65;
 const snimka = () => g.hraci.map(p => ({ imanie: imanie(p), a: A(p), b: B(p), k: koef(p) }));
 async function suhrnRoka(stara, odRoka) {
-  const roky = rok(g) - odRoka, koniecRoka = KALENDAR + rok(g) - 20 - 1;
+  const roky = rok(g) - odRoka, koniecRoka = KALENDAR + rok(g) - (g.vek0 ?? 20) - 1;
   const spravy = [...new Set(g.spravy || [])].slice(-3); g.spravy = [];
   const riadky = g.hraci.map((p, i) => {
     const s = stara[i], im = imanie(p), k = koef(p), d = im - s.imanie;
@@ -713,3 +716,4 @@ function koniec() {
 }
 
 kresliNastavenie();
+popisScenara();

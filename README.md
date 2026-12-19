@@ -84,6 +84,20 @@ Inšpirované finančným simulátorom autorov. Každé povolanie má popis a tr
 
 Nové povolania: obchodný zástupca, administratívny pracovník, kuchár, junior marketér.
 
+## Štartovacie scenáre
+
+Vyberajú sa v nastavení (platia pre všetkých hráčov), hra vždy končí v 65 rokoch:
+
+| Scenár | Štart | Pravidlá |
+|---|---|---|
+| Prvá práca | 20 r. | klasický štart |
+| Po strednej | 18 r. | mzda −10 %, bývanie u rodičov (príspevok 180 €), v 21 osamostatnenie: podnájom alebo spolubývanie |
+| Absolvent VŠ | 24 r. | mzda +25 %, +500 €, pôžička od rodiny 4 000 € (2 %) |
+| Remeselník na živnosti | 27 r. | mzda +35 %, výdavky +15 %, +2 200 € a auto; všetci SZČO |
+
+Pre každého SZČO platí: väčšie kolísanie príjmu, PN dvojnásobná (bez nemocenskej), štátny dôchodok 35 % mzdy namiesto 50 %.
+Simulácia (100 partií na scenár): medián koeficientu 1,45 – 1,63, bankrot do 4 %.
+
 ## Kalibrácia ekonomiky
 
 Meria sa simuláciou partií 4 počítačových hráčov (`node test/kalibracia.mjs 600 8`), ciele podľa dizajnu §13.

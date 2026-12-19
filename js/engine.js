@@ -1,5 +1,5 @@
 // Herné pravidlá Von z klietky (dizajn v1.0). Čistá logika bez DOM – beží v prehliadači aj v Node testoch.
-import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE } from './data.js';
+import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE, SCENARE } from './data.js';
 
 export const POLIA = {
   V: 'Výplata', P: 'Príležitosť', E: 'Extra výdaj', T: 'Trh', R: 'Rodina', S: 'Strata práce',
@@ -88,20 +88,25 @@ function tahaj(g, balicek) {
 // ---------- nová hra ----------
 export const FARBY = ['#e03131', '#1c7ed6', '#f08c00', '#7048e8', '#0ca678', '#d6336c'];
 
-export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now() }) {
+export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now(), scenar = 'prva' }) {
+  const sc = SCENARE.find(x => x.id === scenar) || SCENARE[0];
   if (hraci.length < 1 || hraci.length > 6) throw new Error('Hra je pre 1 až 6 hráčov.');
-  const g = { rs: seed | 0, kolo: 0, mesiacov: roky > 12 ? 12 : 3, posledneKolo: null, koniec: false, skratena, na: 0, log: [], balicky: {} };
+  const g = { rs: seed | 0, kolo: 0, vek0: sc.vek, scenar: sc.id, mesiacov: roky > 12 ? 12 : 3, posledneKolo: null, koniec: false, skratena, na: 0, log: [], balicky: {} };
   g.maxKol = roky * kolZaRok(g);
   for (const k of Object.keys(BALICKY)) g.balicky[k] = zamiesaj(g, BALICKY[k].map(c => c.id));
   const volne = zamiesaj(g, PROFESIE);
   g.hraci = hraci.map((h, i) => {
     const pr = PROFESIE.find(x => x.id === h.prof) || volne[i % volne.length];
-    const najom = Math.round(pr.zivot * 0.38 / 5) * 5; // podnájom je časť výdavkov profesie, vedie sa zvlášť
+    const zivot = Math.round(pr.zivot * (sc.zivot || 1)), mzda = Math.round(pr.mzda * (sc.mzda || 1) / 10) * 10;
+    const najom = Math.round(zivot * 0.38 / 5) * 5; // podnájom je časť výdavkov profesie, vedie sa zvlášť
+    const nazov = h.zena ? pr.z : pr.m;
     const p = {
-      meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i], prof: h.zena ? pr.z : pr.m, profId: pr.id, zakladMzda: pr.mzda,
-      mzda: pr.mzda, zivot: pr.zivot - najom, najom, deti: 0, dlhy: pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : [], pozicka: 0, pozickaSplatka: 0,
-      hotovost: pr.hotovost, aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
-      partner: false, auto: !!pr.auto, milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, koefHist: [0],
+      meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i],
+      prof: sc.szco && !nazov.includes('SZČO') ? `${nazov} (SZČO)` : nazov, profId: pr.id, zakladMzda: mzda,
+      mzda, zivot: zivot - najom, najom: sc.uRodicov ? 180 : najom, najomPodnajom: najom, uRodicov: !!sc.uRodicov, kolisNavyse: sc.szco ? 0.1 : 0,
+      deti: 0, dlhy: [...(pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : []), ...(sc.dlh ? [{ ...sc.dlh }] : [])], pozicka: 0, pozickaSplatka: 0,
+      hotovost: pr.hotovost + (sc.hotovost || 0), aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
+      partner: false, auto: !!(pr.auto || sc.auto), milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, koefHist: [0],
     };
     p.imanieHist = [Math.round(imanie(p))];
     return p;
@@ -197,6 +202,7 @@ function efekt(g, p, ef, nazov) {
   if (ef.najom) p.najom = Math.max(0, p.najom + ef.najom);
   if (ef.najomPct) p.najom = Math.round(p.najom * (1 + ef.najomPct / 100) / 5) * 5;
   if (ef.partner) p.partner = true;
+  if (ef.odRodicov) { p.najom = Math.round((p.najomPodnajom || 450) * index(g) * ef.odRodicov / 5) * 5; p.uRodicov = false; }
   if (ef.detiOdchod) { p.mzda -= r10(g, 100) * (p.pocetDeti || 0); p.deti = 0; p.pocetDeti = 0; } // daňový bonus končí s výdavkami na deti
   if (ef.auto) p.auto = true;
   if (ef.domov) { // vlastné bývanie: nájom končí, pribudne hypotéka (dlh) a byt (majetok bez príjmu)
@@ -427,7 +433,7 @@ async function ponukaPrace(g, io, p, c) {
 function vyplata(g, p) {
   const strata = stvrtrok(g, p);
   const mes = mesiacov(g), c = C(p) - strata / mes;
-  const kolis = profesia(p)?.kolis || 0, odchylka = Math.round(mes * p.mzda * kolis * (2 * rnd(g) - 1)); // provízie, prepitné, zákazky
+  const kolis = (profesia(p)?.kolis || 0) + (p.kolisNavyse || 0), odchylka = Math.round(mes * p.mzda * kolis * (2 * rnd(g) - 1)); // provízie, prepitné, zákazky
   const suma = mes * c + odchylka;
   if (suma >= 0) p.hotovost += suma; else zaplat(g, p, -suma, 'záporný cashflow');
   p.koefHist.push(Math.round(koef(p) * 100) / 100);
@@ -490,7 +496,7 @@ export async function pole(g, io, p) {
       await io.ukaz?.(p, 'praca', { suma: b });
       zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
     case 'Z': {
-      const suma = ma(p, 'pn') ? 0 : r10(g, rezerva(p) ? 100 : 200);
+      const suma = ma(p, 'pn') ? 0 : r10(g, rezerva(p) ? 100 : 200) * (p.prof.includes('SZČO') ? 2 : 1); // živnostník nemá nemocenskú
       zapis(g, `${p.meno} je na PN: −${eur(suma)}${ma(p, 'pn') ? ' (kryje poistenie)' : rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
       await io.ukaz?.(p, 'zdravie', { suma, rezerva: rezerva(p), poistene: ma(p, 'pn') });
       return zaplat(g, p, suma, 'PN');
@@ -658,11 +664,12 @@ export function predajDomov(g, p) {
 // ---------- dôchodok v 65: štátny dôchodok (orientačne polovica mzdy) + pasívny príjem oproti výdavkom ----------
 export const DOCHODOK_PODIEL = 0.5;
 export function dochodok(p) {
-  const statny = Math.round(DOCHODOK_PODIEL * p.mzda), pasivny = Math.max(0, A(p)), vydavky = B(p);
+  // živnostník platí nižšie odvody, a preto má nižší dôchodok
+  const statny = Math.round((p.prof.includes('SZČO') ? 0.35 : DOCHODOK_PODIEL) * p.mzda), pasivny = Math.max(0, A(p)), vydavky = B(p);
   return { statny, pasivny, vydavky, rozdiel: statny + pasivny - vydavky };
 }
 
 // Učiteľ ukončí hru po dohraní aktuálneho kola.
 export function ukonciPoKole(g) { if (g.posledneKolo === null) g.posledneKolo = g.kolo; }
-export const rok = g => 20 + Math.floor(g.kolo / kolZaRok(g));
+export const rok = g => (g.vek0 ?? 20) + Math.floor(g.kolo / kolZaRok(g));
 export { TYPY, RASTOVE };

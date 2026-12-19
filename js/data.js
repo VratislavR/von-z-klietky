@@ -187,6 +187,9 @@ export const MILNIKY = [
     { text: 'MHD a bicykel', ef: {}, ai: true },
     { text: 'Jazdené auto za 4 000 € (+90 € mesačne prevádzka)', ef: { platba: 4000, zivot: 90, auto: true } },
     { text: 'Nové auto na úver 18 000 € (splátka 360 € + 90 € prevádzka)', ef: { dlh: { nazov: 'Nové auto na úver', suma: 18000, splatka: 360, urok: 0.07 }, zivot: 90, auto: true } }] },
+  { id: 'odchod', vek: 21, podmienka: 'uRodicov', nazov: 'Odsťahovať sa od rodičov', popis: 'Je čas postaviť sa na vlastné nohy. Kde budeš bývať?', volby: [
+    { text: 'Vlastný podnájom (plný nájom)', ef: { odRodicov: 1 } },
+    { text: 'Spolubývanie s kamarátom (nájom o tretinu nižší)', ef: { odRodicov: 0.65 }, ai: true }] },
   { id: 'partner', vek: 22, nazov: 'Spoločné bývanie', popis: 'S partnerom / partnerkou uvažujete, že sa k sebe nasťahujete. Nájom sa delí na polovicu, ale spoločný život stojí niečo navyše.', volby: [
     { text: 'Nasťahovať sa k sebe (nájom na polovicu, +60 € ostatné výdavky)', ef: { najomPct: -50, zivot: 60, partner: true }, ai: true },
     { text: 'Zatiaľ bývať každý zvlášť', ef: {} }] },
@@ -234,3 +237,15 @@ export const ZDRAVIE = [
 ];
 // Orientačné pravidlo: koľkonásobok ročného čistého príjmu by mal mať človek v danom veku ako čistý majetok.
 export const CIEL_MAJETKU = { 30: 1, 40: 3, 50: 6, 60: 8 };
+
+// Štartovacie scenáre (inšpirované finančným simulátorom autorov). Platia pre všetkých hráčov v hre.
+// mzda / zivot = násobok mzdy a výdavkov povolania; szco = všetci sú živnostníci (kolísanie, bez nemocenskej, nižší dôchodok).
+export const SCENARE = [
+  { id: 'prva', nazov: 'Prvá práca (20 rokov)', vek: 20, popis: 'Máš 20 rokov a prvú prácu. Klasický štart.' },
+  { id: 'po-strednej', nazov: 'Po strednej (18 rokov)', vek: 18, mzda: 0.9, uRodicov: true,
+    popis: 'Nastupuješ hneď po maturite: o 10 % nižšia mzda, ale 2 roky času navyše. Bývaš u rodičov a prispievaš im 180 € mesačne, v 21 sa osamostatníš.' },
+  { id: 'absolvent', nazov: 'Absolvent VŠ (24 rokov)', vek: 24, mzda: 1.25, hotovost: 500, dlh: { nazov: 'Pôžička od rodiny na štúdium', suma: 4000, splatka: 70, urok: 0.02 },
+    popis: 'Diplom = o 25 % vyššia mzda. Ale 4 roky štúdia bez príjmu, pôžička od rodiny 4 000 € a o 4 roky menej času.' },
+  { id: 'zivnostnik', nazov: 'Remeselník na živnosti (27 rokov)', vek: 27, mzda: 1.35, zivot: 1.15, hotovost: 2200, szco: true, auto: true,
+    popis: 'Na živnosti +35 % k príjmu, 2 200 € na účte a auto. Zákazky však kolíšu, nemocenskú ti nik neplatí a dôchodok bude nižší.' },
+];
