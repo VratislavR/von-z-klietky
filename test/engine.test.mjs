@@ -105,3 +105,34 @@ test('simulácia: hra vždy skončí, čísla sú konečné, hotovosť nie je z�
     }
   }
 });
+
+test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', async () => {
+  const { prilezitost } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR10' }], seed: 1 });
+  const p = g.hraci[0];
+  p.hotovost = 100000;
+  let ponuka = null;
+  const kup = async (id, volba) => {
+    g.balicky.MALA = [id];
+    await prilezitost(g, { vyber: (_, druh, ctx, m) => { if (druh === 'balicek') return 0; ponuka = { ctx, m }; return volba(m); } }, p);
+  };
+  await kup('M22', () => 0);
+  assert.equal(p.aktiva.length, 1);
+  await kup('M22', () => 0); // druhá fotovoltika rodičom nejde
+  assert.ok(ponuka.ctx.uzMa);
+  assert.deepEqual(ponuka.m, ['Nechať tak']);
+  assert.equal(p.aktiva.length, 1);
+
+  await kup('M08', m => (assert.equal(m.length, 4), 1)); // 1, 2, 3 ks + Nechať → beriem 2 ks
+  await kup('M08', () => 2); // dokúpim 3 ks k existujúcim
+  const automat = p.aktiva.find(a => a.id === 'M08');
+  assert.equal(automat.ks, 5);
+  assert.equal(automat.cf, 5 * 85);
+  assert.equal(automat.vklad, 5 * 2500);
+  assert.equal(p.aktiva.length, 2, 'kusy sa zlúčia do jedného riadku');
+
+  await kup('M14', () => 1); // 2 garsónky, každá s hypotékou
+  const g2 = p.aktiva.find(a => a.id === 'M14');
+  assert.equal(g2.uver, 2 * 54000);
+  assert.equal(p.hotovost, 100000 - 6000 - 5 * 2500 - 2 * 14000);
+});

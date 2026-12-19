@@ -24,6 +24,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 - **Núdzová pôžička:** keď nemáš na povinný výdavok, banka požičia aj nad limit. Bankrot (§3.4) nastáva až pri výplate so záporným cashflow.
 - **Inflácia** zvýši výdavky aj mzdy o 5 %; pasívny príjem sa nezmení, takže koeficient slobody klesá.
+- **Kusy:** automaty, stánky, 3D tlač, kolobežky, stany, garsónky, byty a finančné aktíva (ETF, akcie, dlhopis, zlato, krypto) sa dajú kúpiť po 1 – 3 kusoch a dokupovať. Domy, garáže, firmy, fotovoltika rodičom či podiel v e-shope kamaráta sa dajú vlastniť len raz.
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
 

@@ -153,13 +153,13 @@ export function ai(g, p, druh, ctx, moznosti) {
   switch (druh) {
     case 'balicek': return p.hotovost + limitPozicky(p) >= 25000 && r < 0.7 ? 1 : 0;
     case 'kupa': {
-      const c = ctx.karta, potrebuje = c.vklad - p.hotovost;
-      if (potrebuje > 0 && Math.ceil(potrebuje / 500) * 500 > limitPozicky(p)) return 1;
-      if (c.ef?.mzda) return p.hotovost - c.vklad >= b ? 0 : 1;
+      const c = ctx.karta, nie = moznosti.length - 1; // počítač kupuje vždy 1 kus
+      if (!ctx.mozeKupit) return nie;
+      if (c.ef?.mzda) return p.hotovost - c.vklad >= b ? 0 : nie;
       const dobra = c.cf > 0 && roi(c) >= 0.08, rast = RASTOVE.includes(c.typ) && p.hotovost - c.vklad >= 2 * b;
       if (r < 0.1) return 0; // aj počítač sa občas nechá nalákať
       if ((dobra || (rast && r < 0.4)) && p.hotovost - c.vklad >= -2000) return 0;
-      return 1;
+      return nie;
     }
     case 'predaj': {
       const { aktivum: a, vynos } = ctx;
@@ -186,21 +186,35 @@ function aiSplacaj(g, p) {
 }
 
 // ---------- kúpa a predaj ----------
-async function prilezitost(g, io, p) {
+// Viac kusov naraz sa dá kúpiť z finančných aktív a z kariet s viac: true (automaty, stánky...).
+// Ostatné (konkrétna nehnuteľnosť, firma, fotovoltika rodičom) môžeš vlastniť len raz.
+export const MAX_KUSOV = 3;
+export const viacKusov = c => !c.ef && (c.viac || ['etf', 'akcie', 'dlhopis', 'zlato', 'krypto'].includes(c.typ));
+
+export async function prilezitost(g, io, p) {
   const bal = await rozhodni(g, io, p, 'balicek', {}, ['Malá príležitosť', 'Veľká príležitosť']);
   const c = tahaj(g, bal ? 'VELKA' : 'MALA');
-  const chyba = Math.max(0, c.vklad - p.hotovost), uver = Math.ceil(chyba / 500) * 500;
-  const moznosti = [chyba ? `Kúpiť s pôžičkou ${eur(uver)}` : `Kúpiť za ${eur(c.vklad)}`, 'Nechať tak'];
-  const mozeKupit = !chyba || uver <= limitPozicky(p);
-  const v = await rozhodni(g, io, p, 'kupa', { karta: c, mozeKupit }, moznosti);
-  if (v !== 0 || !mozeKupit) { zapis(g, `${p.meno} si nechal(a) ujsť: ${c.nazov}.`, p); return; }
-  if (chyba) pozicaj(g, p, uver);
-  p.hotovost -= c.vklad;
+  const mam = p.aktiva.find(a => a.id === c.id);
+  const uzMa = !!mam && !viacKusov(c);
+  const kusy = [];
+  for (let ks = 1; ks <= (viacKusov(c) ? MAX_KUSOV : 1) && !uzMa; ks++) {
+    const chyba = Math.max(0, ks * c.vklad - p.hotovost), uver = Math.ceil(chyba / 500) * 500;
+    if (uver > limitPozicky(p)) break;
+    kusy.push({ ks, uver });
+  }
+  const moznosti = [...kusy.map(({ ks, uver }) => `Kúpiť${viacKusov(c) ? ` ${ks} ks` : ''} za ${eur(ks * c.vklad)}${uver ? ` (pôžička ${eur(uver)})` : ''}`), 'Nechať tak'];
+  const v = await rozhodni(g, io, p, 'kupa', { karta: c, mozeKupit: kusy.length > 0, uzMa, mamKs: mam ? mam.ks || 1 : 0 }, moznosti);
+  if (v >= kusy.length) { zapis(g, uzMa ? `${p.meno}: ${c.nazov} už vlastní, druhú kúpiť nemôže.` : `${p.meno} si nechal(a) ujsť: ${c.nazov}.`, p); return; }
+  const { ks, uver } = kusy[v];
+  if (uver) pozicaj(g, p, uver);
+  p.hotovost -= ks * c.vklad;
   if (c.ef) efekt(g, p, c.ef, c.nazov);
-  else p.aktiva.push({ id: c.id, nazov: c.nazov, typ: c.typ, cena: c.cena, vklad: c.vklad, uver: c.uver, cf: c.cf });
+  else if (mam) for (const k of ['cena', 'vklad', 'uver', 'cf']) mam[k] += ks * c[k];
+  else p.aktiva.push({ id: c.id, nazov: c.nazov, typ: c.typ, cena: ks * c.cena, vklad: ks * c.vklad, uver: ks * c.uver, cf: ks * c.cf, ks });
+  if (mam && !c.ef) mam.ks = (mam.ks || 1) + ks; // staré uložené hry nemajú ks
   p.lotto = 0;
-  zapis(g, `${p.meno} kúpil(a): ${c.nazov} za ${eur(c.vklad)}${c.cf ? `, cashflow ${c.cf > 0 ? '+' : ''}${eur(c.cf)}/mes.` : ''}.`, p);
-  await io.ukaz?.(p, 'kupene', { karta: c });
+  zapis(g, `${p.meno} kúpil(a): ${c.nazov}${ks > 1 ? ` (${ks} ks)` : ''} za ${eur(ks * c.vklad)}${c.cf ? `, cashflow ${c.cf > 0 ? '+' : ''}${eur(ks * c.cf)}/mes.` : ''}.`, p);
+  await io.ukaz?.(p, 'kupene', { karta: c, ks });
 }
 
 async function trh(g, io, p) {

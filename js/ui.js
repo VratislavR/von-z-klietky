@@ -1,7 +1,7 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
   DOSKA, POLIA, novaHra, tah, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK,
+  pozicaj, splat, splatDlh, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 
@@ -15,6 +15,7 @@ const fig = p => skrecok(p.farba, p.zena);
 let g = null, faza = 'nic', pokracuj = null, zalozka = 'karta';
 const fmtK = k => k.toFixed(2).replace('.', ',');
 const rod = (p, text) => text.replaceAll('(a)', p.zena ? 'a' : '');
+const nazovA = a => esc(a.nazov) + ((a.ks || 1) > 1 ? ` (${a.ks} ks)` : '');
 
 // ================= 1. nastavenie =================
 const nastavenie = Array.from({ length: 4 }, (_, i) => ({
@@ -194,7 +195,7 @@ function kresliRozvahu() {
     <h3>Výkaz príjmov a výdavkov <small class="muted">mesačne</small></h3>
     <dl class="rows">
       ${riadok('Čistá mzda', eur(p.mzda))}
-      ${p.aktiva.filter(x => x.cf).map(x => riadok(esc(x.nazov), plus(x.cf), x.cf < 0 ? 'neg' : 'pos')).join('') || riadok('Pasívne príjmy', '0 €', 'muted')}
+      ${p.aktiva.filter(x => x.cf).map(x => riadok(nazovA(x), plus(x.cf), x.cf < 0 ? 'neg' : 'pos')).join('') || riadok('Pasívne príjmy', '0 €', 'muted')}
       ${riadok('Príjmy spolu', eur(p.mzda + a), 'sum')}
       ${riadkyZivota(p.zivot).map(([n, v]) => riadok(n, eur(v))).join('')}
       ${p.deti ? riadok('Deti', eur(p.deti)) : ''}
@@ -209,10 +210,10 @@ function kresliRozvahu() {
     <div class="suvaha">
       <dl class="rows"><div class="sum"><dt>Majetok</dt><dd></dd></div>
         ${riadok('Hotovosť', eur(p.hotovost))}
-        ${p.aktiva.map(x => riadok(`${esc(x.nazov)}<small class="muted"> · ${TYPY[x.typ]}${RASTOVE.includes(x.typ) ? ', rastové' : ''}</small>`, eur(x.cena))).join('')}
+        ${p.aktiva.map(x => riadok(`${nazovA(x)}<small class="muted"> · ${TYPY[x.typ]}${RASTOVE.includes(x.typ) ? ', rastové' : ''}</small>`, eur(x.cena))).join('')}
       </dl>
       <dl class="rows"><div class="sum"><dt>Dlhy</dt><dd></dd></div>
-        ${p.aktiva.filter(x => x.uver).map(x => riadok(`Úver: ${esc(x.nazov)}`, eur(x.uver))).join('')}
+        ${p.aktiva.filter(x => x.uver).map(x => riadok(`Úver: ${nazovA(x)}`, eur(x.uver))).join('')}
         ${p.dlhy.map(d => riadok(esc(d.nazov), eur(d.suma))).join('')}
         ${p.pozicka ? riadok('Pôžička z banky', eur(p.pozicka)) : ''}
         ${!p.dlhy.length && !p.pozicka && !p.aktiva.some(x => x.uver) ? riadok('Žiadne dlhy', '0 €', 'muted') : ''}
@@ -283,13 +284,14 @@ function kartaHtml(druh, ctx) {
           `<div><dt>Cashflow</dt><dd class="${c.cf < 0 ? 'neg' : 'pos'}">${plus(c.cf)}/mes.</dd></div>
            <div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>`}
       </dl>${rast ? '<p class="pozn">Rastové aktívum: mesačne nič neplatí, zarobíš až pri predaji na poli Trh.</p>' : ''}
-      ${ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;
+      ${ctx.mamKs && !ctx.uzMa ? `<p class="pozn">Už vlastníš ${ctx.mamKs} ks – môžeš dokúpiť ďalšie (najviac ${MAX_KUSOV} naraz).</p>` : ''}
+      ${ctx.uzMa ? '<p class="pozn zle">Toto už máš. Druhú takú istú kúpiť nemôžeš.</p>' : ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;
   }
   if (druh === 'predaj') {
     const a = ctx.aktivum;
     return `<div class="karta" data-t="T"><header><span class="pill" data-t="T">Trh</span></header>
       <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p>
-      <dl class="rows"><div><dt>Tvoje aktívum</dt><dd>${esc(a.nazov)}</dd></div>
+      <dl class="rows"><div><dt>Tvoje aktívum</dt><dd>${nazovA(a)}</dd></div>
         <div><dt>${rod(p, 'Kúpil(a) si za')} / vklad</dt><dd>${eur(a.cena)} / ${eur(a.vklad)}</dd></div>
         <div><dt>Ponuka kupca</dt><dd>${eur(ctx.cena)}</dd></div>
         ${a.uver ? `<div><dt>Splatíš úver</dt><dd>−${eur(a.uver)}</dd></div>` : ''}
@@ -312,8 +314,8 @@ function kartaHtml(druh, ctx) {
     case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), 'Dostávaš 3 × mesačný cashflow C.', suma(ctx.suma, ctx.suma < 0));
     case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', `Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš.`, suma(ctx.suma, true));
     case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) platíš celú sumu.', suma(ctx.suma, true));
-    case 'kupene': return k('P', 'Kúpené', esc(c.nazov), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(c.vklad, true));
-    case 'predane': return k('T', 'Predané', esc(ctx.aktivum.nazov), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));
+    case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
+    case 'predane': return k('T', 'Predané', nazovA(ctx.aktivum), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));
     case 'kurz': return k('K', 'Vzdelanie', 'Kurz je hotový', 'Mzda +90 € mesačne. Pozor: mzda nie je pasívny príjem.');
     case 'dar': return k('D', 'Dobročinnosť', 'Ďakujeme!', 'Nasledujúce 3 ťahy hádžeš dvomi kockami.', suma(ctx.suma, true));
     case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. Toto kolo sa dohrá a hra končí.`);
@@ -382,11 +384,10 @@ const io = {
   async vyber(p, druh, ctx, moznosti) {
     let obsah = kartaHtml(druh, { ...ctx, p });
     if (!obsah) { const [n, t, typ] = TEXTY[druh] || [druh, '', 'P']; obsah = `<div class="karta" data-t="${typ}"><h2 id="dlg-nazov">${n}</h2><p>${t}</p></div>`; }
-    if (druh === 'kupa' && !ctx.mozeKupit) moznosti = moznosti.slice(1);
     const okno = dialog(p, obsah, moznosti);
     fx(efektyPre(druh, ctx));
     const v = await okno;
-    return druh === 'kupa' && !ctx.mozeKupit ? 1 : v;
+    return v;
   },
   async ukaz(p, druh, ctx) {
     kresli();

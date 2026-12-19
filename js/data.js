@@ -28,37 +28,38 @@ export const TYPY = {
 export const RASTOVE = ['etf', 'krypto', 'zlato', 'pozemok'];
 
 // Príležitosť: cena, vklad (platíš hneď), uver (hypotéka/úver je už v cashflow), cf (mesačne).
-const P = (id, nazov, typ, cena, vklad, uver, cf, popis, ef) => ({ id, nazov, typ, cena, vklad, uver, cf, popis, ef });
+// viac = dá sa kúpiť viac kusov (automaty, stánky...); bez neho sa nehnuteľnosť či firma dá vlastniť len raz.
+const P = (id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac) => ({ id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac });
 
 export const MALA = [
   P('M01', 'Pravidelná investícia do ETF na svetový index', 'etf', 500, 500, 0, 0, 'Tisíce firiem v jednom fonde. Nevypláca nič, hodnota rastie s trhom.'),
   P('M02', 'ETF na európske akcie', 'etf', 1000, 1000, 0, 0, 'Široko rozložené riziko, nízke poplatky. Zarobíš až pri predaji.'),
   P('M03', 'Akcie slovenskej energetickej firmy', 'akcie', 500, 500, 0, 2, 'Firma vypláca dividendu raz ročne.'),
   P('M04', 'Dividendový akciový fond', 'akcie', 1000, 1000, 0, 4, 'Fond vyberá firmy, ktoré pravidelne vyplácajú zisk.'),
-  P('M05', 'Požičovňa stanov a spacákov na festivaly', 'biznis-maly', 600, 600, 0, 22, 'Lacný začiatok: výbavu požičiavaš cez inzerát, zarába hlavne v lete.'),
+  P('M05', 'Požičovňa stanov a spacákov na festivaly', 'biznis-maly', 600, 600, 0, 22, 'Lacný začiatok: výbavu požičiavaš cez inzerát, zarába hlavne v lete.', undefined, true),
   P('M06', 'Nová kryptomena, o ktorej sa hovorí na TikToku', 'krypto', 1000, 1000, 0, 0, 'Influencer sľubuje stonásobok. Projekt existuje tri týždne.'),
   P('M07', 'Investičné zlato – tehlička 20 g', 'zlato', 2200, 2200, 0, 0, 'Uchováva hodnotu, ale nič nevypláca.'),
-  P('M08', 'Automat na kávu v autoservise', 'biznis-maly', 2500, 2500, 0, 85, 'Servis berie 15 % z tržby. Doplnenie raz týždenne.'),
-  P('M09', 'Použitý automat na snacky na internáte', 'biznis-maly', 900, 900, 0, 30, 'Kúpený z bazáru. Cez prázdniny nezarába nič.'),
-  P('M10', 'Požičovňa dvoch použitých elektrokolobežiek', 'biznis-maly', 1200, 1200, 0, 40, 'Sezónny biznis cez aplikáciu.'),
-  P('M11', 'Stánok s langošmi na letných festivaloch', 'biznis-maly', 4000, 4000, 0, 140, 'Víkendy v lete stojíš pri stánku, brigádnici robia zvyšok.'),
+  P('M08', 'Automat na kávu v autoservise', 'biznis-maly', 2500, 2500, 0, 85, 'Servis berie 15 % z tržby. Doplnenie raz týždenne.', undefined, true),
+  P('M09', 'Použitý automat na snacky na internáte', 'biznis-maly', 900, 900, 0, 30, 'Kúpený z bazáru. Cez prázdniny nezarába nič.', undefined, true),
+  P('M10', 'Požičovňa dvoch použitých elektrokolobežiek', 'biznis-maly', 1200, 1200, 0, 40, 'Sezónny biznis cez aplikáciu.', undefined, true),
+  P('M11', 'Stánok s langošmi na letných festivaloch', 'biznis-maly', 4000, 4000, 0, 140, 'Víkendy v lete stojíš pri stánku, brigádnici robia zvyšok.', undefined, true),
   P('M12', 'Garáž v Košiciach na prenájom', 'garaz', 12000, 12000, 0, 60, 'Nájomník platí 60 € mesačne.'),
   P('M13', 'Parkovacie miesto v novostavbe v Bratislave', 'garaz', 18000, 18000, 0, 85, 'V centre je o parkovanie záujem.'),
-  P('M14', 'Garsónka v Prievidzi na prenájom', 'garsonka', 68000, 14000, 54000, 55, 'Starší byt 28 m², nájomník už býva. Hypotéka je započítaná v cashflow.'),
-  P('M15', 'Garsónka v Lučenci', 'garsonka', 52000, 11000, 41000, 45, 'Lacný byt, nájom nízky. Hypotéka je započítaná v cashflow.'),
+  P('M14', 'Garsónka v Prievidzi na prenájom', 'garsonka', 68000, 14000, 54000, 55, 'Starší byt 28 m², nájomník už býva. Hypotéka je započítaná v cashflow.', undefined, true),
+  P('M15', 'Garsónka v Lučenci', 'garsonka', 52000, 11000, 41000, 45, 'Lacný byt, nájom nízky. Hypotéka je započítaná v cashflow.', undefined, true),
   P('M16', 'Pozemok pri obci na Orave', 'pozemok', 6000, 6000, 0, 0, 'Zatiaľ orná pôda. Ak obec zmení územný plán, cena vyskočí.'),
   P('M17', 'Podiel v e-shope kamaráta', 'biznis-maly', 5000, 5000, 0, 170, 'Predáva doplnky pre hráčov. Rastie, ale nemá žiadnu rezervu.'),
   P('M18', 'Kurz a certifikát vo svojom odbore', 'kurz', 1200, 1200, 0, 0, 'Zvýši mzdu o 90 € mesačne. Pozor: mzda nie je pasívny príjem.', { mzda: 90 }),
   P('M19', 'Štátny dlhopis Slovenskej republiky', 'dlhopis', 500, 500, 0, 1, 'Bezpečné, ale výnos sotva pokryje infláciu.'),
   P('M20', 'Auto na lízing „kvôli odpisom“', 'auto', 22000, 4000, 18000, -60, 'Kamarát tvrdí, že sa to oplatí kvôli daniam. Ty nemáš firmu.'),
-  P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.'),
+  P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.', undefined, true),
   P('M22', 'Fotovoltika na strechu rodičov', 'biznis-maly', 6000, 6000, 0, 45, 'Rodičia ti platia za ušetrenú elektrinu.'),
 ];
 
 export const VELKA = [
-  P('V01', 'Novostavba 2-izbového bytu v Žiline na prenájom', 'byt', 190000, 38000, 152000, -40, 'Nový, pekný, nájomník sa nájde hneď. Hypotéka je vyššia ako nájom.'),
-  P('V02', 'Starší 3-izbový byt v Nitre po rekonštrukcii', 'byt', 160000, 32000, 128000, 120, 'Prenajímaš ho rodine. Hypotéka je započítaná v cashflow.'),
-  P('V03', 'Dvojgarsónka pri univerzite v Trnave', 'byt', 140000, 28000, 112000, 140, 'Študenti sa striedajú každý rok, byt nestojí prázdny.'),
+  P('V01', 'Novostavba 2-izbového bytu v Žiline na prenájom', 'byt', 190000, 38000, 152000, -40, 'Nový, pekný, nájomník sa nájde hneď. Hypotéka je vyššia ako nájom.', undefined, true),
+  P('V02', 'Starší 3-izbový byt v Nitre po rekonštrukcii', 'byt', 160000, 32000, 128000, 120, 'Prenajímaš ho rodine. Hypotéka je započítaná v cashflow.', undefined, true),
+  P('V03', 'Dvojgarsónka pri univerzite v Trnave', 'byt', 140000, 28000, 112000, 140, 'Študenti sa striedajú každý rok, byt nestojí prázdny.', undefined, true),
   P('V04', 'Rodinný dom na Kysuciach s dvomi bytmi', 'dom', 210000, 42000, 168000, 260, 'V jednom byte nájomník, v druhom tiež. Údržba je na tebe.'),
   P('V05', 'Bytový dom so štyrmi bytmi v Rožňave', 'dom', 260000, 52000, 208000, 430, 'Lacné byty v meste, kde ľudia odchádzajú. Vysoký výnos, vyššie riziko.'),
   P('V06', 'Podiel v hoteli v Tatrách', 'biznis', 50000, 50000, 0, 100, 'Prestížne, ale výnos je len 2,4 % ročne.'),
@@ -69,7 +70,7 @@ export const VELKA = [
   P('V11', 'Malá účtovnícka firma na predaj', 'biznis', 30000, 30000, 0, 800, 'Majiteľ odchádza do dôchodku, klienti zostávajú.'),
   P('V12', 'Sklad na prenájom pri diaľnici D1', 'dom', 300000, 75000, 225000, 450, 'Dlhodobá zmluva s logistickou firmou.'),
   P('V13', 'Orná pôda 10 ha na Záhorí', 'pozemok', 60000, 25000, 35000, -50, 'Prenájom roľníkovi nepokryje splátku úveru. Pôda však zdražieva.'),
-  P('V14', 'Apartmán pri mori v Chorvátsku na Airbnb', 'byt', 180000, 60000, 120000, 30, 'Krásne miesto na dovolenku. Výnos 0,6 % ročne.'),
+  P('V14', 'Apartmán pri mori v Chorvátsku na Airbnb', 'byt', 180000, 60000, 120000, 30, 'Krásne miesto na dovolenku. Výnos 0,6 % ročne.', undefined, true),
 ];
 
 // Trh: ponuka = násobok kúpnej ceny pre daný typ aktíva (predaj je dobrovoľný), alebo udalosť pre všetkých.
