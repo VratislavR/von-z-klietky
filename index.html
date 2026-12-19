@@ -17,11 +17,13 @@
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Von z klietky</strong><small>Finančná hra · Slovensko 2026</small></div></div>
   <div class="zvuk" role="group" aria-label="Hudba a zvuk">
+    <button class="btn ghost" id="btn-cela" aria-label="Celá obrazovka" aria-pressed="false" title="Celá obrazovka">⛶</button>
     <button class="btn ghost" id="btn-hudba" aria-pressed="true" title="Zapnúť alebo vypnúť hudbu">♪ Hudba</button>
     <select id="styl-hudby" aria-label="Štýl hudby"></select>
     <input type="range" id="hlasitost" min="0" max="100" value="60" aria-label="Hlasitosť hudby a zvukov">
   </div>
   <nav class="menu" id="menu" hidden>
+    <button class="btn ghost" id="btn-navod">Návod</button>
     <button class="btn" id="btn-posledne">Posledné kolo</button>
     <button class="btn ghost" id="btn-nova">Nová hra</button>
   </nav>
@@ -39,6 +41,7 @@
     <label>Povolania
       <select id="rezim-prof"><option value="los">Losovať náhodne</option><option value="vyber">Každý si vyberie sám</option></select>
     </label>
+    <label class="check"><input type="checkbox" id="navod-zapni" checked> Ukázať návod na začiatku hry</label>
     <label class="check"><input type="checkbox" id="skratena"> Skrátená verzia (bez polí Rodina a Podvod)</label>
     <div class="btns"><button class="btn primary big" id="btn-losuj">Losovať povolania</button><button class="btn" id="btn-pokracuj" hidden>Pokračovať v rozohratej hre</button></div>
   </section>

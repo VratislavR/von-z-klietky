@@ -2,20 +2,21 @@
 // Všetky sumy sú v eurách, ceny a mzdy Slovensko 2026. Texty sú vlastné.
 // Úprava: stačí zmeniť čísla tu, hra si ROI a súčty dopočíta sama.
 
+// auto = povolanie, ktoré už má auto (na úver) – hráč nevolí medzi MHD a autom;
 // m / z = názov povolania pre škrečka / škrečicu; zivot = mesačné výdavky na život (bez splátok); dlh = štartovací dlh zo školských čias.
 export const PROFESIE = [
   { id: 'PR01', m: 'Predavač', z: 'Predavačka', mzda: 730, zivot: 660, dlh: null, hotovost: 150 },
   { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45, urok: 0.15 }, hotovost: 200 },
   { id: 'PR03', m: 'Čašník', z: 'Čašníčka', mzda: 850, zivot: 770, dlh: null, hotovost: 250 },
   { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60, urok: 0.1 }, hotovost: 300 },
-  { id: 'PR05', m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120, urok: 0.08 }, hotovost: 300 },
+  { id: 'PR05', auto: true, m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120, urok: 0.08 }, hotovost: 300 },
   { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 1030, dlh: null, hotovost: 400 },
-  { id: 'PR07', m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160, urok: 0.08 }, hotovost: 500 },
+  { id: 'PR07', auto: true, m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160, urok: 0.08 }, hotovost: 500 },
   { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1075, dlh: null, hotovost: 450 },
   { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50, urok: 0.02 }, hotovost: 350 },
   { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1120, dlh: null, hotovost: 500 },
   { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90, urok: 0.12 }, hotovost: 700 },
-  { id: 'PR12', m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200, urok: 0.08 }, hotovost: 600 },
+  { id: 'PR12', auto: true, m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200, urok: 0.08 }, hotovost: 600 },
 ];
 
 // Typy aktív – podľa nich karta Trh vie, komu dáva ponuku.
@@ -105,10 +106,11 @@ export const TRH = [
   T('T16', 'Konkurencia', 'Do mesta prišiel veľký reťazec. Každý malý biznis stráca 30 % cashflow.', { vsetci: { cfTyp: { typ: 'biznis-maly', nasobok: 0.7 } } }),
 ];
 
-const X = (id, nazov, suma) => ({ id, nazov, ef: { platba: suma } });
+// auto = výdavok len pre toho, kto má auto (MHD cestujúci ho nedostane)
+const X = (id, nazov, suma, auto) => ({ id, nazov, ef: { platba: suma }, auto });
 export const EXTRA = [
-  X('E01', 'Rozbitý displej mobilu', 180), X('E02', 'Nový notebook – starý odišiel', 650), X('E03', 'Servis auta a nové pneumatiky', 420),
-  X('E04', 'Pokuta za rýchlosť', 150), X('E05', 'Svadba kamaráta – dar a oblečenie', 250), X('E06', 'Dovolenka s partiou', 600),
+  X('E01', 'Rozbitý displej mobilu', 180), X('E02', 'Nový notebook – starý odišiel', 650), X('E03', 'Servis auta a nové pneumatiky', 420, true),
+  X('E04', 'Pokuta za rýchlosť', 150, true), X('E05', 'Svadba kamaráta – dar a oblečenie', 250), X('E06', 'Dovolenka s partiou', 600),
   X('E07', 'Zubár – plomba a dentálna hygiena', 320), X('E08', 'Pokazená práčka', 380), X('E09', 'Black Friday „zľavy“', 290),
   X('E10', 'Vianočné darčeky', 350), X('E11', 'Lístky na festival a doprava', 220), X('E12', 'Nové okuliare', 260),
   X('E13', 'Ročná permanentka do posilňovne', 400), X('E14', 'Sťahovanie do nového podnájmu', 300), X('E15', 'Autoškola', 900),
@@ -164,7 +166,7 @@ export const PODVOD = [
 // Míľniky života: prídu raz, keď hráč dosiahne vek (začína ako 20-ročný). podmienka = stav hráča.
 // ai = voľba počítačového hráča; ak voľba stojí vklad, hra ju ponúkne len tomu, kto na ňu má.
 export const MILNIKY = [
-  { id: 'doprava', vek: 20, nazov: 'Ako budeš chodiť do práce?', popis: 'Mesačník na MHD už máš vo výdavkoch (~50 €). Auto stojí viac než len kúpa: benzín, PZP, servis a STK.', volby: [
+  { id: 'doprava', vek: 20, podmienka: 'bezAuta', nazov: 'Ako budeš chodiť do práce?', popis: 'Mesačník na MHD už máš vo výdavkoch (~50 €). Auto stojí viac než len kúpa: benzín, PZP, servis a STK.', volby: [
     { text: 'MHD a bicykel', ef: {}, ai: true },
     { text: 'Jazdené auto za 4 000 € (+90 € mesačne prevádzka)', ef: { platba: 4000, zivot: 90, auto: true } },
     { text: 'Nové auto na úver 18 000 € (splátka 360 € + 90 € prevádzka)', ef: { dlh: { nazov: 'Nové auto na úver', suma: 18000, splatka: 360, urok: 0.07 }, zivot: 90, auto: true } }] },

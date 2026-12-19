@@ -276,3 +276,14 @@ dialog.siroky { width: min(860px, calc(100vw - 2rem)); }
 .uk b { font: 800 1rem var(--font-h); }
 .uk.ok { border-color: #2e9e5b; } .uk.warn { border-color: #e6a23c; } .uk.bad { border-color: #d9534f; }
 dialog.siroky { max-height: 92vh; overflow-y: auto; }
+
+/* návod */
+.navod { position: fixed; inset: 0; z-index: 100; }
+.navod-svetlo { position: absolute; border-radius: 20px; box-shadow: 0 0 0 9999px #2a180acc, 0 0 0 3px var(--accent) inset; transition: all .35s cubic-bezier(.3, .8, .3, 1); pointer-events: none; }
+.navod-bublina { position: absolute; width: min(420px, calc(100vw - 32px)); background: var(--surface); border-radius: 22px; padding: 1rem 1.2rem;
+  box-shadow: 0 20px 60px #0006; transition: left .35s, top .35s; }
+.navod-bublina small { color: var(--muted); font-weight: 700; }
+.navod-bublina h3 { margin: .2rem 0 .4rem; font-size: 1.25rem; color: var(--title); }
+.navod-bublina p { margin: 0 0 .8rem; line-height: 1.5; }
+.navod-bublina .btns { justify-content: flex-end; }
+@media (prefers-reduced-motion: reduce) { .navod-svetlo, .navod-bublina { transition: none; } }

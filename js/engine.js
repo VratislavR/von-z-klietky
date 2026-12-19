@@ -79,12 +79,13 @@ export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now() 
       meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i], prof: h.zena ? pr.z : pr.m,
       mzda: pr.mzda, zivot: pr.zivot - najom, najom, deti: 0, dlhy: pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : [], pozicka: 0, pozickaSplatka: 0,
       hotovost: pr.hotovost, aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
-      partner: false, auto: false, milniky: [], poistky: [], koefHist: [0],
+      partner: false, auto: !!pr.auto, milniky: [], poistky: [], koefHist: [0],
     };
     p.imanieHist = [Math.round(imanie(p))];
     return p;
   });
-  zapis(g, `Hra začína. ${g.hraci.length} hráčov, ${roky} rokov.`);
+  const n = g.hraci.length;
+  zapis(g, `Hra začína. ${n} ${n === 1 ? 'hráč' : n < 5 ? 'hráči' : 'hráčov'}, ${roky} rokov.`);
   return g;
 }
 
@@ -401,7 +402,9 @@ export async function pole(g, io, p) {
     case 'P': return prilezitost(g, io, p);
     case 'T': return trh(g, io, p);
     case 'E': {
-      const c = tahaj(g, 'EXTRA'), dom = POISTENIA[0];
+      let c = tahaj(g, 'EXTRA');
+      for (let i = 0; c.auto && !p.auto && i < 10; i++) c = tahaj(g, 'EXTRA'); // bez auta žiadny servis ani pokuta za rýchlosť
+      const dom = POISTENIA[0];
       const poistene = ma(p, 'domacnost') && dom.kryje.includes(c.id);
       const platba = poistene ? dom.spoluucast : c.ef.platba;
       await io.ukaz?.(p, 'extra', { karta: c, platba, poistene });
@@ -471,7 +474,7 @@ export async function pole(g, io, p) {
 // Jeden ťah hráča na ťahu. io = { vyber, ukaz?, kocky? } – UI alebo test.
 async function milnik(g, io, p) {
   const m = MILNIKY.find(x => !p.milniky.includes(x.id) && x.vek <= rok(g)
-    && (!x.podmienka || (x.podmienka === 'deti' ? p.deti > 0 : p[x.podmienka])));
+    && (!x.podmienka || (x.podmienka === 'deti' ? p.deti > 0 : x.podmienka === 'bezAuta' ? !p.auto : p[x.podmienka])));
   if (!m) return;
   p.milniky.push(m.id);
   const volby = m.volby.filter(v => !v.ef.domov || v.ef.domov.vklad <= p.hotovost + limitPozicky(p));

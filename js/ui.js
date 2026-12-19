@@ -4,6 +4,7 @@ import {
   pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, zdravie, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
+import { navod } from './navod.js';
 import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
@@ -108,7 +109,7 @@ $('hlasitost').addEventListener('input', e => { nastavHlasitost(e.target.value /
 kresliHudbu();
 for (const id of ['btn-start', 'btn-pokracuj']) $(id).addEventListener('click', () => { if (hudba) zapni(); });
 
-$('btn-start').addEventListener('click', () => { ukaz('hra'); hraj(); });
+$('btn-start').addEventListener('click', () => { navodNaZaciatku = $('navod-zapni').checked; ukaz('hra'); hraj(); });
 $('btn-pokracuj').addEventListener('click', () => {
   try { g = JSON.parse(localStorage.getItem(ULOZENIE)); } catch { return; }
   ukaz('hra'); hraj();
@@ -613,8 +614,20 @@ async function bilancia(vek) {
   await dialog(naTahu(g), obsah, ai ? [] : ['Pokračovať v hre'], ai ? 7000 * tempoPC : 0, true);
 }
 
+const spustiNavod = () => navod(z => { zalozka = z; kresliRozvahu(); });
+let navodNaZaciatku = false;
+$('btn-navod').addEventListener('click', () => { if (faza === 'hod' || faza === 'koniec') spustiNavod(); });
+
+// celá obrazovka (prehliadač ju môže odmietnuť, napr. vo vloženom rámci)
+$('btn-cela').addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  p?.catch?.(() => {});
+});
+document.addEventListener('fullscreenchange', () => $('btn-cela').setAttribute('aria-pressed', !!document.fullscreenElement));
+
 async function hraj() {
   kresliDosku(); kresli();
+  if (navodNaZaciatku) { navodNaZaciatku = false; await spustiNavod(); }
   let stara = snimka(), odRoka = rok(g);
   const kazdych = g.mesiacov === 12 ? 5 : 1;
   const bilancie = Object.keys(CIEL_MAJETKU).map(Number).filter(v => v > rok(g));

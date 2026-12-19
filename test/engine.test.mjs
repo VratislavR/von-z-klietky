@@ -254,3 +254,20 @@ test('finančné zdravie: 7 úrovní podľa kalkulačky (cashflow, rezerva, pas�
   p.mzda = 0; assert.equal(zdravie(p).uroven, 7, 'žiješ len z pasívneho príjmu');
   p.zivot = 99999; assert.equal(zdravie(p).uroven, 1, 'záporný cashflow = kríza');
 });
+
+test('auto: povolania s autom nevolia MHD, cestujúci MHD nedostanú výdavky na auto', async () => {
+  const { pole } = await import('../js/engine.js');
+  const el = novaHra({ hraci: [{ prof: 'PR07' }], seed: 1 }).hraci[0];
+  assert.ok(el.auto, 'elektrikár má dodávku od začiatku');
+  const g = novaHra({ hraci: [{ prof: 'PR07' }], seed: 2 });
+  const videl = [];
+  await tah(g, { vyber: (_, druh, ctx, m) => { videl.push(druh === 'milnik' ? ctx.milnik.id : druh); return m.length - 1; } });
+  assert.ok(!videl.includes('doprava'), 'bez otázky MHD/auto');
+  const h = novaHra({ hraci: [{ prof: 'PR08' }], seed: 3 }), p = h.hraci[0];
+  assert.ok(!p.auto);
+  for (let i = 0; i < 60; i++) {
+    h.balicky.EXTRA = ['E01', 'E03', 'E04']; p.hotovost = 5000; p.pole = DOSKA.indexOf('E');
+    await pole(h, { vyber: () => 0 }, p);
+    assert.ok(!h.log.at(-1).includes('Servis auta') && !h.log.at(-1).includes('Pokuta za rýchlosť'), h.log.at(-1));
+  }
+});
