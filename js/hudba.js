@@ -81,7 +81,7 @@ export const STYLY = {
 };
 
 let ctx = null, hudbaGain = null, zvukyGain = null, sum = null, casovac = null, dalsiCas = 0, krok = 0;
-let styl = 'marimba', hlasitost = 0.6;
+let styl = 'lofi', hlasitost = 0.6;
 
 function odomkni() {
   if (!ctx) {

@@ -83,7 +83,7 @@ $('btn-losuj').addEventListener('click', () => {
 const pamat = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 let hudba = pamat('vzk-hudba') !== '0';
 $('styl-hudby').innerHTML = Object.entries(STYLY).map(([k, s]) => `<option value="${k}">${s.nazov}</option>`).join('');
-$('styl-hudby').value = STYLY[pamat('vzk-styl')] ? pamat('vzk-styl') : 'marimba';
+$('styl-hudby').value = STYLY[pamat('vzk-styl')] ? pamat('vzk-styl') : 'lofi';
 $('hlasitost').value = pamat('vzk-hlasitost') ?? 60;
 nastavStyl($('styl-hudby').value);
 nastavHlasitost($('hlasitost').value / 100);
