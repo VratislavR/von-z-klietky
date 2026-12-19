@@ -99,6 +99,16 @@ export function poisti(g, p, id) {
   return true;
 }
 
+// Zrušenie investičného životného poistenia: dostaneš odkupnú hodnotu, platby skončia.
+export function zrusIzp(g, p) {
+  const a = p.aktiva.find(x => x.typ === 'izp');
+  if (!a) return false;
+  p.aktiva.splice(p.aktiva.indexOf(a), 1);
+  p.hotovost += a.cena;
+  zapis(g, `${p.meno} zrušil(a) investičné životné poistenie: zaplatené ${eur(a.zaplatene || 0)}, odkupná hodnota ${eur(a.cena)}.`, p);
+  return true;
+}
+
 // ---------- banka ----------
 export function pozicaj(g, p, suma) {
   if (suma <= 0 || suma % 500 || suma > limitPozicky(p)) return false;
@@ -247,7 +257,7 @@ export async function prilezitost(g, io, p) {
     if (uver > limitPozicky(p)) break;
     kusy.push({ ks, uver });
   }
-  const moznosti = [...kusy.map(({ ks, uver }) => `Kúpiť${viacKusov(c) ? ` ${ks} ks` : ''} za ${eur(ks * c.vklad)}${uver ? ` (pôžička ${eur(uver)})` : ''}`), 'Nechať tak'];
+  const moznosti = [...kusy.map(({ ks, uver }) => c.vklad === 0 ? `Podpísať zmluvu (${eur(-c.cf)} mesačne)` : `Kúpiť${viacKusov(c) ? ` ${ks} ks` : ''} za ${eur(ks * c.vklad)}${uver ? ` (pôžička ${eur(uver)})` : ''}`), 'Nechať tak'];
   const v = await rozhodni(g, io, p, 'kupa', { karta: c, mozeKupit: kusy.length > 0, uzMa, mamKs: mam ? mam.ks || 1 : 0 }, moznosti);
   if (v >= kusy.length) { zapis(g, uzMa ? `${p.meno}: ${c.nazov} už vlastní, druhú kúpiť nemôže.` : `${p.meno} si nechal(a) ujsť: ${c.nazov}.`, p); return; }
   const { ks, uver } = kusy[v];
@@ -328,8 +338,12 @@ export function stvrtrok(g, p) {
         udalost(g, p, 'splatene', { nazov: `Úver: ${a.nazov}`, splatka: a.splatkaUveru, cf: true });
       }
     }
+    if (a.typ === 'izp') { // prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb
+      a.stvrtroky = (a.stvrtroky || 0) + 1; a.zaplatene = (a.zaplatene || 0) - 3 * a.cf;
+      if (a.stvrtroky > 8) a.cena += Math.round(-3 * a.cf * 0.85);
+    }
     const r = RAST[a.typ];
-    if (r) a.cena = Math.max(1, Math.round(a.cena * ((1 + (a.rast ?? r[0])) ** 0.25 + r[1] * (2 * rnd(g) - 1))));
+    if (r) a.cena = Math.max(0, Math.round(a.cena * ((1 + (a.rast ?? r[0])) ** 0.25 + r[1] * (2 * rnd(g) - 1))));
   }
   let strata = 0;
   for (const a of p.aktiva.filter(x => RIZIKO[x.typ])) {

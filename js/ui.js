@@ -1,7 +1,7 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
   DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, poisti, ma, poistne, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
+  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { PROFESIE, RAST, POISTENIA } from './data.js';
@@ -270,6 +270,8 @@ function kresliRozvahu() {
     <h3>Poistenie <small class="muted">${poistne(p) ? `spolu ${eur(poistne(p))} mesačne` : 'nemáš žiadne'}</small></h3>
     <ul class="poistky">${POISTENIA.map(x => `<li><button class="btn${ma(p, x.id) ? ' primary' : ''}" data-poistka="${x.id}" aria-pressed="${ma(p, x.id)}" ${smiem ? '' : 'disabled'}>${ma(p, x.id) ? 'Poistené ✓' : 'Poistiť'}</button>
       <div><strong>${x.nazov} · ${eur(x.mesacne)}/mes.</strong><small class="muted">${x.popis}</small></div></li>`).join('')}</ul>
+    ${(izp => izp ? `<p class="pozn zle">Investičné životné poistenie: zaplatené ${eur(izp.zaplatene || 0)}, odkupná hodnota len ${eur(izp.cena)}.</p>
+      <button class="btn" data-banka="izp" ${smiem ? '' : 'disabled'}>Zrušiť IŽP a vziať odkupnú hodnotu ${eur(izp.cena)}</button>` : '')(p.aktiva.find(x => x.typ === 'izp'))}
   </article>`;
   const dennik = `<article class="box"><h3>Denník hry</h3><ol class="log">${g.log.slice(-30).reverse().map(l => `<li>${esc(l)}</li>`).join('')}</ol></article>`;
   $('rozvaha').innerHTML = { karta: karta + suvaha, vykaz, dennik }[zalozka];
@@ -287,6 +289,7 @@ $('rozvaha').addEventListener('click', e => {
   if (b.dataset.banka === 'splat') splat(g, p, 500);
   if (b.dataset.banka === 'dlh') splatDlh(g, p, +b.dataset.i);
   if (b.dataset.poistka) poisti(g, p, b.dataset.poistka);
+  if (b.dataset.banka === 'izp') zrusIzp(g, p);
   uloz(); kresli();
 });
 $('zalozky').addEventListener('click', e => {
@@ -322,9 +325,10 @@ function kartaHtml(druh, ctx) {
         ${c.uver ? `<div><dt>Úver (už je v cashflow)</dt><dd>${eur(c.uver)}</dd></div>` : ''}
         ${c.ef?.mzda ? `<div><dt>Mzda</dt><dd class="pos">+${eur(c.ef.mzda)}/mes.</dd></div>` :
           `<div><dt>Cashflow</dt><dd class="${c.cf < 0 ? 'neg' : 'pos'}">${plus(c.cf)}/mes.</dd></div>
-           <div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>`}
+           ${c.vklad ? `<div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>` : ''}`}
       </dl>${rast ? '<p class="pozn">Rastové aktívum: mesačne nič neplatí, zarobíš až pri predaji na poli Trh.</p>' : ''}
-      ${RAST[c.typ] && !c.ef ? `<p class="pozn">Hodnota sa mení každý štvrťrok: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne, ale s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}.</p>` : ''}
+      ${RAST[c.typ] && !c.ef && c.typ !== 'izp' ? `<p class="pozn">Hodnota sa mení každý štvrťrok: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne, ale s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}.</p>` : ''}
+      ${c.typ === 'izp' ? '<p class="pozn zle">Porovnaj: rovnakých 50 € mesačne v ETF na celý svet by malo po 10 rokoch hodnotu ~9 000 €. Toto poistenie po 10 rokoch ~4 500 €. Poistenie a investovanie je lepšie mať zvlášť.</p>' : ''}
       ${ctx.mamKs && !ctx.uzMa ? `<p class="pozn">Už vlastníš ${ctx.mamKs} ks – môžeš dokúpiť ďalšie (najviac ${MAX_KUSOV} naraz).</p>` : ''}
       ${ctx.uzMa ? '<p class="pozn zle">Toto už máš. Druhú takú istú kúpiť nemôžeš.</p>' : ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;
   }

@@ -22,13 +22,13 @@ export const PROFESIE = [
 export const TYPY = {
   etf: 'ETF fond', akcie: 'akcie', dlhopis: 'dlhopis', krypto: 'kryptomena', zlato: 'zlato',
   garaz: 'garáž / parkovanie', garsonka: 'garsónka', byt: 'byt', dom: 'dom / budova', pozemok: 'pozemok',
-  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie', domov: 'vlastné bývanie',
+  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie', domov: 'vlastné bývanie', izp: 'investičné životné poistenie',
 };
 // Hodnota aktív sa mení každú výplatu (štvrťrok): [priemerný rast ročne, výkyv za štvrťrok].
 // Dlhodobé priemery: akcie USA (S&P 500) ~9-10 % ročne, svetové akcie ~8 %, Európa ~6 %, zlato ~5 %, byty na SK ~3-5 %.
 export const RAST = {
   etf: [0.08, 0.07], akcie: [0.06, 0.09], dlhopis: [0.03, 0.01], zlato: [0.05, 0.06], krypto: [0, 0.3],
-  pozemok: [0.04, 0.02], garsonka: [0.03, 0.02], byt: [0.03, 0.02], dom: [0.03, 0.02], domov: [0.03, 0.02], garaz: [0.02, 0.01],
+  izp: [0.02, 0.01], pozemok: [0.04, 0.02], garsonka: [0.03, 0.02], byt: [0.03, 0.02], dom: [0.03, 0.02], domov: [0.03, 0.02], garaz: [0.02, 0.01],
 };
 // Úver v cene aktíva sa spláca anuitne: [úrok ročne, roky]. Splátka je už odrátaná v cashflow karty.
 export const UVERY = { garsonka: [0.038, 30], byt: [0.038, 30], dom: [0.038, 30], pozemok: [0.05, 15], biznis: [0.06, 10], auto: [0.07, 5] };
@@ -64,6 +64,7 @@ export const MALA = [
   P('M20', 'Auto na lízing „kvôli odpisom“', 'auto', 22000, 4000, 18000, -60, 'Kamarát tvrdí, že sa to oplatí kvôli daniam. Ty nemáš firmu.'),
   P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.', undefined, true),
   P('M22', 'Fotovoltika na strechu rodičov', 'biznis-maly', 6000, 6000, 0, 45, 'Rodičia ti platia za ušetrenú elektrinu.'),
+  P('M23', 'Investičné životné poistenie od známeho poradcu', 'izp', 0, 0, 0, -50, 'Poradca sľubuje poistenie aj zhodnotenie v jednom: 50 € mesačne na 20 rokov, nič neplatíš vopred. Z platieb prvých dvoch rokov však ide takmer všetko na jeho províziu a poplatky.'),
 ];
 
 export const VELKA = [

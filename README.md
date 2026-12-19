@@ -37,6 +37,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Míľniky života podľa veku:** 20 auto alebo MHD, 22 spoločné bývanie, 24 svadba, 25 vlastné bývanie, 26 a 29 deti (dieťa ~250 € mesačne, daňový bonus ~100 €).
 - **Kurzy na poli Vzdelanie:** odborný certifikát (1 200 €, +90 €), angličtina B2 (800 €, +60 €), rekvalifikácia (2 000 €, náhodné lepšie platené povolanie). Karta Rodina „Ponuka inej práce“ ponúkne náhodné povolanie.
 - **Poistenie** (v karte hráča, dá sa uzavrieť aj zrušiť počas ťahu): domácnosť a elektronika 10 €/mes. (vybrané extra výdaje len so spoluúčasťou 50 €), PN a úraz 15 €/mes. (Zdravie zadarmo), strata príjmu 20 €/mes. (pri strate práce polovica). Poistné sa pripočíta k výdavkom B.
+- **Investičné životné poistenie** (karta M23, lekcia o nevýhodnom produkte): 50 € mesačne, prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb. Dá sa zrušiť v karte hráča za odkupnú hodnotu.
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
 
@@ -66,7 +67,7 @@ Dlhšia hra = viac hráčov von: pri 6 rokoch ~1 %, pri 8 rokoch ~4 %, pri 10 ro
 
 ## Karty
 
-Všetkých 104 kariet (12 profesií, 22 malých a 14 veľkých príležitostí, 16 Trh, 20 Extra výdaj, 12 Život, 8 Podvod) má vlastné texty
+Všetkých 105 kariet (12 profesií, 23 malých a 14 veľkých príležitostí, 16 Trh, 20 Extra výdaj, 12 Život, 8 Podvod) má vlastné texty
 a ceny 2026. Sú v jednom súbore [js/data.js](js/data.js) – čísla sa dajú meniť priamo, ROI a súčty si hra dopočíta.
 
 ## Vývoj

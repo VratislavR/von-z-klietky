@@ -9,10 +9,10 @@ const pocet = t => DOSKA.filter(x => x === t).length;
 const vsetciAI = n => Array.from({ length: n }, (_, i) => ({ meno: `AI${i}`, ai: true }));
 const io = { vyber: () => { throw new Error('AI nemá volať io.vyber'); } };
 
-test('104 kariet v 7 balíčkoch (dizajn §7)', () => {
-  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [22, 14, 16, 20, 12, 8, 12]);
+test('105 kariet v 7 balíčkoch (dizajn §7 + investičné životné poistenie)', () => {
+  assert.deepEqual([MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].map(x => x.length), [23, 14, 16, 20, 12, 8, 12]);
   const ids = [MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, PROFESIE].flat().map(c => c.id);
-  assert.equal(new Set(ids).size, 104);
+  assert.equal(new Set(ids).size, 105);
 });
 
 test('doska má 56 polí v skladbe z dizajnu §4', () => {
@@ -204,4 +204,22 @@ test('poistenie: poistné zvýši výdavky, kryté udalosti stoja menej', async 
   assert.equal(p.hotovost, 950, 'PN kryje poistenie');
   poisti(g, p, 'pn');
   assert.equal(B(p), b0 + 10, 'zrušená poistka už nestojí nič');
+});
+
+test('investičné životné poistenie: prvé 2 roky sa hodnota netvorí, zrušenie vráti odkupnú hodnotu', async () => {
+  const { stvrtrok, zrusIzp } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 4 });
+  const p = g.hraci[0], c0 = C(p);
+  p.aktiva.push({ id: 'M23', nazov: 'IŽP', typ: 'izp', cena: 0, vklad: 0, uver: 0, cf: -50, ks: 1 });
+  assert.equal(C(p), c0 - 50);
+  for (let q = 0; q < 8; q++) stvrtrok(g, p);
+  const a = p.aktiva.find(x => x.typ === 'izp');
+  assert.equal(a.cena, 0, 'po 2 rokoch je odkupná hodnota 0');
+  assert.equal(a.zaplatene, 1200);
+  for (let q = 0; q < 32; q++) stvrtrok(g, p);
+  assert.ok(a.cena > 3500 && a.cena < 5500, `po 10 rokoch ${a.cena}`);
+  const h = p.hotovost;
+  zrusIzp(g, p);
+  assert.equal(p.hotovost, h + a.cena);
+  assert.equal(C(p), c0, 'po zrušení platby končia');
 });
