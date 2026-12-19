@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Škrečí sen</title>
+<meta name="description" content="Finančná hra pre 1. stupeň ZŠ: škrečky šetria do prasiatka na svoj sen a učia sa, čo je chcem a čo potrebujem.">
+<link rel="icon" href="../assets/hamster-mask.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../hra.css">
+<link rel="stylesheet" href="sen.css">
+</head>
+<body data-theme="skrecky">
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Škrečí sen</strong><small>Finančná hra pre 1. stupeň ZŠ</small></div></div>
+  <div class="zvuk" role="group" aria-label="Hudba a zvuk">
+    <button class="btn ghost" id="btn-hudba" aria-pressed="true" title="Zapnúť alebo vypnúť hudbu">♪ Hudba</button>
+    <select id="styl-hudby" aria-label="Štýl hudby"></select>
+    <input type="range" id="hlasitost" min="0" max="100" value="60" aria-label="Hlasitosť hudby a zvukov">
+  </div>
+  <nav class="menu" id="menu" hidden>
+    <button class="btn" id="btn-posledne">Posledné kolo</button>
+    <button class="btn ghost" id="btn-nova">Nová hra</button>
+  </nav>
+</header>
+
+<!-- 1. nastavenie -->
+<main id="setup" class="setup">
+  <section class="box">
+    <h1>Na čo budeš šetriť?</h1>
+    <p class="muted">Každý škrečok si vylosuje svoj sen. Zarábaš drobnými prácami, dostávaš vreckové a rozhoduješ sa: dám peniaze do prasiatka, alebo si niečo kúpim hneď?</p>
+    <div class="riadok" role="group" aria-label="Počet hráčov"><span>Počet hráčov</span><div class="btns" id="pocet"></div></div>
+  </section>
+  <section class="hraci-setup" id="hraci-setup"></section>
+  <section class="box nastavenia">
+    <label>Dĺžka hry
+      <select id="kola"><option value="10">10 kôl (asi 20 minút)</option><option value="15" selected>15 kôl (asi 30 minút)</option><option value="20">20 kôl (asi 40 minút)</option></select>
+    </label>
+    <label>Rýchlosť ťahov počítača
+      <select id="rychlost"><option value="1.6">Pomaly</option><option value="1">Normálne</option><option value="0.45">Rýchlo</option></select>
+    </label>
+    <div class="btns"><button class="btn primary big" id="btn-losuj">Losovať sny</button><button class="btn" id="btn-pokracuj" hidden>Pokračovať v rozohratej hre</button></div>
+  </section>
+  <section class="box">
+    <h2>Políčka</h2>
+    <ul class="legenda" id="legenda"></ul>
+    <p class="muted">Prechodom cez Štart dostaneš vreckové. Prasiatko ti vtedy pridá odmenu: 5 € za každých 50 €, ktoré v ňom máš. Keď máš dosť na svoj sen, kúpiš si ho. Vyhráva, kto si sen splní prvý. Druhú cenu dostane ten, kto nazbiera najviac úsmevov.</p>
+  </section>
+</main>
+
+<!-- 2. losovanie snov -->
+<main id="losovanie" class="setup" hidden>
+  <section class="box"><h1>Vaše sny</h1><p class="muted">Toľko musíte našetriť. Na začiatku má každý v peňaženke trochu peňazí a prasiatko je prázdne.</p></section>
+  <section class="los" id="los"></section>
+  <div class="btns center-btns"><button class="btn primary big" id="btn-start">Začať hru</button></div>
+</main>
+
+<!-- 3. hra -->
+<main id="hra" class="hra" hidden>
+  <section class="plocha" aria-label="Hracia plocha">
+    <div class="board ring" id="board"></div>
+    <div class="banner" id="banner" aria-live="polite"></div>
+  </section>
+  <ul class="rohy" id="rohy" aria-label="Hráči"></ul>
+  <aside class="pravy" aria-label="Peniaze hráča na ťahu">
+    <div class="zalozky" role="tablist" id="zalozky">
+      <button role="tab" data-zal="peniaze" aria-selected="true">Moje peniaze</button>
+      <button role="tab" data-zal="list" aria-selected="false">Záznamový list</button>
+    </div>
+    <div class="obsah" id="panel" role="tabpanel"></div>
+  </aside>
+</main>
+
+<!-- 4. koniec -->
+<main id="koniec" class="setup" hidden></main>
+
+<dialog id="dlg" aria-labelledby="dlg-nazov"></dialog>
+<div id="fx" popover="manual" aria-hidden="true"></div>
+
+<footer class="foot"><p class="autor">Autor: <b>Ing. Vratislav Režo, PhD.</b> · <a href="https://www.anitaklimkova.sk/" target="_blank" rel="noopener">www.anitaklimkova.sk</a></p><a href="../">Von z klietky (hra pre stredné školy)</a></footer>
+<script type="module" src="ui.js"></script>
+</body>
+</html>

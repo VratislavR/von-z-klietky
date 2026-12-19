@@ -1,0 +1,63 @@
+/* Škrečí sen: len to, čo hra Von z klietky (styles.css, hra.css) nemá. */
+
+/* doska: ikona a suma stoja rovno, deti ich prečítajú z každej strany */
+.board.ring .seg text { font-size: 25px; }
+.board.ring .seg text.ik { font-size: 40px; stroke: none; }
+.board.ring .seg[data-t="D"] text, .board.ring .seg[data-t="L"] text { stroke: #0000004d; }
+.fig.hotovo { opacity: .55; }
+
+/* legenda políčok */
+.legenda { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.legenda li { display: flex; align-items: center; gap: .5rem; }
+.chip { flex: none; width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 10px; background: var(--fc); font-size: 1.2rem; }
+
+/* sen */
+.sen-velky { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .75rem; align-items: center; margin: .6rem 0; padding: .6rem .8rem; border-radius: 16px; background: var(--surface-2); }
+.sen-velky span { grid-row: span 2; font-size: 3rem; line-height: 1; }
+.sen-velky b { font: 800 1.3rem/1.1 var(--font-h); }
+.sen-velky em { font: 800 1.15rem var(--font-h); font-style: normal; color: var(--accent-text); }
+.sen h3, .listy summary, .pravy h3 { display: flex; align-items: center; gap: .4rem; }
+.sen p { margin: .4rem 0 0; font-size: 1.05rem; }
+.pruh { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: var(--surface-2); box-shadow: inset 0 1px 3px #0002; }
+.pruh i { display: block; transition: width .8s ease; }
+.pruh .pras { background: #e64980; } .pruh .pen { background: #fcc419; }
+
+/* bankovky 5 – 100 € (farby podľa skutočných eurobankoviek, zjednodušené) */
+.mesec h3 { justify-content: space-between; }
+.mesec .cash { font: 800 1.3rem var(--font-h); font-variant-numeric: tabular-nums; }
+.bks { display: flex; flex-wrap: wrap; gap: .3rem; min-height: 2.2rem; align-items: center; margin-bottom: .35rem; }
+.bk { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; width: 3.4rem; height: 2rem; border-radius: 5px; color: #fff; font: 800 .95rem var(--font-h);
+  box-shadow: inset 0 0 0 2px #ffffff66, 0 2px 4px #0002; text-shadow: 0 1px 1px #0005; }
+.bk::after { content: '\00a0€'; font-size: .7em; }
+.b5 { background: #868e96; } .b10 { background: #e03131; } .b20 { background: #1c7ed6; } .b50 { background: #f08c00; } .b100 { background: #2f9e44; }
+.usmevy { margin: 0; font-size: 1.4rem; letter-spacing: .1rem; word-break: break-all; }
+.roh .suma { font-size: .95rem; }
+
+/* karta v dialógu */
+.karta h2 { display: flex; align-items: center; gap: .4rem; }
+.karta .ik { font-size: 2rem; line-height: 1; }
+.karta p { font-size: 1.1rem; }
+.otazka { font-weight: 800; }
+.stav { margin: 0 0 .75rem; font-size: .9rem; color: var(--muted); }
+dialog .btn { font-size: 1.05rem; }
+dialog .btn.volba { outline: 4px solid var(--accent); outline-offset: 2px; opacity: 1; }
+
+/* záznamový list */
+.zaznam { font-size: .85rem; }
+.zaznam td, .zaznam th { padding: .3rem .4rem; }
+.zaznam td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+
+/* koniec */
+.ceny { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cena { display: grid; justify-items: center; text-align: center; padding: 1rem; border-radius: 20px; background: var(--surface-2); }
+.cena span { font-size: 3rem; line-height: 1; } .cena b { font: 800 1.5rem var(--font-h); }
+.tab .kruh { width: 52px; height: 52px; vertical-align: middle; }
+.pct { font-size: .75rem; }
+.listy details { margin-bottom: .75rem; } .listy summary { cursor: pointer; font-weight: 800; }
+
+@media print {
+  .top, .foot, .btns, #fx { display: none !important; }
+  body { background: #fff !important; }
+  .box { box-shadow: none !important; break-inside: avoid; }
+  .listy details { break-before: page; }
+}
