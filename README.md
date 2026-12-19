@@ -107,17 +107,8 @@ Settings → Pages → Source: *Deploy from a branch* → `main` / `(root)`.
 
 ## Škrečí sen – hra pre 1. stupeň ZŠ
 
-V priečinku [skreci-sen/](skreci-sen/) je druhá hra pre deti od 6 do 10 rokov. Je podobná doskovej hre VR€CKOVÉ (hoď kockou, zarábaj a plať na farebných políčkach),
-ale pridáva štyri mechaniky, ktoré tej hre chýbajú: **políčka s voľbou** (chcem, alebo potrebujem?), **prasiatko s odmenou**
-(pri Štarte pridá 5 € za každých 50 €), **cieľ sporenia** (každý si vylosuje sen s cenou) a **štruktúrovaný záznamový list**
-(príjem, výdavok, do prasiatka, zostatky, dá sa vytlačiť).
-
-- Z hry Von z klietky preberá škrečky, hudbu a zvuky, kruhovú dosku, kocku, dialógy, efekty, hráčov-počítače, ukladanie a štýly (`../js/skrecok.js`, `../js/hudba.js`, `../styles.css`, `../hra.css`).
-- 28 políčok s ikonami a sumami po 5 €, aby sa dali vyskladať bankovkami 5 – 100 €. Peňaženka aj prasiatko sa zobrazujú ako bankovky.
-- 18 tajomných kariet: dary, nájdená peňaženka, reklama, podvod („daj 10 €, vrátim 20 €“), zľava a zdraženie sna, počtárske príklady.
-- Dvaja víťazi: **Sporivý škrečok** (prvý splnený sen) a **Najveselší škrečok** (najviac úsmevov za radosť a pomoc druhým). Na konci sú otázky na rozhovor v triede.
-- Kalibrácia (`npm test`, 300 partií 4 počítačov, 15 kôl): sen si splní ~64 % hráčov, prvý sen padne okolo 8. kola.
-- Čísla a texty sú v [skreci-sen/data.js](skreci-sen/data.js), pravidlá v [skreci-sen/engine.js](skreci-sen/engine.js).
+Sesterská hra pre deti od 6 do 10 rokov (šetrenie do prasiatka na sen, chcem vs. potrebujem) je v samostatnom repozitári
+[VratislavR/skreci-sen](https://github.com/VratislavR/skreci-sen). Preberá z tejto hry škrečky, hudbu, dosku a štýly.
 
 ## Autor
 
