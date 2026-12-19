@@ -4,7 +4,7 @@ export const FARBY_OBLECENIA = ['#e03131', '#1c7ed6', '#2f9e44', '#7048e8', '#f0
 export function skrecok(farba, zena, trieda = '') {
   const kravata = zena ? '' : `<path d="M0 4l-5 5 5 16 5-16z" fill="#3b2412"/>`;
   return `<svg class="skrecok ${trieda}" viewBox="-50 -56 100 106" aria-hidden="true">
-  <ellipse cx="-13" cy="44" rx="9" ry="5" fill="#f4a3b4"/><ellipse cx="13" cy="44" rx="9" ry="5" fill="#f4a3b4"/>
+  <ellipse class="nozka" cx="-13" cy="44" rx="9" ry="5" fill="#f4a3b4"/><ellipse class="nozka n2" cx="13" cy="44" rx="9" ry="5" fill="#f4a3b4"/>
   <ellipse cx="0" cy="18" rx="31" ry="28" fill="#f4a259" stroke="#3b2412" stroke-width="2.5"/>
   <path d="M-29 10Q0-2 29 10L26 36Q0 50-26 36Z" fill="${farba}" stroke="#3b2412" stroke-width="2.5"/>
   <path d="M-10 2L0 12 10 2" fill="#fff" stroke="#3b2412" stroke-width="1.5"/>

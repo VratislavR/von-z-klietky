@@ -104,7 +104,7 @@ function kresliDosku() {
   }).join('');
   $('board').innerHTML = `<svg viewBox="0 0 1000 1000" role="img" aria-label="Herná dráha, 56 polí">${polia}</svg>
     <div class="center" id="stred"></div><div class="figurky" id="figurky"></div>`;
-  $('figurky').innerHTML = g.hraci.map((p, i) => `<div class="fig" id="fig-${i}" title="${esc(p.meno)}">${fig(p)}</div>`).join('');
+  $('figurky').innerHTML = g.hraci.map((p, i) => `<div class="fig" id="fig-${i}" title="${esc(p.meno)}"><div class="telo">${fig(p)}</div></div>`).join('');
 }
 
 function polozFigurky() {
@@ -323,16 +323,54 @@ const io = {
     await dialog(p, kartaHtml(druh, ctx), ['OK']);
   },
   async kocky(p, kocky) {
-    for (let i = 0; i < 6; i++) { posledneKocky = kocky.map(() => 1 + Math.floor(Math.random() * 6)); kresliStred(); await cakaj(60); }
-    posledneKocky = kocky; kresliStred(); await cakaj(300);
+    for (let i = 0; i < 7; i++) {
+      posledneKocky = kocky.map(() => 1 + Math.floor(Math.random() * 6)); kresliStred();
+      document.querySelectorAll('#stred .kocka').forEach(k => k.classList.add('kotula'));
+      await cakaj(70);
+    }
+    posledneKocky = kocky; kresliStred();
+    document.querySelectorAll('#stred .kocka').forEach(k => k.classList.add('dopad'));
+    await cakaj(350);
   },
-  async krok(p) {
-    const el = $(`fig-${g.hraci.indexOf(p)}`);
+  async krok(p, zostava) {
+    const el = $(`fig-${g.hraci.indexOf(p)}`), pred = el.offsetLeft;
+    const ms = p.ai ? 170 : 260;
+    el.style.setProperty('--krok', ms + 'ms');
     el.classList.add('bezi'); polozFigurky(); kresliHracov();
-    await cakaj(p.ai ? 120 : 190);
-    el.classList.remove('bezi');
+    const naklon = el.offsetLeft >= pred ? 9 : -9;
+    if (animujem()) el.firstElementChild.animate([
+      { transform: 'translateY(0) rotate(0) scale(1, 1)' },
+      { transform: `translateY(-38%) rotate(${naklon}deg) scale(.94, 1.06)`, offset: 0.45 },
+      { transform: `translateY(0) rotate(${naklon / 2}deg) scale(1.14, .84)`, offset: 0.85 },
+      { transform: 'translateY(0) rotate(0) scale(1, 1)' },
+    ], { duration: ms, easing: 'ease-in-out' });
+    await cakaj(ms);
+    if (!zostava) {
+      el.classList.remove('bezi');
+      efekt(el, 'prach', '');
+      if (animujem()) el.firstElementChild.animate([{ transform: 'scale(1.25, .75)' }, { transform: 'scale(.92, 1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+      const seg = document.querySelector(`.seg[data-i="${p.pole}"]`);
+      seg?.classList.add('dopad'); setTimeout(() => seg?.classList.remove('dopad'), 700);
+      await cakaj(380);
+    }
+  },
+  async vyplata(p, suma) {
+    efekt($(`fig-${g.hraci.indexOf(p)}`), suma >= 0 ? 'plavaj' : 'plavaj neg', plus(suma));
+    kresliHracov(); kresliRozvahu();
+    await cakaj(p.ai ? 250 : 450);
   },
 };
+
+const animujem = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// krátky efekt na mieste figúrky: prach pri dopade, plávajúca suma pri výplate
+function efekt(fig, trieda, text) {
+  if (!animujem()) return;
+  const d = document.createElement('div');
+  d.className = 'efekt ' + trieda; d.textContent = text;
+  d.style.left = fig.style.left; d.style.top = fig.style.top;
+  $('figurky').append(d);
+  setTimeout(() => d.remove(), 1400);
+}
 
 async function hraj() {
   kresliDosku(); kresli();

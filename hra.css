@@ -55,10 +55,31 @@ legend { font-weight: 700; padding: 0; margin-bottom: .2rem; }
 .seg { cursor: default; }
 
 .figurky { position: absolute; inset: 0; pointer-events: none; }
-.fig { position: absolute; width: 7.2%; transform: translate(-50%, -62%); transition: left .17s linear, top .17s linear; z-index: 2; filter: drop-shadow(0 3px 2px #0005); }
+.fig { position: absolute; width: 7.2%; transform: translate(-50%, -62%); transition-property: left, top; z-index: 2; filter: drop-shadow(0 3px 2px #0005); }
 .fig.aktivny { z-index: 3; width: 8.4%; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 4px 3px #0006); }
-.fig.bezi .skrecok { animation: hop .19s ease-in-out; }
+.fig { transition-duration: var(--krok, .2s); transition-timing-function: ease-in-out; }
+.fig .telo { transform-origin: 50% 90%; }
+.fig.aktivny:not(.bezi) .telo { animation: dych 1.4s ease-in-out infinite; }
+@keyframes dych { 50% { transform: translateY(-6%) scale(1.03, .97); } }
+.fig.bezi .nozka { animation: nozky .14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.fig.bezi .nozka.n2 { animation-direction: alternate-reverse; }
+@keyframes nozky { to { transform: translateY(-5px) scaleX(.8); } }
 @keyframes hop { 50% { transform: translateY(-22%) rotate(-6deg); } }
+.efekt { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; }
+.efekt.prach { width: 9%; aspect-ratio: 2; margin-top: 2.4%; border-radius: 50%;
+  background: radial-gradient(circle at 25% 60%, #e9c896 0 18%, transparent 19%), radial-gradient(circle at 50% 45%, #f1d3a3 0 22%, transparent 23%), radial-gradient(circle at 75% 60%, #e9c896 0 18%, transparent 19%);
+  animation: prach .6s ease-out forwards; }
+@keyframes prach { from { opacity: .95; transform: translate(-50%, -50%) scale(.4); } to { opacity: 0; transform: translate(-50%, -70%) scale(1.5); } }
+.efekt.plavaj { font: 800 clamp(.9rem, 2.2vw, 1.4rem) var(--font-h); color: #1b7a32; white-space: nowrap;
+  text-shadow: 0 2px 0 #fff, 0 0 8px #fff; animation: plavaj 1.3s ease-out forwards; }
+.efekt.plavaj.neg { color: #c2410c; }
+@keyframes plavaj { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -140%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -330%) scale(1); } }
+.seg.dopad path { animation: blik .6s ease-out; }
+@keyframes blik { 30% { filter: brightness(1.45) saturate(1.2); } }
+.kocka.kotula { animation: kotula .07s linear; }
+@keyframes kotula { from { transform: rotate(-25deg) translateY(-10%); } to { transform: rotate(20deg); } }
+.kocka.dopad { animation: dopadk .35s cubic-bezier(.2, .8, .3, 1.5); }
+@keyframes dopadk { from { transform: scale(1.35) rotate(-8deg); } }
 
 .kocky { display: flex; gap: .5rem; }
 .kocka { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3px; padding: 7px; width: clamp(34px, 7vw, 54px); aspect-ratio: 1; background: #fff; border-radius: 22%; box-shadow: inset 0 -4px 0 #e9d6b3, 0 4px 10px #0002; }

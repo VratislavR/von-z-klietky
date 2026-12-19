@@ -311,8 +311,8 @@ export async function tah(g, io) {
     for (let s = kocky.reduce((a, b) => a + b); s > 0; s--) {
       p.pole = (p.pole + 1) % DOSKA.length;
       if (p.pole === 0) p.okruhy++;
-      await io.krok?.(p);
-      if (DOSKA[p.pole] === 'V') vyplata(g, p);
+      await io.krok?.(p, s - 1);
+      if (DOSKA[p.pole] === 'V') { const c = C(p); vyplata(g, p); await io.vyplata?.(p, 3 * c); }
     }
     await pole(g, io, p);
     if (!p.von && koef(p) >= 1) {
