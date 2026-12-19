@@ -136,3 +136,72 @@ test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', asyn
   assert.equal(g2.uver, 2 * 54000);
   assert.equal(p.hotovost, 100000 - 6000 - 5 * 2500 - 2 * 14000);
 });
+
+test('dlhy sa splácajú: istina klesá a po splatení zmizne splátka', async () => {
+  const { stvrtrok } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR05' }], seed: 1 }); // automechanik: auto 5 000 €, 120 €/mes., 8 %
+  const p = g.hraci[0], b0 = B(p);
+  stvrtrok(g, p);
+  const d = p.dlhy[0];
+  assert.ok(d.suma < 4800 && d.suma > 4600, `po štvrťroku ${d.suma}`); // 3 × (120 − úrok ~33)
+  let q = 1;
+  while (p.dlhy.length && q < 40) { stvrtrok(g, p); q++; }
+  assert.ok(q >= 15 && q <= 17, `splatené za ${q} štvrťrokov (~4 roky)`);
+  assert.equal(B(p), b0 - 120);
+});
+
+test('pôžička z banky sa spláca, splátka 2 % sa po splatení zruší', async () => {
+  const { stvrtrok } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 1 });
+  const p = g.hraci[0];
+  pozicaj(g, p, 1000);
+  assert.equal(p.pozickaSplatka, 20);
+  stvrtrok(g, p);
+  assert.ok(p.pozicka < 1000 && p.pozicka > 950);
+  for (let q = 0; q < 30 && p.pozicka; q++) stvrtrok(g, p);
+  assert.equal(p.pozicka, 0);
+  assert.equal(p.pozickaSplatka, 0);
+});
+
+test('ETF na S&P 500 rastie v priemere ~9 % ročne', async () => {
+  const { stvrtrok } = await import('../js/engine.js');
+  let spolu = 0;
+  for (let s = 1; s <= 400; s++) {
+    const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: s });
+    const p = g.hraci[0];
+    p.aktiva.push({ id: 'M01', nazov: 'ETF', typ: 'etf', cena: 10000, vklad: 10000, uver: 0, cf: 0, ks: 1, rast: 0.09 });
+    for (let q = 0; q < 4; q++) stvrtrok(g, p);
+    spolu += p.aktiva.find(a => a.id === 'M01').cena;
+  }
+  const rocne = spolu / 400 / 10000 - 1;
+  assert.ok(rocne > 0.07 && rocne < 0.11, `priemerný rast ${rocne}`);
+});
+
+test('míľnik: na začiatku sa hráč rozhodne o doprave, auto zvýši výdavky', async () => {
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 2 });
+  const p = g.hraci[0], b0 = B(p);
+  p.hotovost = 5000;
+  const videl = [];
+  await tah(g, { vyber: (_, druh, ctx, m) => { videl.push(druh); return druh === 'milnik' ? 1 : m.length - 1; } });
+  assert.equal(videl[0], 'milnik');
+  assert.ok(p.auto && p.milniky.includes('doprava'));
+  assert.ok(B(p) >= b0 + 90);
+});
+
+test('poistenie: poistné zvýši výdavky, kryté udalosti stoja menej', async () => {
+  const { poisti, pole } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 3 });
+  const p = g.hraci[0], b0 = B(p);
+  poisti(g, p, 'domacnost'); poisti(g, p, 'pn');
+  assert.equal(B(p), b0 + 25);
+  p.hotovost = 1000;
+  g.balicky.EXTRA = ['E08']; // pokazená práčka 380 €
+  p.pole = DOSKA.indexOf('E');
+  await pole(g, { vyber: () => 0 }, p);
+  assert.equal(p.hotovost, 950, 'len spoluúčasť 50 €');
+  p.pole = DOSKA.indexOf('Z');
+  await pole(g, { vyber: () => 0 }, p);
+  assert.equal(p.hotovost, 950, 'PN kryje poistenie');
+  poisti(g, p, 'pn');
+  assert.equal(B(p), b0 + 10, 'zrušená poistka už nestojí nič');
+});

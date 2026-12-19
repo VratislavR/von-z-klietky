@@ -135,8 +135,8 @@ dialog[open].tras { animation: vyskoc .25s cubic-bezier(.2, .8, .3, 1.3), tras .
 .kocka i.on { background: #3b2412; border-radius: 50%; }
 .turn { display: flex; align-items: center; gap: .35rem; }
 .turn .mini-fig { width: 26px; }
-#btn-hod { flex: none; min-width: 60%; }
-@media (max-width: 560px) { .board.ring .center .title, .board.ring .center .sub { display: none; } #btn-hod { font-size: .95rem; padding: .4rem .6rem; } }
+#btn-hod, #btn-koniec { flex: none; min-width: 60%; }
+@media (max-width: 560px) { .board.ring .center .title, .board.ring .center .sub { display: none; } #btn-hod, #btn-koniec { font-size: .95rem; padding: .4rem .6rem; } }
 
 .hraci-pas { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .hraci-pas li { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: 16px; }
@@ -190,3 +190,9 @@ dialog .btns .btn { flex: 1 1 auto; }
 .zvuk input[type=range] { width: 100px; min-height: 0; padding: 0; border: 0; background: none; accent-color: var(--accent); }
 #btn-hudba.vyp { opacity: .55; text-decoration: line-through; }
 @media (max-width: 700px) { .zvuk { margin-left: 0; } .zvuk input[type=range] { width: 70px; } }
+
+/* poistenie */
+.poistky { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.poistky li { display: flex; align-items: center; gap: .6rem; }
+.poistky li > div { min-width: 0; }
+.poistky .btn { flex: none; min-width: 108px; }

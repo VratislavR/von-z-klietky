@@ -5,36 +5,46 @@
 // m / z = názov povolania pre škrečka / škrečicu; zivot = mesačné výdavky na život (bez splátok); dlh = štartovací dlh zo školských čias.
 export const PROFESIE = [
   { id: 'PR01', m: 'Predavač', z: 'Predavačka', mzda: 730, zivot: 660, dlh: null, hotovost: 150 },
-  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45 }, hotovost: 200 },
+  { id: 'PR02', m: 'Skladník', z: 'Skladníčka', mzda: 830, zivot: 725, dlh: { nazov: 'Mobil a televízor na splátky', suma: 800, splatka: 45, urok: 0.15 }, hotovost: 200 },
   { id: 'PR03', m: 'Čašník', z: 'Čašníčka', mzda: 850, zivot: 770, dlh: null, hotovost: 250 },
-  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60 }, hotovost: 300 },
-  { id: 'PR05', m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120 }, hotovost: 300 },
+  { id: 'PR04', m: 'Kaderník (SZČO)', z: 'Kaderníčka (SZČO)', mzda: 900, zivot: 785, dlh: { nazov: 'Vybavenie salónu', suma: 2000, splatka: 60, urok: 0.1 }, hotovost: 300 },
+  { id: 'PR05', m: 'Automechanik', z: 'Automechanička', mzda: 1050, zivot: 855, dlh: { nazov: 'Auto na úver', suma: 5000, splatka: 120, urok: 0.08 }, hotovost: 300 },
   { id: 'PR06', m: 'Zdravotný brat', z: 'Zdravotná sestra', mzda: 1150, zivot: 1030, dlh: null, hotovost: 400 },
-  { id: 'PR07', m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160 }, hotovost: 500 },
+  { id: 'PR07', m: 'Elektrikár (SZČO)', z: 'Elektrikárka (SZČO)', mzda: 1250, zivot: 1000, dlh: { nazov: 'Dodávka a náradie', suma: 7000, splatka: 160, urok: 0.08 }, hotovost: 500 },
   { id: 'PR08', m: 'Policajt', z: 'Policajtka', mzda: 1200, zivot: 1075, dlh: null, hotovost: 450 },
-  { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50 }, hotovost: 350 },
+  { id: 'PR09', m: 'Učiteľ', z: 'Učiteľka', mzda: 1050, zivot: 900, dlh: { nazov: 'Študentská pôžička', suma: 3000, splatka: 50, urok: 0.02 }, hotovost: 350 },
   { id: 'PR10', m: 'Účtovník', z: 'Účtovníčka', mzda: 1250, zivot: 1120, dlh: null, hotovost: 500 },
-  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90 }, hotovost: 700 },
-  { id: 'PR12', m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200 }, hotovost: 600 },
+  { id: 'PR11', m: 'Junior tester v IT', z: 'Junior testerka v IT', mzda: 1700, zivot: 1510, dlh: { nazov: 'Notebook a technika', suma: 3000, splatka: 90, urok: 0.12 }, hotovost: 700 },
+  { id: 'PR12', m: 'Vodič kamiónu', z: 'Vodička kamiónu', mzda: 1450, zivot: 1150, dlh: { nazov: 'Auto na úver', suma: 9000, splatka: 200, urok: 0.08 }, hotovost: 600 },
 ];
 
 // Typy aktív – podľa nich karta Trh vie, komu dáva ponuku.
 export const TYPY = {
   etf: 'ETF fond', akcie: 'akcie', dlhopis: 'dlhopis', krypto: 'kryptomena', zlato: 'zlato',
   garaz: 'garáž / parkovanie', garsonka: 'garsónka', byt: 'byt', dom: 'dom / budova', pozemok: 'pozemok',
-  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie',
+  'biznis-maly': 'malý biznis', biznis: 'firma', auto: 'auto', kurz: 'vzdelanie', domov: 'vlastné bývanie',
 };
+// Hodnota aktív sa mení každú výplatu (štvrťrok): [priemerný rast ročne, výkyv za štvrťrok].
+// Dlhodobé priemery: akcie USA (S&P 500) ~9-10 % ročne, svetové akcie ~8 %, Európa ~6 %, zlato ~5 %, byty na SK ~3-5 %.
+export const RAST = {
+  etf: [0.08, 0.07], akcie: [0.06, 0.09], dlhopis: [0.03, 0.01], zlato: [0.05, 0.06], krypto: [0, 0.3],
+  pozemok: [0.04, 0.02], garsonka: [0.03, 0.02], byt: [0.03, 0.02], dom: [0.03, 0.02], domov: [0.03, 0.02], garaz: [0.02, 0.01],
+};
+// Úver v cene aktíva sa spláca anuitne: [úrok ročne, roky]. Splátka je už odrátaná v cashflow karty.
+export const UVERY = { garsonka: [0.038, 30], byt: [0.038, 30], dom: [0.038, 30], pozemok: [0.05, 15], biznis: [0.06, 10], auto: [0.07, 5] };
+// Podnikanie: šanca krachu za štvrťrok a šanca, že nestíhaš (za každý podnik).
+export const RIZIKO = { 'biznis-maly': 0.015, biznis: 0.01, cas: 0.04 };
 // Rastové aktíva neplatia mesačne, zarobia až pri predaji na poli Trh.
 export const RASTOVE = ['etf', 'krypto', 'zlato', 'pozemok'];
 
 // Príležitosť: cena, vklad (platíš hneď), uver (hypotéka/úver je už v cashflow), cf (mesačne).
 // viac = dá sa kúpiť viac kusov (automaty, stánky...); bez neho sa nehnuteľnosť či firma dá vlastniť len raz.
-const P = (id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac) => ({ id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac });
+const P = (id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac, rast) => ({ id, nazov, typ, cena, vklad, uver, cf, popis, ef, viac, rast });
 
 export const MALA = [
-  P('M01', 'Pravidelná investícia do ETF na svetový index', 'etf', 500, 500, 0, 0, 'Tisíce firiem v jednom fonde. Nevypláca nič, hodnota rastie s trhom.'),
-  P('M02', 'ETF na európske akcie', 'etf', 1000, 1000, 0, 0, 'Široko rozložené riziko, nízke poplatky. Zarobíš až pri predaji.'),
-  P('M03', 'Akcie slovenskej energetickej firmy', 'akcie', 500, 500, 0, 2, 'Firma vypláca dividendu raz ročne.'),
+  P('M01', 'ETF na index S&P 500 (500 najväčších firiem USA)', 'etf', 500, 500, 0, 0, 'Za posledných 50 rokov v priemere ~9 – 10 % ročne. V zlom roku však aj −35 %. Nevypláca nič, zarába rastom hodnoty.', undefined, true, 0.09),
+  P('M02', 'ETF na celý svet (MSCI World)', 'etf', 1000, 1000, 0, 0, 'Najpopulárnejší fond pre začiatočníkov: 1 500 firiem z 23 krajín. Dlhodobo ~8 % ročne, nízke poplatky.', undefined, true, 0.08),
+  P('M03', 'Akcie slovenskej energetickej firmy', 'akcie', 500, 500, 0, 2, 'Firma vypláca dividendu raz ročne. Jedna firma = väčšie riziko ako fond.'),
   P('M04', 'Dividendový akciový fond', 'akcie', 1000, 1000, 0, 4, 'Fond vyberá firmy, ktoré pravidelne vyplácajú zisk.'),
   P('M05', 'Požičovňa stanov a spacákov na festivaly', 'biznis-maly', 600, 600, 0, 22, 'Lacný začiatok: výbavu požičiavaš cez inzerát, zarába hlavne v lete.', undefined, true),
   P('M06', 'Nová kryptomena, o ktorej sa hovorí na TikToku', 'krypto', 1000, 1000, 0, 0, 'Influencer sľubuje stonásobok. Projekt existuje tri týždne.'),
@@ -76,16 +86,16 @@ export const VELKA = [
 // Trh: ponuka = násobok kúpnej ceny pre daný typ aktíva (predaj je dobrovoľný), alebo udalosť pre všetkých.
 const T = (id, nazov, popis, ef) => ({ id, nazov, popis, ...ef });
 export const TRH = [
-  T('T01', 'Záujemca o garsónky', 'Mladý pár hľadá prvý byt a ponúka o štvrtinu viac, než si zaplatil.', { ponuka: { garsonka: 1.25 } }),
-  T('T02', 'Ceny bytov rastú', 'Kupci ponúkajú za byty o 15 % viac a za garáže o 20 % viac.', { ponuka: { byt: 1.15, garaz: 1.2 } }),
+  T('T01', 'Záujemca o garsónky', 'Mladý pár hľadá prvý byt a ponúka o 15 % viac, než je trhová cena.', { ponuka: { garsonka: 1.15 } }),
+  T('T02', 'Ceny bytov rastú', 'Kupci ponúkajú za byty a garáže o 10 % viac, než je trhová cena.', { ponuka: { byt: 1.1, garaz: 1.1 } }),
   T('T03', 'Banky sprísnili hypotéky', 'Kupcov je málo, ponúkajú o 10 % menej. Kto nemusí, nepredáva.', { ponuka: { byt: 0.9, garsonka: 0.9, dom: 0.9 } }),
-  T('T04', 'Investičný fond skupuje domy', 'Za domy a budovy ponúka o 30 % viac.', { ponuka: { dom: 1.3 } }),
+  T('T04', 'Investičný fond skupuje domy', 'Za domy a budovy ponúka o 15 % viac, než je trhová cena.', { ponuka: { dom: 1.15 } }),
   T('T05', 'Obec mení územný plán', 'Z ornej pôdy budú stavebné pozemky. Cena 2,5-násobná.', { ponuka: { pozemok: 2.5 } }),
-  T('T06', 'Akciové trhy rastú', 'ETF fondy sú o 40 % vyššie, akcie o 30 %, dlhopisy o 5 %.', { ponuka: { etf: 1.4, akcie: 1.3, dlhopis: 1.05 } }),
-  T('T07', 'Prepad na burze', 'Akcie a ETF stratili tretinu hodnoty. Predaj je dobrovoľný – kto nepredá, nestratil nič.', { ponuka: { akcie: 0.65, etf: 0.65 } }),
-  T('T08', 'Kryptobublina', 'Všetci chcú krypto. Ponuka je štvornásobok tvojej ceny.', { ponuka: { krypto: 4 } }),
-  T('T09', 'Krach kryptoburzy', 'Burza zbankrotovala, kryptomeny stratili 90 %.', { ponuka: { krypto: 0.1 } }),
-  T('T10', 'Neistota vo svete', 'Ľudia utekajú k zlatu. Ponuka je o 50 % vyššia.', { ponuka: { zlato: 1.5 } }),
+  T('T06', 'Akciové trhy rastú', 'Rekordy na burzách: ETF a akcie sú o 15 % vyššie. Môžeš predať za trhovú cenu.', { vsetci: { cenaTyp: { etf: 1.15, akcie: 1.15 } }, ponuka: { etf: 1, akcie: 1, dlhopis: 1 } }),
+  T('T07', 'Prepad na burze', 'ETF a akcie stratili tretinu hodnoty. Predaj je dobrovoľný – kto nepredá a počká, o nič nepríde. Trhy sa historicky vždy zotavili.', { vsetci: { cenaTyp: { etf: 0.65, akcie: 0.65 } }, ponuka: { etf: 1, akcie: 1 } }),
+  T('T08', 'Kryptobublina', 'Všetci chcú krypto, cena sa strojnásobila. Môžeš predať za trhovú cenu.', { vsetci: { cenaTyp: { krypto: 3 } }, ponuka: { krypto: 1 } }),
+  T('T09', 'Krach kryptoburzy', 'Burza zbankrotovala, kryptomeny stratili 90 %.', { vsetci: { cenaTyp: { krypto: 0.1 } }, ponuka: { krypto: 1 } }),
+  T('T10', 'Neistota vo svete', 'Ľudia utekajú k zlatu, cena stúpla o 30 %. Môžeš predať za trhovú cenu.', { vsetci: { cenaTyp: { zlato: 1.3 } }, ponuka: { zlato: 1 } }),
   T('T11', 'Kupec na malé podniky', 'Podnikateľ ponúka trojnásobok toho, čo si zaplatil za malý biznis.', { ponuka: { 'biznis-maly': 3 } }),
   T('T12', 'Investor kupuje firmy', 'Za zabehnuté firmy ponúka o 50 % viac.', { ponuka: { biznis: 1.5 } }),
   T('T13', 'ECB zvýšila úrokové sadzby', 'Hypotéky zdraželi. Každej nehnuteľnosti s úverom klesne cashflow o 25 € mesačne.', { vsetci: { cfUver: -25 } }),
@@ -107,25 +117,19 @@ export const EXTRA = [
 
 // Život: buď jeden efekt, alebo voľby. ai = voľba počítačového hráča; aiAkMa = prednostná voľba, ak má toľko hotovosti.
 export const ZIVOT = [
-  { id: 'Z01', nazov: 'Narodilo sa ti dieťa', popis: 'Gratulujeme! Výdavky na dieťa sú 180 € mesačne, výbavička stojí 600 €. Štát ti vráti daňový bonus 100 € mesačne – pripočíta sa k mzde.', ef: { deti: 180, mzda: 100, platba: 600 } },
-  { id: 'Z02', nazov: 'Svadba', popis: 'Aká bude?', volby: [
-    { text: 'Veľká svadba pre 120 hostí (6 000 €)', ef: { platba: 6000 } },
-    { text: 'Skromná svadba pre rodinu (1 500 €)', ef: { platba: 1500 }, ai: true }] },
+  { id: 'Z01', nazov: 'Bonus za projekt', popis: 'Projekt, na ktorom si pracoval(a), dopadol výborne.', ef: { hotovost: 800 } },
+  { id: 'Z02', nazov: 'Svadba súrodenca', popis: 'Dar, oblek a cesta na svadbu.', ef: { platba: 400 } },
   { id: 'Z03', nazov: 'Dedičstvo po starej mame', popis: 'Starká ti nechala úspory.', ef: { hotovost: 4000 } },
   { id: 'Z04', nazov: 'Povýšenie', popis: 'Šéf si všimol tvoju prácu. Mzda +150 € mesačne.', ef: { mzda: 150 } },
-  { id: 'Z05', nazov: 'Povýšenie s presťahovaním', popis: 'Lepšie miesto v inom meste: mzda +250 €, ale nájom je o 120 € vyšší.', volby: [
-    { text: 'Prijať', ef: { mzda: 250, zivot: 120 }, ai: true }, { text: 'Zostať', ef: {} }] },
+  { id: 'Z05', nazov: 'Ponuka inej práce', popis: 'Ozval sa ti headhunter s ponukou úplne inej práce.', novaPraca: true },
   { id: 'Z06', nazov: 'Diaľkové štúdium popri práci', popis: 'Školné 900 €, po skončení mzda +120 €.', volby: [
     { text: 'Študovať (900 €)', ef: { platba: 900, mzda: 120 }, ai: true }, { text: 'Nie teraz', ef: {} }] },
-  { id: 'Z07', nazov: 'Partner sa k tebe nasťahuje', popis: 'Delíte sa o nájom a energie. Výdavky −150 € mesačne.', ef: { zivot: -150 } },
-  { id: 'Z08', nazov: 'Rozchod', popis: 'Byt na jedného je drahší. Výdavky +100 € mesačne.', ef: { zivot: 100 } },
+  { id: 'Z07', nazov: 'Víkendová brigáda', popis: 'Kamarát potreboval pomôcť so sťahovaním firmy.', ef: { hotovost: 500 } },
+  { id: 'Z08', nazov: 'Zdraženie energií', popis: 'Dodávateľ zvýšil ceny elektriny a plynu. Výdavky +40 € mesačne.', ef: { zivot: 40 } },
   { id: 'Z09', nazov: 'Kamarát ti vrátil dlh', popis: 'Na peniaze si už ani nepamätal.', ef: { hotovost: 300 } },
   { id: 'Z10', nazov: 'Pes z útulku', popis: 'Nový člen rodiny. Očkovanie a výbava 300 €, krmivo a veterinár 40 € mesačne.', ef: { zivot: 40, platba: 300 } },
   { id: 'Z11', nazov: 'Trinásty plat', popis: 'Firma mala dobrý rok a vypláca ti jednu mzdu navyše.', ef: { trinasty: true } },
-  { id: 'Z12', nazov: 'Potrebuješ auto', popis: 'Do novej práce sa nedá dostať autobusom.', volby: [
-    { text: 'Nové auto na úver (18 000 €, splátka 320 €)', ef: { dlh: { nazov: 'Nové auto na úver', suma: 18000, splatka: 320 } } },
-    { text: 'Jazdené auto za hotovosť (4 000 €)', ef: { platba: 4000 }, aiAkMa: 4000 },
-    { text: 'Spolujazda s kolegom (+40 € mesačne)', ef: { zivot: 40 }, ai: true }] },
+  { id: 'Z12', nazov: 'Rodičia potrebujú pomoc', popis: 'Prispel(a) si na opravu strechy u rodičov.', ef: { platba: 600 } },
 ];
 
 // Podvod: prvá voľba je vždy tá, ktorá naletí (podvod: true). strata = stratíš najviac toľko, koľko máš.
@@ -140,7 +144,7 @@ export const PODVOD = [
     volby: [{ text: 'Investovať 500 €', ef: { strata: 500, podvod: true } }, { text: 'Overiť si to', ef: {} }],
     poucenie: 'Video je deepfake. Známe tváre sa dajú falšovať.' },
   { id: 'O04', nazov: 'Kamarát chce, aby si mu ručil za úver', popis: '„Je to len formalita, splácať budem ja.“',
-    volby: [{ text: 'Podpísať', ef: { dlh: { nazov: 'Ručenie za úver kamaráta', suma: 5000, splatka: 100 }, podvod: true } }, { text: 'Odmietnuť', ef: {} }],
+    volby: [{ text: 'Podpísať', ef: { dlh: { nazov: 'Ručenie za úver kamaráta', suma: 5000, splatka: 100, urok: 0.08 }, podvod: true } }, { text: 'Odmietnuť', ef: {} }],
     poucenie: 'Ručiteľ spláca, keď dlžník prestane. Kamarát prestal.' },
   { id: 'O05', nazov: 'Slúchadlá za tretinu ceny', popis: 'E-shop, ktorý existuje mesiac, platba iba prevodom.',
     volby: [{ text: 'Zaplatiť 90 € prevodom', ef: { strata: 90, podvod: true } }, { text: 'Kúpiť v overenom obchode', ef: {} }],
@@ -154,4 +158,45 @@ export const PODVOD = [
   { id: 'O08', nazov: 'Finančný poradca s istým fondom', popis: 'Sympatický poradca ponúka fond s istým výnosom 15 %.',
     volby: [{ text: 'Investovať 5 000 €', ef: { strata: 5000, podvod: true } }, { text: 'Overiť ho v registri NBS', ef: {} }],
     poucenie: 'Overenie v registri NBS je zadarmo. Tento poradca v ňom nebol.' },
+];
+
+// Míľniky života: prídu raz, keď hráč dosiahne vek (začína ako 20-ročný). podmienka = stav hráča.
+// ai = voľba počítačového hráča; ak voľba stojí vklad, hra ju ponúkne len tomu, kto na ňu má.
+export const MILNIKY = [
+  { id: 'doprava', vek: 20, nazov: 'Ako budeš chodiť do práce?', popis: 'Mesačník na MHD už máš vo výdavkoch (~50 €). Auto stojí viac než len kúpa: benzín, PZP, servis a STK.', volby: [
+    { text: 'MHD a bicykel', ef: {}, ai: true },
+    { text: 'Jazdené auto za 4 000 € (+90 € mesačne prevádzka)', ef: { platba: 4000, zivot: 90, auto: true } },
+    { text: 'Nové auto na úver 18 000 € (splátka 360 € + 90 € prevádzka)', ef: { dlh: { nazov: 'Nové auto na úver', suma: 18000, splatka: 360, urok: 0.07 }, zivot: 90, auto: true } }] },
+  { id: 'partner', vek: 22, nazov: 'Spoločné bývanie', popis: 'S partnerom / partnerkou uvažujete, že sa k sebe nasťahujete. Nájom sa delí na polovicu, ale spoločný život stojí niečo navyše.', volby: [
+    { text: 'Nasťahovať sa k sebe (nájom na polovicu, +60 € ostatné výdavky)', ef: { najomPct: -50, zivot: 60, partner: true }, ai: true },
+    { text: 'Zatiaľ bývať každý zvlášť', ef: {} }] },
+  { id: 'svadba', vek: 24, podmienka: 'partner', nazov: 'Svadba', popis: 'Priemerná svadba na Slovensku stojí 8 – 15 tisíc eur. Dá sa aj skromne.', volby: [
+    { text: 'Veľká svadba pre 120 hostí (9 000 €)', ef: { platba: 9000 } },
+    { text: 'Skromná svadba pre rodinu (2 000 €)', ef: { platba: 2000 }, ai: true },
+    { text: 'Zatiaľ nie', ef: {} }] },
+  { id: 'byvanie', vek: 25, nazov: 'Vlastné bývanie alebo nájom?', popis: 'Vlastný byt nie je investícia, ktorá ti platí – stále platíš hypotéku, len namiesto nájmu. Ale splátka znižuje dlh a byt ti ostane.', volby: [
+    { text: 'Ostať v nájme', ef: {}, ai: true },
+    { text: 'Starší 2-izbový byt 120 000 € (vklad 12 000 €, hypotéka ~500 €/mes.)', ef: { domov: { nazov: 'Vlastný byt – starší 2-izbový', cena: 120000, vklad: 12000 } } },
+    { text: 'Nový 2-izbový byt 180 000 € (vklad 18 000 €, hypotéka ~760 €/mes.)', ef: { domov: { nazov: 'Vlastný byt – novostavba', cena: 180000, vklad: 18000 } } }] },
+  { id: 'dieta', vek: 26, podmienka: 'partner', nazov: 'Dieťa?', popis: 'Dieťa stojí ~250 € mesačne. Štát prispeje daňovým bonusom ~100 € mesačne a výbavička vyjde na ~1 000 €.', volby: [
+    { text: 'Áno, chceme dieťa', ef: { deti: 250, mzda: 100, platba: 1000 }, ai: true },
+    { text: 'Teraz ešte nie', ef: {} }] },
+  { id: 'dieta2', vek: 29, podmienka: 'deti', nazov: 'Druhé dieťa?', popis: 'Ďalších ~250 € mesačne, daňový bonus ~100 € mesačne.', volby: [
+    { text: 'Áno', ef: { deti: 250, mzda: 100, platba: 600 } },
+    { text: 'Jedno nám stačí', ef: {}, ai: true }] },
+];
+
+// Pole Vzdelanie: kurzy zvyšujú mzdu (nie pasívny príjem!); rekvalifikácia = náhodné nové, lepšie platené povolanie.
+export const KURZY = [
+  { id: 'certifikat', nazov: 'Odborný certifikát vo svojom odbore', cena: 1200, mzda: 90 },
+  { id: 'jazyk', nazov: 'Kurz angličtiny na úroveň B2', cena: 800, mzda: 60 },
+  { id: 'rekval', nazov: 'Rekvalifikácia na nové povolanie', cena: 2000, rekvalifikacia: true },
+];
+
+// Poistenie: mesačné poistné sa pripočíta k výdavkom B. Kryje vybrané udalosti.
+export const POISTENIA = [
+  { id: 'domacnost', nazov: 'Poistenie domácnosti a elektroniky', mesacne: 10, spoluucast: 50, kryje: ['E01', 'E02', 'E08', 'E20'],
+    popis: 'Rozbitý mobil, notebook, práčka či konzola: zaplatíš len spoluúčasť 50 €.' },
+  { id: 'pn', nazov: 'Poistenie PN a úrazu', mesacne: 15, popis: 'Na poli Zdravie neplatíš nič – výpadok príjmu ti preplatí poisťovňa.' },
+  { id: 'prijem', nazov: 'Poistenie straty príjmu', mesacne: 20, popis: 'Pri strate práce poisťovňa zaplatí polovicu tvojich výdavkov.' },
 ];

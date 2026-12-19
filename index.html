@@ -39,6 +39,9 @@
     <label>Dĺžka hry
       <select id="roky"><option value="6">6 rokov</option><option value="8" selected>8 rokov</option><option value="10">10 rokov</option><option value="12">12 rokov</option></select>
     </label>
+    <label>Povolania
+      <select id="rezim-prof"><option value="los">Losovať náhodne</option><option value="vyber">Každý si vyberie sám</option></select>
+    </label>
     <label class="check"><input type="checkbox" id="skratena"> Skrátená verzia (bez polí Rodina a Podvod)</label>
     <div class="btns"><button class="btn primary big" id="btn-losuj">Losovať povolania</button><button class="btn" id="btn-pokracuj" hidden>Pokračovať v rozohratej hre</button></div>
   </section>
@@ -46,7 +49,7 @@
 
 <!-- 2. losovanie povolaní -->
 <main id="losovanie" class="setup" hidden>
-  <section class="box"><h1>Losovanie povolaní</h1><p class="muted">Každý dostal prvú prácu. Pozri sa na tri čísla: <b>B</b> sú tvoje výdavky (latka, ktorú musíš prekonať) a <b>C</b> je to, čo ti mesačne zostane.</p></section>
+  <section class="box"><h1>Vaše povolania</h1><p class="muted">Každý dostal prvú prácu. Pozri sa na tri čísla: <b>B</b> sú tvoje výdavky (latka, ktorú musíš prekonať) a <b>C</b> je to, čo ti mesačne zostane.</p></section>
   <section class="los" id="los"></section>
   <div class="btns center-btns"><button class="btn primary big" id="btn-start">Začať hru</button></div>
 </main>

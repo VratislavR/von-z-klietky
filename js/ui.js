@@ -1,9 +1,10 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
-  DOSKA, POLIA, novaHra, tah, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
+  DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
+  pozicaj, splat, splatDlh, poisti, ma, poistne, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
+import { PROFESIE, RAST, POISTENIA } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
@@ -22,7 +23,7 @@ const nazovA = a => esc(a.nazov) + ((a.ks || 1) > 1 ? ` (${a.ks} ks)` : '');
 const nastavenie = Array.from({ length: 4 }, (_, i) => ({
   meno: '', zena: i % 2 === 1, farba: FARBY_OBLECENIA[i], ai: false,
 }));
-let pocet = 2;
+let pocet = 2, rezimProf = 'los';
 
 function kresliNastavenie() {
   $('pocet').innerHTML = [1, 2, 3, 4].map(n =>
@@ -38,6 +39,10 @@ function kresliNastavenie() {
       <fieldset><legend>Farba oblečenia</legend><div class="farby">${FARBY_OBLECENIA.map(f => `
         <label class="farba" style="--f:${f}"><input type="radio" name="farba-${i}" value="${f}" ${f === h.farba ? 'checked' : ''} aria-label="farba ${f}"></label>`).join('')}</div>
       </fieldset>
+      ${rezimProf === 'vyber' ? `<label>Povolanie <select id="prof-${i}">${PROFESIE.map(pr => {
+        const c = pr.mzda - pr.zivot - (pr.dlh?.splatka || 0);
+        return `<option value="${pr.id}" ${h.prof === pr.id ? 'selected' : ''}>${h.zena ? pr.z : pr.m} · ${eur(pr.mzda)} · C ${plus(c)}</option>`;
+      }).join('')}</select></label>` : ''}
       <label class="check"><input type="checkbox" id="ai-${i}" ${h.ai ? 'checked' : ''}> Hrá počítač</label>
     </article>`).join('');
   try { $('btn-pokracuj').hidden = !localStorage.getItem(ULOZENIE); } catch { /* bez úložiska */ }
@@ -48,20 +53,23 @@ $('setup').addEventListener('click', e => {
   if (b) { pocet = +b.dataset.pocet; kresliNastavenie(); }
 });
 $('setup').addEventListener('input', e => {
-  const m = e.target.id.match(/^(meno|ai)-(\d)$/) || e.target.name?.match(/^(poh|farba)-(\d)$/);
+  if (e.target.id === 'rezim-prof') { rezimProf = e.target.value; nastavenie.forEach((h, i) => { h.prof ??= PROFESIE[i * 3].id; }); return kresliNastavenie(); }
+  const m = e.target.id.match(/^(meno|ai|prof)-(\d)$/) || e.target.name?.match(/^(poh|farba)-(\d)$/);
   if (!m) return;
   const h = nastavenie[+m[2]];
   if (m[1] === 'meno') h.meno = e.target.value;
   if (m[1] === 'ai') h.ai = e.target.checked;
+  if (m[1] === 'prof') h.prof = e.target.value;
   if (m[1] === 'poh') h.zena = e.target.value === 'z';
   if (m[1] === 'farba') h.farba = e.target.value;
+  if (m[1] === 'poh' && rezimProf === 'vyber') return kresliNastavenie(); // názvy povolaní podľa pohlavia
   if (m[1] === 'poh' || m[1] === 'farba') e.target.closest('.hrac-set').querySelector('.nahlad').innerHTML = skrecok(h.farba, h.zena, 'velky');
 });
 
 // ================= 2. losovanie =================
 $('btn-losuj').addEventListener('click', () => {
   g = novaHra({
-    hraci: nastavenie.slice(0, pocet).map((h, i) => ({ ...h, meno: h.meno.trim() || `Hráč ${i + 1}` })),
+    hraci: nastavenie.slice(0, pocet).map((h, i) => ({ ...h, prof: rezimProf === 'vyber' ? h.prof : undefined, meno: h.meno.trim() || `Hráč ${i + 1}` })),
     roky: +$('roky').value, skratena: $('skratena').checked,
   });
   $('los').innerHTML = g.hraci.map((p, i) => {
@@ -156,8 +164,9 @@ function kresliStred() {
     <div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
     <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
     <p class="udalost">${esc(g.log.at(-1) || '')}</p>
-    ${mozeHodit ? `<button class="btn primary big" id="btn-hod">Hodiť kockou${p.dveKocky ? 'mi' : ''}</button>` : ''}`;
-  $('btn-hod')?.focus({ preventScroll: true });
+    ${mozeHodit ? `<button class="btn primary big" id="btn-hod">Hodiť kockou${p.dveKocky ? 'mi' : ''}</button>` : ''}
+    ${faza === 'koniec' ? '<button class="btn primary big" id="btn-koniec">Ukončiť ťah</button><small class="muted">Ešte môžeš splatiť dlh alebo si požičať v banke.</small>' : ''}`;
+  ($('btn-hod') || $('btn-koniec'))?.focus({ preventScroll: true });
 }
 
 function kresliHracov() {
@@ -174,26 +183,30 @@ function kresliHracov() {
 }
 
 // rozdelenie výdavkov na život do riadkov hracieho archu
-function riadkyZivota(z) {
-  const r = [['Nájom a bývanie', 0.38], ['Jedlo', 0.25], ['Energie', 0.1], ['Doprava', 0.1], ['Telefón a internet', 0.03]]
+function riadkyZivota(p) {
+  const z = p.zivot;
+  const r = [['Jedlo', 0.4], ['Energie', 0.16], [p.auto ? 'Doprava (auto: benzín, PZP, servis)' : 'Doprava (MHD)', 0.16], ['Telefón a internet', 0.05]]
     .map(([n, k]) => [n, Math.round(z * k / 5) * 5]);
   r.push(['Ostatné', z - r.reduce((s, x) => s + x[1], 0)]);
+  if (p.najom) r.unshift([p.partner ? 'Nájom (delený s partnerom)' : 'Nájom (podnájom)', p.najom]);
   return r;
 }
 
 function kresliRozvahu() {
-  const p = naTahu(g), a = A(p), b = B(p), c = C(p), k = koef(p), smiem = faza === 'hod' && !p.ai;
+  const p = naTahu(g), a = A(p), b = B(p), c = C(p), k = koef(p), smiem = (faza === 'hod' || faza === 'koniec') && !p.ai;
   const riadok = (n, v, cls = '') => `<div class="${cls}"><dt>${n}</dt><dd>${v}</dd></div>`;
   const hist = p.koefHist.slice(-24), maxK = Math.max(1, ...hist);
   const spark = hist.map((v, i) => `${hist.length < 2 ? 0 : (i / (hist.length - 1)) * 120},${30 - (v / maxK) * 28}`).join(' ');
   const stavy = [rezerva(p) && '<span class="tag ok">REZERVA</span>', p.stoj && `<span class="tag">stojí ${p.stoj}×</span>`,
     p.dveKocky && `<span class="tag">dve kocky ${p.dveKocky}×</span>`, p.lotto && '<span class="tag">výhra čaká na investíciu</span>',
-    p.bankrot && '<span class="tag zle">BANKROT</span>', p.von && '<span class="tag ok">VON Z KLIETKY</span>'].filter(Boolean).join(' ');
+    p.bankrot && '<span class="tag zle">BANKROT</span>', p.von && '<span class="tag ok">VON Z KLIETKY</span>',
+    p.partner && '<span class="tag">s partnerom</span>', p.deti && `<span class="tag">deti: ${Math.round(p.deti / 250) || 1}</span>`,
+    p.auto && '<span class="tag">auto</span>', p.aktiva.some(x => x.typ === 'domov') && '<span class="tag">vlastné bývanie</span>'].filter(Boolean).join(' ');
   const limit = limitPozicky(p);
   const karta = `
   <article class="box sheet">
     <header class="me"><span class="mini-fig velka">${fig(p)}</span>
-      <div><strong>${esc(p.meno)}</strong><small class="muted">${esc(p.prof)} · ${20 + p.okruhy * 2} r.</small></div>
+      <div><strong>${esc(p.meno)}</strong><small class="muted">${esc(p.prof)} · ${rok(g)} r.</small></div>
       <span class="cash" title="Hotovosť">${eur(p.hotovost)}</span></header>
     ${stavy ? `<p class="stavy">${stavy}</p>` : ''}
     <div class="abc">
@@ -216,10 +229,11 @@ function kresliRozvahu() {
       ${riadok('Čistá mzda', eur(p.mzda))}
       ${p.aktiva.filter(x => x.cf).map(x => riadok(nazovA(x), plus(x.cf), x.cf < 0 ? 'neg' : 'pos')).join('') || riadok('Pasívne príjmy', '0 €', 'muted')}
       ${riadok('Príjmy spolu', eur(p.mzda + a), 'sum')}
-      ${riadkyZivota(p.zivot).map(([n, v]) => riadok(n, eur(v))).join('')}
+      ${riadkyZivota(p).map(([n, v]) => riadok(n, eur(v))).join('')}
       ${p.deti ? riadok('Deti', eur(p.deti)) : ''}
-      ${p.dlhy.map(d => riadok(`Splátka: ${esc(d.nazov)}`, eur(d.splatka))).join('')}
-      ${p.pozicka ? riadok('Splátka pôžičky z banky', eur(p.pozicka * 0.02)) : ''}
+      ${p.dlhy.map(d => riadok(`Splátka: ${esc(d.nazov)}<small class="muted"> · zostáva ${eur(d.suma)}</small>`, eur(d.splatka))).join('')}
+      ${POISTENIA.filter(x => ma(p, x.id)).map(x => riadok(`Poistenie: ${x.nazov}`, eur(x.mesacne))).join('')}
+      ${p.pozicka ? riadok(`Splátka pôžičky z banky<small class="muted"> · zostáva ${eur(p.pozicka)}</small>`, eur(p.pozickaSplatka)) : ''}
       ${riadok('B · výdavky spolu', eur(b), 'sum')}
     </dl>
   </article>`;
@@ -229,7 +243,7 @@ function kresliRozvahu() {
     <div class="suvaha">
       <dl class="rows"><div class="sum"><dt>Majetok</dt><dd></dd></div>
         ${riadok('Hotovosť', eur(p.hotovost))}
-        ${p.aktiva.map(x => riadok(`${nazovA(x)}<small class="muted"> · ${TYPY[x.typ]}${RASTOVE.includes(x.typ) ? ', rastové' : ''}</small>`, eur(x.cena))).join('')}
+        ${p.aktiva.map(x => riadok(`${nazovA(x)}<small class="muted"> · ${TYPY[x.typ]}${RASTOVE.includes(x.typ) ? ', rastové' : ''} · vklad ${eur(x.vklad)}</small>`, eur(x.cena), x.cena - x.uver >= x.vklad ? '' : 'neg')).join('')}
       </dl>
       <dl class="rows"><div class="sum"><dt>Dlhy</dt><dd></dd></div>
         ${p.aktiva.filter(x => x.uver).map(x => riadok(`Úver: ${nazovA(x)}`, eur(x.uver))).join('')}
@@ -243,13 +257,19 @@ function kresliRozvahu() {
 
   <article class="box banka">
     <h3>Banka</h3>
-    <p class="muted">Pôžička po 500 €, splátka 2 % mesačne (10 € na každých 500 €). Môžeš si ešte požičať ${eur(limit)}.</p>
+    <p class="muted">Pôžička po 500 €, splátka 2 % mesačne (úrok 11 % ročne). Pri každej výplate splátka znižuje dlh, po ~5,5 roku je splatený. Môžeš si ešte požičať ${eur(limit)}.</p>
     <div class="btns">
       <button class="btn" data-banka="pozicaj" ${smiem && limit >= 500 ? '' : 'disabled'}>Požičať 500 €</button>
-      <button class="btn" data-banka="splat" ${smiem && p.pozicka >= 500 && p.hotovost >= 500 ? '' : 'disabled'}>Splatiť 500 €</button>
-      ${p.dlhy.map((d, i) => `<button class="btn" data-banka="dlh" data-i="${i}" ${smiem && p.hotovost >= d.suma ? '' : 'disabled'}>Splatiť: ${esc(d.nazov)} (${eur(d.suma)})</button>`).join('')}
+      <button class="btn" data-banka="splat" ${smiem && p.pozicka > 0 && p.hotovost >= Math.min(500, p.pozicka) ? '' : 'disabled'}>Splatiť ${eur(Math.min(500, Math.ceil(p.pozicka)) || 500)}</button>
+      ${p.dlhy.map((d, i) => `<button class="btn" data-banka="dlh" data-i="${i}" ${smiem && p.hotovost >= d.suma ? '' : 'disabled'}>Splatiť naraz: ${esc(d.nazov)} (${eur(d.suma)})</button>`).join('')}
     </div>
-    ${smiem ? '' : `<p class="muted mala">${rod(p, 'Banka je otvorená, keď si na ťahu a ešte si nehodil(a).')}</p>`}
+    ${smiem ? '' : `<p class="muted mala">${'Banka je otvorená, keď si na ťahu – pred hodom aj po ňom, kým neukončíš ťah.'}</p>`}
+  </article>
+
+  <article class="box poistenie">
+    <h3>Poistenie <small class="muted">${poistne(p) ? `spolu ${eur(poistne(p))} mesačne` : 'nemáš žiadne'}</small></h3>
+    <ul class="poistky">${POISTENIA.map(x => `<li><button class="btn${ma(p, x.id) ? ' primary' : ''}" data-poistka="${x.id}" aria-pressed="${ma(p, x.id)}" ${smiem ? '' : 'disabled'}>${ma(p, x.id) ? 'Poistené ✓' : 'Poistiť'}</button>
+      <div><strong>${x.nazov} · ${eur(x.mesacne)}/mes.</strong><small class="muted">${x.popis}</small></div></li>`).join('')}</ul>
   </article>`;
   const dennik = `<article class="box"><h3>Denník hry</h3><ol class="log">${g.log.slice(-30).reverse().map(l => `<li>${esc(l)}</li>`).join('')}</ol></article>`;
   $('rozvaha').innerHTML = { karta: karta + suvaha, vykaz, dennik }[zalozka];
@@ -260,19 +280,20 @@ function kresliRozvahu() {
 function kresli() { kresliStred(); kresliHracov(); kresliRozvahu(); polozFigurky(); }
 
 $('rozvaha').addEventListener('click', e => {
-  const b = e.target.closest('[data-banka]');
-  if (!b || faza !== 'hod') return;
+  const b = e.target.closest('[data-banka], [data-poistka]');
+  if (!b || (faza !== 'hod' && faza !== 'koniec')) return;
   const p = naTahu(g);
   if (b.dataset.banka === 'pozicaj') pozicaj(g, p, 500);
   if (b.dataset.banka === 'splat') splat(g, p, 500);
   if (b.dataset.banka === 'dlh') splatDlh(g, p, +b.dataset.i);
+  if (b.dataset.poistka) poisti(g, p, b.dataset.poistka);
   uloz(); kresli();
 });
 $('zalozky').addEventListener('click', e => {
   const t = e.target.closest('[data-zal]');
   if (t) { zalozka = t.dataset.zal; kresliRozvahu(); }
 });
-$('board').addEventListener('click', e => { if (e.target.id === 'btn-hod' && pokracuj) { const r = pokracuj; pokracuj = null; r(); } });
+$('board').addEventListener('click', e => { if ((e.target.id === 'btn-hod' || e.target.id === 'btn-koniec') && pokracuj) { const r = pokracuj; pokracuj = null; r(); } });
 $('btn-posledne').addEventListener('click', () => { ukonciPoKole(g); uloz(); kresli(); });
 $('btn-nova').addEventListener('click', () => {
   if (!g.koniec && !confirmVlastny()) return;
@@ -303,6 +324,7 @@ function kartaHtml(druh, ctx) {
           `<div><dt>Cashflow</dt><dd class="${c.cf < 0 ? 'neg' : 'pos'}">${plus(c.cf)}/mes.</dd></div>
            <div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>`}
       </dl>${rast ? '<p class="pozn">Rastové aktívum: mesačne nič neplatí, zarobíš až pri predaji na poli Trh.</p>' : ''}
+      ${RAST[c.typ] && !c.ef ? `<p class="pozn">Hodnota sa mení každý štvrťrok: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne, ale s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}.</p>` : ''}
       ${ctx.mamKs && !ctx.uzMa ? `<p class="pozn">Už vlastníš ${ctx.mamKs} ks – môžeš dokúpiť ďalšie (najviac ${MAX_KUSOV} naraz).</p>` : ''}
       ${ctx.uzMa ? '<p class="pozn zle">Toto už máš. Druhú takú istú kúpiť nemôžeš.</p>' : ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;
   }
@@ -324,29 +346,34 @@ function kartaHtml(druh, ctx) {
   if (druh === 'zivot') return `<div class="karta" data-t="R"><header><span class="pill" data-t="R">Rodina a život</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p></div>`;
   if (druh === 'extra') return `<div class="karta" data-t="E"><header><span class="pill" data-t="E">Extra výdaj</span></header>
-    <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p class="velke neg">−${eur(c.ef.platba)}</p></div>`;
+    <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p class="velke neg">−${eur(ctx.platba ?? c.ef.platba)}</p>${ctx.poistene ? `<p class="pozn">Poistené: zvyšok ${eur(c.ef.platba - ctx.platba)} zaplatila poisťovňa.</p>` : ''}</div>`;
   const k = (typ, pill, nazov, text, velke = '') => `<div class="karta" data-t="${typ}"><header><span class="pill" data-t="${typ}">${pill}</span></header>
     <h2 id="dlg-nazov">${nazov}</h2><p>${text}</p>${velke}</div>`;
   const suma = (n, neg) => `<p class="velke ${neg ? 'neg' : 'pos'}">${neg ? '−' + eur(n) : plus(n)}</p>`;
   switch (druh) {
     case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
     case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), 'Dostávaš 3 × mesačný cashflow C.', suma(ctx.suma, ctx.suma < 0));
-    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', `Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš.`, suma(ctx.suma, true));
-    case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) platíš celú sumu.', suma(ctx.suma, true));
+    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', ctx.poistene ? 'Kým nájdeš novú prácu, 2 kolá stojíš. Poistenie straty príjmu zaplatilo polovicu výdavkov.' : 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Poistenie straty príjmu by zaplatilo polovicu.', suma(ctx.suma, true));
+    case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.poistene ? 'Poistenie PN a úrazu preplatilo celý výpadok príjmu.' : ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) ani poistenia platíš celú sumu.', ctx.suma ? suma(ctx.suma, true) : '');
     case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
     case 'predane': return k('T', 'Predané', nazovA(ctx.aktivum), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));
-    case 'kurz': return k('K', 'Vzdelanie', 'Kurz je hotový', 'Mzda +90 € mesačne. Pozor: mzda nie je pasívny príjem.');
+    case 'kurz': return k('K', 'Vzdelanie', ctx.nova ? 'Nové povolanie!' : 'Kurz je hotový', ctx.nova ? `Rekvalifikácia: z povolania ${esc(ctx.stara)} na ${esc(ctx.nova)}. Mzda ${eur(p.mzda)} mesačne.` : `${esc(ctx.kurz.nazov)}: mzda +${eur(ctx.kurz.mzda || 150)} mesačne. Pozor: mzda nie je pasívny príjem.`);
     case 'dar': return k('D', 'Dobročinnosť', 'Ďakujeme!', 'Nasledujúce 3 ťahy hádžeš dvomi kockami.', suma(ctx.suma, true));
     case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. Toto kolo sa dohrá a hra končí.`);
+    case 'krach': return k('S', 'Krach podniku', `${nazovA(ctx.aktivum)} skončil`, ctx.aktivum.uver > 0 ? `Podnik zanikol, ale úver ${eur(ctx.aktivum.uver)} ostáva a treba ho splácať ďalej. Takto vyzerá riziko podnikania.` : `Podnik zanikol a vklad ${eur(ctx.aktivum.vklad)} je preč. Preto sa neoplatí dať všetko do jedného podniku.`);
+    case 'cas': return k('E', 'Nestíhaš', 'Podnikanie popri práci', `Popri práci a ${ctx.pocet} ${ctx.pocet > 1 ? 'podnikoch' : 'podniku'} nestíhaš všetko: ${nazovA(ctx.aktivum)} tento štvrťrok nezarobil nič. Čím viac podnikov, tým častejšie sa to stane.`, suma(ctx.strata, true));
+    case 'splatene': return k('V', 'Dlh splatený', esc(ctx.nazov), ctx.cf ? `Úver je splatený – cashflow z aktíva stúpa o ${eur(ctx.splatka)} mesačne.` : `Posledná splátka! Výdavky klesajú o ${eur(ctx.splatka)} mesačne.`);
     case 'bankrot': return k('S', 'Bankrot', 'Peniaze došli', 'Majetok predala banka za polovicu. Hráš ďalej, ale bez hotovosti a bez práva požičiavať si.');
   }
+  if (druh === 'milnik') return k('R', `Život · ${rok(g)} rokov`, esc(ctx.milnik.nazov), esc(ctx.milnik.popis));
+  if (druh === 'praca-ponuka') return k('R', 'Ponuka práce', esc(c.nazov), `Nová práca: <b>${esc(ctx.nova)}</b> za ${eur(ctx.mzda)} mesačne (teraz máš ${eur(p.mzda)}). Výdavky na život sa nezmenia.`);
   if (druh === 'trh') return `<div class="karta" data-t="T"><header><span class="pill" data-t="T">Trh</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p></div>`;
   return '';
 }
 const TEXTY = {
   balicek: ['Príležitosť', 'Vyber si balíček. Malé príležitosti stoja 100 – 20 000 €, veľké 25 000 – 140 000 €.', 'P'],
-  vzdelanie: ['Vzdelanie', 'Kurz za 1 200 € ti zvýši mzdu o 90 € mesačne. Mzda však nie je pasívny príjem – do koeficientu slobody sa nepočíta.', 'K'],
+  vzdelanie: ['Vzdelanie', 'Vyber si kurz (ponúkame len tie, na ktoré máš hotovosť). Kurz zvýši mzdu, ale mzda nie je pasívny príjem. Rekvalifikácia ti náhodne vylosuje nové, lepšie platené povolanie.', 'K'],
   charita: ['Dobročinnosť', 'Daruj 10 % zo svojho príjmu a nasledujúce 3 ťahy hádžeš dvomi kockami.', 'D'],
 };
 
@@ -366,7 +393,7 @@ function dialog(p, obsah, moznosti, auto = 0) {
 
 // efekty k udalostiam: konfety, mince, srdiečka, dážď, zatrasenie oknom
 const FX = { lotto: ['konfety', 'mince'], von: ['konfety', 'konfety', 'mince'], kupene: ['mince'], predane: ['mince'], vyplata: ['mince'],
-  kurz: ['konfety'], dar: ['srdce'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
+  kurz: ['konfety'], dar: ['srdce'], krach: ['dazd', 'tras'], cas: ['tras'], splatene: ['konfety', 'mince'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
 function efektyPre(druh, ctx) {
   if (druh === 'poucenie') return ctx.naletel ? ['tras', 'dazd'] : ['konfety'];
   if (druh === 'zivot') { const ef = ctx.karta.ef || {}; return ef.hotovost || ef.trinasty ? ['mince'] : ef.mzda > 0 ? ['konfety'] : ['srdce']; }
@@ -475,7 +502,9 @@ async function hraj() {
     const p = naTahu(g);
     if (!p.ai && !p.stoj) { faza = 'hod'; kresli(); await new Promise(r => { pokracuj = r; }); }
     faza = 'tah'; kresli();
-    await tah(g, io);
+    await odohraj(g, io);
+    if (!p.ai) { faza = 'koniec'; kresli(); await new Promise(r => { pokracuj = r; }); }
+    posun(g);
     uloz(); kresli();
     if (p.ai) await cakaj(350);
   }
@@ -489,6 +518,9 @@ function koniec() {
   const poradie = g.hraci.map(p => ({ p, s: skore(p) })).sort((x, y) => y.s.spolu - x.s.spolu);
   const maxK = Math.max(1, ...g.hraci.flatMap(p => p.koefHist)), maxN = Math.max(2, ...g.hraci.map(p => p.koefHist.length));
   const krivky = g.hraci.map(p => `<polyline style="stroke:${p.farba}" points="${p.koefHist.map((v, i) => `${(i / (maxN - 1)) * 600},${200 - (v / maxK) * 190}`).join(' ')}"/>`).join('');
+  const im = g.hraci.flatMap(p => p.imanieHist || []), minI = Math.min(0, ...im), maxI = Math.max(1000, ...im), nI = Math.max(2, ...g.hraci.map(p => (p.imanieHist || []).length));
+  const yI = v => 200 - (v - minI) / (maxI - minI) * 190;
+  const krivkyI = g.hraci.map(p => `<polyline style="stroke:${p.farba}" points="${(p.imanieHist || []).map((v, i) => `${(i / (nI - 1)) * 600},${yI(v)}`).join(' ')}"/>`).join('');
   $('koniec').innerHTML = `
     <section class="box"><h1>Koniec hry</h1><p class="muted">Body: koeficient slobody × 100, 1 bod za každých 1 000 € čistého imania, rezerva +10, von z klietky +50, každý podvod −10.</p>
       <div class="scroll"><table class="tab"><thead><tr><th>#</th><th>Hráč</th><th>Koeficient</th><th>Imanie</th><th>Rezerva</th><th>Von</th><th>Podvody</th><th>Spolu</th></tr></thead><tbody>
@@ -498,6 +530,9 @@ function koniec() {
     <section class="box"><h2>Ako sa hýbal koeficient slobody</h2><p class="muted">Zapisuje sa po každej výplate. Čiara hore = 1,00 = von z klietky.</p>
       <svg class="krivky" viewBox="0 0 600 210" role="img" aria-label="Vývoj koeficientu slobody hráčov"><line x1="0" x2="600" y1="${200 - 190 / maxK}" y2="${200 - 190 / maxK}" class="ciara1"/>${krivky}</svg>
       <p>${g.hraci.map(p => `<span class="leg" style="--pc:${p.farba}">${esc(p.meno)}</span>`).join(' ')}</p></section>
+    <section class="box"><h2>Ako rástol majetok (čisté imanie)</h2><p class="muted">Hotovosť + trhová hodnota majetku − všetky dlhy, po každej výplate. Prerušovaná čiara = 0 €. Najvyššie: ${eur(maxI)}${minI < 0 ? `, najnižšie: ${eur(minI)}` : ''}.</p>
+      <svg class="krivky" viewBox="0 0 600 210" role="img" aria-label="Vývoj čistého imania hráčov"><line x1="0" x2="600" y1="${yI(0)}" y2="${yI(0)}" class="ciara1"/>${krivkyI}</svg>
+      <p>${g.hraci.map(p => `<span class="leg" style="--pc:${p.farba}">${esc(p.meno)}: ${eur(imanie(p))}</span>`).join(' ')}</p></section>
     <section class="box"><h2>Debrief – 5 otázok</h2><ol class="debrief">
       <li>Aký bol môj koeficient slobody na začiatku a aký na konci?</li>
       <li>Ktoré rozhodnutie mi najviac pomohlo?</li>
