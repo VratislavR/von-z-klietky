@@ -257,3 +257,29 @@ export const SCENARE = [
   { id: 'zivnostnik', nazov: 'Remeselník na živnosti (27 rokov)', vek: 27, mzda: 1.35, zivot: 1.15, hotovost: 2200, szco: true, auto: true,
     popis: 'Na živnosti +35 % k príjmu, 2 200 € na účte a auto. Zákazky však kolíšu, nemocenskú ti nik neplatí a dôchodok bude nižší.' },
 ];
+
+// ---------- generátor príležitostí: typické slovenské ceny 2026 (orientačne) ----------
+// cena a nájom za m² podľa mesta (bez energií); stav bytu mení cenu aj nájom
+export const MESTA = [
+  { v: 'v Bratislave', cena: 4400, najom: 15 }, { v: 'v Košiciach', cena: 2700, najom: 11 }, { v: 'v Žiline', cena: 3000, najom: 11.5 },
+  { v: 'v Trnave', cena: 2900, najom: 11 }, { v: 'v Nitre', cena: 2600, najom: 10.5 }, { v: 'v Banskej Bystrici', cena: 2400, najom: 10 },
+  { v: 'v Prešove', cena: 2300, najom: 9.5 }, { v: 'v Trenčíne', cena: 2500, najom: 10 }, { v: 'v Poprade', cena: 2600, najom: 10.5 },
+  { v: 'v Martine', cena: 2000, najom: 8.5 }, { v: 'v Prievidzi', cena: 1500, najom: 7 }, { v: 'v Lučenci', cena: 1100, najom: 6 },
+];
+export const BYTY = [{ n: 'Garsónka', m2: 28, typ: 'garsonka' }, { n: '1-izbový byt', m2: 38, typ: 'byt' }, { n: '2-izbový byt', m2: 55, typ: 'byt' }, { n: '3-izbový byt', m2: 72, typ: 'byt' }];
+export const STAV = [{ n: 'v pôvodnom stave', cena: 0.85, najom: 0.9 }, { n: 'po rekonštrukcii', cena: 1, najom: 1 }, { n: 'v novostavbe', cena: 1.2, najom: 1.1 }];
+// biznisy: vklad [od, do], výnos ročne [od, do]
+export const BIZNISY = [
+  { n: 'Automat na kávu', kde: ['v autoservise', 'na vrátnici fabriky', 'v nemocnici', 'na internáte'], vklad: [1500, 4000], roi: [0.25, 0.4], popis: 'Kávu doplní servisák, ty len vyberáš tržbu.' },
+  { n: 'Požičovňa elektrobicyklov', kde: ['v Tatrách', 'pri Dunaji', 'na Liptove', 'v Malej Fatre'], vklad: [3000, 9000], roi: [0.2, 0.38], popis: 'Sezónny biznis, zarába hlavne v lete.' },
+  { n: 'Podiel v kaviarni', kde: ['v Žiline', 'v Nitre', 'v Košiciach', 'v Trnave'], vklad: [5000, 20000], roi: [0.12, 0.32], popis: 'Kamarát vedie kaviareň, ty máš tichý podiel na zisku.' },
+  { n: 'Food truck', kde: ['na festivaloch', 'pri univerzite', 'v priemyselnom parku'], vklad: [8000, 18000], roi: [0.18, 0.4], popis: 'Burgre z dodávky. Zarába, keď je kuchár spoľahlivý.' },
+  { n: 'Bilbord na prenájom', kde: ['pri ceste I/18', 'pri diaľnici D1', 'pri obchodnom centre'], vklad: [4000, 9000], roi: [0.1, 0.18], popis: 'Reklamná plocha, nájomca platí raz za štvrťrok.' },
+  { n: 'Chata na prenájom', kde: ['na Orave', 'v Slovenskom raji', 'pri Šírave', 'na Kysuciach'], vklad: [25000, 50000], roi: [0.06, 0.14], popis: 'Víkendové pobyty cez internet. Upratovanie a údržba ostávajú na tebe.', velka: true },
+  { n: 'Podiel v pizzerii', kde: ['v Prešove', 'v Trenčíne', 'v Martine', 'v Poprade'], vklad: [25000, 60000], roi: [0.15, 0.3], popis: 'Zabehnutá prevádzka s rozvozom, majiteľ hľadá spoločníka.', velka: true },
+  { n: 'Malá práčovňa a čistiareň', kde: ['na sídlisku', 'pri internátoch'], vklad: [30000, 70000], roi: [0.14, 0.28], popis: 'Samoobslužné práčky a sušičky, jedna brigádnička.', velka: true },
+  { n: 'Podiel vo fitness centre', kde: ['v Žiline', 'v Banskej Bystrici', 'v Nitre'], vklad: [30000, 80000], roi: [0.1, 0.25], popis: 'Permanentky predáva recepcia, ty financuješ nové stroje.', velka: true },
+  { n: 'Prenájom náradia a stavebných strojov', kde: ['pri stavebninách', 'na okraji mesta'], vklad: [6000, 15000], roi: [0.2, 0.35], popis: 'Vŕtačky, miešačky a lešenie na deň či týždeň.' },
+  { n: 'Podiel v mobilnej aplikácii', kde: ['startupu z Bratislavy', 'študentov z Košíc'], vklad: [2000, 10000], roi: [-0.1, 0.5], popis: 'Môže to vyletieť, alebo skončiť nulou. Väčšina startupov skončí.' },
+  { n: 'Výdajný box na balíky', kde: ['na tvojom dvore', 'pri obchode rodičov'], vklad: [500, 1500], roi: [0.25, 0.4], popis: 'Kuriérska firma platí za miesto a elektrinu.' },
+];

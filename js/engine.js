@@ -1,5 +1,5 @@
 // Herné pravidlá Von z klietky (dizajn v1.0). Čistá logika bez DOM – beží v prehliadači aj v Node testoch.
-import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE, SCENARE } from './data.js';
+import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE, SCENARE, MESTA, BYTY, STAV, BIZNISY } from './data.js';
 
 export const POLIA = {
   V: 'Výplata', P: 'Príležitosť', E: 'Extra výdaj', T: 'Trh', R: 'Rodina', S: 'Strata práce',
@@ -280,12 +280,47 @@ function aiSplacaj(g, p) {
 export const MAX_KUSOV = 3;
 export const viacKusov = c => !c.ef && (c.viac || ['etf', 'akcie', 'dlhopis', 'zlato', 'krypto'].includes(c.typ));
 
+// Generátor príležitostí: byt v meste (cena a nájom za m², hypotéka a náklady v cashflow) alebo vedľajší biznis.
+// Ceny v roku 2026, inflácia sa pripočíta rovnako ako pri pevných kartách. Malá: vklad do 20 000 €, veľká od 25 000 €.
+export const PODIEL_GENEROVANYCH = 0.5;
+const vyber = (g, arr) => arr[Math.floor(rnd(g) * arr.length)];
+const medzi = (g, [a, b]) => a + (b - a) * rnd(g);
+export function generujPrilezitost(g, velka) {
+  for (let pokus = 0; pokus < 40; pokus++) {
+    let c;
+    if (rnd(g) < 0.55) {
+      const m = vyber(g, MESTA), b = vyber(g, BYTY), st = vyber(g, STAV);
+      const cena = Math.round(b.m2 * m.cena * st.cena * medzi(g, [0.9, 1.1]) / 1000) * 1000;
+      const vklad = Math.round(cena * 0.2 / 500) * 500, uver = cena - vklad;
+      const najom = Math.round(b.m2 * m.najom * st.najom * medzi(g, [0.9, 1.1]) / 5) * 5;
+      const splatka = anuita(uver, 0.038, 30), naklady = Math.round(najom * 0.08 + b.m2 * 0.6);
+      c = { nazov: `${b.n} ${m.v} ${st.n}`, typ: b.typ, cena, vklad, uver, cf: najom - splatka - naklady,
+        popis: `${b.m2} m², nájom ${najom} €/mes. Hypotéka ${splatka} €/mes. (80 % ceny, 3,8 %, 30 rokov) a náklady ${naklady} €/mes. (správa, fond opráv) sú už v cashflow.` };
+    } else {
+      const z = vyber(g, BIZNISY.filter(x => !!x.velka === velka || (!velka && !x.velka)));
+      const zly = rnd(g) < 0.1, vklad = Math.round(medzi(g, z.vklad) / 100) * 100, roi = zly ? medzi(g, [-0.05, 0.04]) : medzi(g, z.roi);
+      c = { nazov: `${z.n} ${vyber(g, z.kde)}`, typ: vklad >= 25000 ? 'biznis' : 'biznis-maly', cena: vklad, vklad, uver: 0, cf: Math.round(vklad * roi / 12),
+        popis: z.popis + (zly ? ' Predávajúci sa však vyhýba otázkam a nevie ukázať účtovníctvo.' : '') };
+    }
+    if (velka ? c.vklad >= 25000 : c.vklad <= 20000) {
+      g.genId = (g.genId || 0) + 1;
+      return { ...c, id: `G${g.genId}`, velka, gen: true };
+    }
+  }
+  return tahaj(g, velka ? 'VELKA' : 'MALA'); // shortcut: keď generátor netrafí rozsah, vezme pevnú kartu
+}
+
 export async function prilezitost(g, io, p) {
   const bal = await rozhodni(g, io, p, 'balicek', {}, ['Malá príležitosť', 'Veľká príležitosť']);
-  const c0 = tahaj(g, bal ? 'VELKA' : 'MALA'), ix = index(g);
+  const ix = index(g), mamUz = c => (p.aktiva.some(a => a.id === c.id) && !viacKusov(c)) || (!!c.ef?.kurz && p.kurzy?.includes(c.ef.kurz));
+  let c0;
+  for (let i = 0; i < 20; i++) { // čo už hráč vlastní a druhýkrát kúpiť nemôže, nahradí iná príležitosť
+    c0 = rnd(g) < (g.podielGen ?? PODIEL_GENEROVANYCH) ? generujPrilezitost(g, !!bal) : tahaj(g, bal ? 'VELKA' : 'MALA');
+    if (!mamUz(c0)) break;
+  }
   const c = ix === 1 ? c0 : { ...upravKartu(g, c0), cena: r10(g, c0.cena), vklad: r10(g, c0.vklad), uver: r10(g, c0.uver), cf: Math.round(c0.cf * ix) };
   const mam = p.aktiva.find(a => a.id === c.id);
-  const uzMa = (!!mam && !viacKusov(c)) || (!!c.ef?.kurz && p.kurzy?.includes(c.ef.kurz));
+  const uzMa = mamUz(c);
   const kusy = [];
   for (let ks = 1; ks <= (viacKusov(c) ? MAX_KUSOV : 1) && !uzMa; ks++) {
     const chyba = Math.max(0, ks * c.vklad - p.hotovost), uver = Math.ceil(chyba / 500) * 500;

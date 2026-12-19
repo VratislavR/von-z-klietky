@@ -349,7 +349,7 @@ function kartaHtml(druh, ctx) {
   const c = ctx.karta, p = ctx.p;
   if (druh === 'kupa') {
     const rast = RASTOVE.includes(c.typ);
-    return `<div class="karta" data-t="P"><header><span class="pill" data-t="P">Príležitosť · ${c.id.startsWith('V') ? 'veľká' : 'malá'}</span><small>${c.id}</small></header>
+    return `<div class="karta" data-t="P"><header><span class="pill" data-t="P">Príležitosť · ${(c.velka ?? c.id.startsWith('V')) ? 'veľká' : 'malá'}</span><small>${c.id}</small></header>
       <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p>
       <dl class="rows">
         <div><dt>Cena</dt><dd>${eur(c.cena)}</dd></div>

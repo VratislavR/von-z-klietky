@@ -110,6 +110,7 @@ test('simulácia: hra vždy skončí, čísla sú konečné, hotovosť nie je z�
 test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', async () => {
   const { prilezitost } = await import('../js/engine.js');
   const g = novaHra({ hraci: [{ prof: 'PR10' }], seed: 1 });
+  g.podielGen = 0; // len pevné karty z balíčka
   const p = g.hraci[0];
   p.hotovost = 100000;
   let ponuka = null;
@@ -119,9 +120,8 @@ test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', asyn
   };
   await kup('M22', () => 0);
   assert.equal(p.aktiva.length, 1);
-  await kup('M22', () => 0); // druhá fotovoltika rodičom nejde
-  assert.ok(ponuka.ctx.uzMa);
-  assert.deepEqual(ponuka.m, ['Nechať tak']);
+  await kup('M22', m => m.length - 1); // druhá fotovoltika rodičom nejde – hra ponúkne inú príležitosť
+  assert.ok(!ponuka.ctx.uzMa && ponuka.ctx.karta.id !== 'M22', 'namiesto vlastnenej karty iná');
   assert.equal(p.aktiva.length, 1);
 
   await kup('M08', m => (assert.equal(m.length, 4), 1)); // 1, 2, 3 ks + Nechať → beriem 2 ks
@@ -350,4 +350,29 @@ test('fotovoltika u rodičov sa nedá predať: žiadny kupec na Trhu, banka ju p
   p.hotovost = -3 * p.mzda + 10; g.balicky.EXTRA = ['E02']; p.pole = DOSKA.indexOf('E');
   await pole(g, { vyber: () => 0 }, p);
   assert.ok(p.bankrot && p.aktiva.some(a => a.typ === 'fotovoltika'));
+});
+
+test('generátor príležitostí: rozsah vkladu podľa balíčka, unikátne id, zmysluplné čísla', async () => {
+  const { generujPrilezitost } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 11 }), ids = new Set();
+  for (let i = 0; i < 300; i++) {
+    const velka = i % 2 === 1, c = generujPrilezitost(g, velka);
+    assert.ok(velka ? c.vklad >= 25000 : c.vklad <= 20000, `${c.nazov} vklad ${c.vklad}`);
+    assert.ok(Number.isFinite(c.cf) && c.cena >= c.vklad && c.uver === c.cena - c.vklad);
+    ids.add(c.id);
+  }
+  assert.ok(ids.size > 250, 'generované karty majú vlastné id');
+});
+
+test('ak hráč príležitosť už vlastní a nemôže ju kúpiť znova, ťahá sa iná', async () => {
+  const { prilezitost } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 12 }), p = g.hraci[0];
+  p.hotovost = 50000;
+  p.aktiva.push({ id: 'M22', nazov: 'Fotovoltika', typ: 'fotovoltika', cena: 6000, vklad: 6000, uver: 0, cf: -15, ks: 1 });
+  for (let i = 0; i < 30; i++) {
+    g.balicky.MALA = ['M24', 'M22', 'M22', 'M22'];
+    let videl;
+    await prilezitost(g, { vyber: (_, druh, ctx, m) => { if (druh === 'kupa') videl = ctx; return m.length - 1; } }, p);
+    assert.ok(!videl.uzMa, `ponúkol kartu, ktorú už vlastní: ${videl.karta.nazov}`);
+  }
 });
