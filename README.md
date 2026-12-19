@@ -3,7 +3,7 @@
 Online finančná hra pre stredné školy (15+) inšpirovaná CASHFLOW, zasadená do slovenského prostredia 2026.
 Beží ako statická stránka na GitHub Pages – bez servera, bez inštalácie.
 
-**Stav:** návrhy vizuálneho štýlu (4 varianty). Herná mechanika podľa [dizajnu v1.0](docs/dizajn-hry-v1.md) príde v ďalšom kroku.
+**Stav:** vybraný vizuál D · Škrečky (predvolený). Ostatné varianty zostávajú na porovnanie. Herná mechanika podľa [dizajnu v1.0](docs/dizajn-hry-v1.md) príde v ďalšom kroku.
 
 ## Varianty dizajnu
 

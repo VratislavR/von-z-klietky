@@ -122,7 +122,7 @@ function renderCompare() {
 }
 
 function setTheme(key) {
-  if (!THEMES[key]) key = 'klietka';
+  if (!THEMES[key]) key = 'skrecky';
   const t = THEMES[key];
   document.body.dataset.theme = key;
   document.getElementById('intro').textContent = t.intro;
