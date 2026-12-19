@@ -99,7 +99,7 @@ export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now() 
       meno: h.meno || `Hráč ${i + 1}`, ai: !!h.ai, zena: !!h.zena, farba: h.farba || FARBY[i], prof: h.zena ? pr.z : pr.m,
       mzda: pr.mzda, zivot: pr.zivot - najom, najom, deti: 0, dlhy: pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : [], pozicka: 0, pozickaSplatka: 0,
       hotovost: pr.hotovost, aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
-      partner: false, auto: !!pr.auto, milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, vypadok: 0, koefHist: [0],
+      partner: false, auto: !!pr.auto, milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, koefHist: [0],
     };
     p.imanieHist = [Math.round(imanie(p))];
     return p;
@@ -419,14 +419,11 @@ async function ponukaPrace(g, io, p, c) {
 function vyplata(g, p) {
   const strata = stvrtrok(g, p);
   const mes = mesiacov(g), c = C(p) - strata / mes;
-  const bez = Math.min(p.vypadok || 0, mes); // mesiace bez mzdy po strate práce
-  p.vypadok = (p.vypadok || 0) - bez;
-  const suma = mes * c - bez * p.mzda;
-  if (c >= 0) p.hotovost += mes * c; else zaplat(g, p, -mes * c, 'záporný cashflow');
-  if (bez) zaplat(g, p, bez * p.mzda, 'výpadok mzdy'); // ako výdavok: chýbajúcu mzdu pokryje rezerva alebo núdzová pôžička
+  const suma = mes * c;
+  if (c >= 0) p.hotovost += suma; else zaplat(g, p, -suma, 'záporný cashflow');
   p.koefHist.push(Math.round(koef(p) * 100) / 100);
   p.imanieHist.push(Math.round(imanie(p)));
-  zapis(g, `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow${bez ? `, ${bez} mes. bez mzdy` : ''}).`);
+  zapis(g, `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow).`);
 }
 
 export async function pole(g, io, p) {
@@ -470,9 +467,14 @@ export async function pole(g, io, p) {
       return;
     }
     case 'S':
-      p.vypadok = (p.vypadok || 0) + 3;
-      zapis(g, `${p.meno} prišiel o prácu: 3 mesiace bez mzdy (−${eur(3 * p.mzda)} pri najbližšej výplate).`, p);
-      return io.ukaz?.(p, 'praca', { suma: 3 * p.mzda });
+      if (p.prof.includes('SZČO')) { // živnostník neprichádza o mzdu, len nemá zákazky
+        p.stoj += 3;
+        zapis(g, `${p.meno} nemá zákazky: 3 kolá stojí, príjem sa nemení.`, p);
+        return io.ukaz?.(p, 'praca', { szco: true });
+      }
+      zapis(g, `${p.meno} prišiel o prácu: platí ${eur(b)} (mesačné výdavky) a 2 kolá stojí.`, p);
+      await io.ukaz?.(p, 'praca', { suma: b });
+      zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
     case 'Z': {
       const suma = ma(p, 'pn') ? 0 : r10(g, rezerva(p) ? 100 : 200);
       zapis(g, `${p.meno} je na PN: −${eur(suma)}${ma(p, 'pn') ? ' (kryje poistenie)' : rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
@@ -529,7 +531,7 @@ async function milnik(g, io, p) {
 // staré uložené hry nemajú nové polia
 function doplnStav(p) {
   p.najom ??= 0; p.pozickaSplatka ??= p.pozicka * 0.02; p.milniky ??= []; p.imanieHist ??= []; p.poistky ??= [];
-  p.kurzy ??= []; p.zivotRaz ??= []; p.pocetDeti ??= Math.round(p.deti / 250); p.vypadok ??= 0;
+  p.kurzy ??= []; p.zivotRaz ??= []; p.pocetDeti ??= Math.round(p.deti / 250);
 }
 
 // Celý ťah = odohraj + posun. UI medzi ne vkladá tlačidlo „Ukončiť ťah“ (banka je otvorená aj po hode).

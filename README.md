@@ -66,7 +66,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 - **Inflácia 2 % ročne:** pri každej výplate rastú mzdy, výdavky, nájom, výdavky na deti aj nájomné z nehnuteľností.
   Ceny kariet (investície, výdavky, udalosti, kurzy, ponuky práce) sú vždy v dnešných cenách. Karty Inflácia na Trhu sú mimoriadne skoky navyše.
-- **Strata práce:** 3 mesiace bez mzdy – chýbajúca mzda sa odráta pri najbližšej výplate.
+- **Strata práce:** zamestnanec zaplatí jeden mesiac výdavkov a 2 kolá stojí. SZČO (kaderník, elektrikár) 3 kolá stojí bez zákaziek, ale nič neplatí a príjem sa nemení.
 - **Mínus na účte:** keď nemáš na výdavok, účet ide do mínusu (úrok 15 % ročne) až po 3 mesačné mzdy; za hranicou osobný bankrot.
 - **Auto:** výdavky na auto (servis, pokuta, STK a PZP) len pre hráčov s autom, autoškola len bez auta. Automechanik, elektrikár a vodič majú auto od začiatku.
 - **Kurzy** sa dajú absolvovať len raz. **Jednorazové udalosti** (pes, mačka, dedičstvo, svadba súrodenca) prídu najviac raz. Nové udalosti: pôžička kamarátovi, vytopený byt, zlomená noha, mačka, dovolenka snov, odmena za zlepšovák.

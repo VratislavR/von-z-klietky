@@ -207,7 +207,7 @@ function kresliRozvahu() {
     p.dveKocky && `<span class="tag">dve kocky ${p.dveKocky}×</span>`, p.lotto && '<span class="tag">výhra čaká na investíciu</span>',
     p.bankrot && '<span class="tag zle">BANKROT</span>', p.von && '<span class="tag ok">VON Z KLIETKY</span>',
     p.partner && '<span class="tag">s partnerom</span>', p.deti && `<span class="tag">deti: ${p.pocetDeti || Math.round(p.deti / 250) || 1}</span>`,
-    p.vypadok && `<span class="tag zle">bez mzdy: ${p.vypadok} mes.</span>`, p.hotovost < 0 && '<span class="tag zle">účet v mínuse</span>',
+p.hotovost < 0 && '<span class="tag zle">účet v mínuse</span>',
     p.auto && '<span class="tag">auto</span>', p.aktiva.some(x => x.typ === 'domov') && '<span class="tag">vlastné bývanie</span>'].filter(Boolean).join(' ');
   const limit = limitPozicky(p);
   const karta = `
@@ -376,7 +376,8 @@ function kartaHtml(druh, ctx) {
   switch (druh) {
     case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
     case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), `Dostávaš ${mesiacov(g)} × mesačný cashflow C${mesiacov(g) === 12 ? ' – v dlhej hre je výplata raz za rok' : ''}.`, suma(ctx.suma, ctx.suma < 0));
-    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', 'Kým nájdeš novú prácu, budeš 3 mesiace bez mzdy – pri najbližšej výplate ti bude chýbať. Výdavky však bežia ďalej, preto pomáha núdzová rezerva.', suma(ctx.suma, true));
+    case 'praca': return ctx.szco ? k('S', 'Bez zákaziek', 'Živnosti sa nedarí', 'Ako SZČO nemáš teraz zákazky: 3 kolá stojíš. Príjem sa ti nemení, ale čas plynie.')
+      : k('S', 'Strata práce', 'Firma prepúšťa', 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Tu pomôže núdzová rezerva.', suma(ctx.suma, true));
     case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.poistene ? 'Poistenie PN a úrazu preplatilo celý výpadok príjmu.' : ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) ani poistenia platíš celú sumu.', ctx.suma ? suma(ctx.suma, true) : '');
     case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
     case 'predane': return k('T', 'Predané', nazovA(ctx.aktivum), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));

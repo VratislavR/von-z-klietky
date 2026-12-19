@@ -303,3 +303,15 @@ test('predaj vlastného bytu: splatí hypotéku, zvyšok do hotovosti, pribudne 
   assert.ok(p.najom > 500 && p.najom < 700, `nájom ${p.najom}`);
   assert.ok(!p.aktiva.some(a => a.typ === 'domov'));
 });
+
+test('strata práce: zamestnanec platí mesiac výdavkov a 2 kolá stojí, SZČO 3 kolá bez platby', async () => {
+  const { pole } = await import('../js/engine.js');
+  const g = novaHra({ hraci: [{ prof: 'PR08' }, { prof: 'PR04' }], seed: 7 });
+  const [zam, szco] = g.hraci;
+  zam.hotovost = 5000; const b = B(zam); zam.pole = DOSKA.indexOf('S');
+  await pole(g, { vyber: () => 0 }, zam);
+  assert.equal(zam.hotovost, 5000 - b); assert.equal(zam.stoj, 2);
+  szco.hotovost = 5000; szco.pole = DOSKA.indexOf('S');
+  await pole(g, { vyber: () => 0 }, szco);
+  assert.equal(szco.hotovost, 5000); assert.equal(szco.stoj, 3);
+});
