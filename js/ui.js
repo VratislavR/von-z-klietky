@@ -12,7 +12,9 @@ const ULOZENIE = 'vzk-hra-v1';
 const plus = n => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
 const fig = p => skrecok(p.farba, p.zena);
 
-let g = null, faza = 'nic', pokracuj = null;
+let g = null, faza = 'nic', pokracuj = null, zalozka = 'karta';
+const fmtK = k => k.toFixed(2).replace('.', ',');
+const rod = (p, text) => text.replaceAll('(a)', p.zena ? 'a' : '');
 
 // ================= 1. nastavenie =================
 const nastavenie = Array.from({ length: 4 }, (_, i) => ({
@@ -133,16 +135,22 @@ function kresliStred() {
     <div class="sub">Rok ${Math.min(rok(g) - 19, g.maxKol / KOL_ZA_ROK)} z ${g.maxKol / KOL_ZA_ROK} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
     <div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
     <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
+    <p class="udalost">${esc(g.log.at(-1) || '')}</p>
     ${mozeHodit ? `<button class="btn primary big" id="btn-hod">Hodiť kockou${p.dveKocky ? 'mi' : ''}</button>` : ''}`;
   $('btn-hod')?.focus({ preventScroll: true });
 }
 
 function kresliHracov() {
-  $('hraci-pas').innerHTML = g.hraci.map((p, i) => `
-    <li class="${i === g.na ? 'active' : ''}"><span class="mini-fig">${fig(p)}</span>
-      <div><strong>${esc(p.meno)}${p.ai ? ' <small class="tag">PC</small>' : ''}</strong><small class="muted">${esc(p.prof)} · ${eur(p.hotovost)}</small></div>
-      <span class="mini" title="Koeficient slobody"><i style="width:${Math.min(100, koef(p) * 100)}%"></i></span><b>${koef(p).toFixed(2).replace('.', ',')}</b></li>`).join('');
-  $('log').innerHTML = g.log.slice(-8).reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  $('rohy').innerHTML = g.hraci.map((p, i) => {
+    const k = koef(p);
+    return `<li class="roh r${i}${i === g.na ? ' active' : ''}">
+      <span class="kruh" title="Koeficient slobody ${fmtK(k)} – kruh sa naplní pri 1,00">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="dno"/><circle cx="32" cy="32" r="28" class="plny" pathLength="100" stroke-dasharray="${Math.min(100, k * 100).toFixed(1)} 100"/></svg>
+        <span class="mini-fig">${fig(p)}</span></span>
+      <div><strong>${esc(p.meno)}${p.ai ? ' <small class="tag">PC</small>' : ''}</strong><small class="muted">${esc(p.prof)}</small>
+        <span class="suma">${eur(p.hotovost)} <small>· koef. ${fmtK(k)}</small></span></div></li>`;
+  }).join('');
+  if (zalozka === 'dennik') kresliRozvahu();
 }
 
 // rozdelenie výdavkov na život do riadkov hracieho archu
@@ -162,7 +170,7 @@ function kresliRozvahu() {
     p.dveKocky && `<span class="tag">dve kocky ${p.dveKocky}×</span>`, p.lotto && '<span class="tag">výhra čaká na investíciu</span>',
     p.bankrot && '<span class="tag zle">BANKROT</span>', p.von && '<span class="tag ok">VON Z KLIETKY</span>'].filter(Boolean).join(' ');
   const limit = limitPozicky(p);
-  $('rozvaha').innerHTML = `
+  const karta = `
   <article class="box sheet">
     <header class="me"><span class="mini-fig velka">${fig(p)}</span>
       <div><strong>${esc(p.meno)}</strong><small class="muted">${esc(p.prof)} · ${20 + p.okruhy * 2} r.</small></div>
@@ -180,8 +188,8 @@ function kresliRozvahu() {
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${k.toFixed(2)}" aria-label="Koeficient slobody"><i style="width:${Math.min(100, k * 100)}%"></i><em>klietka</em><em>von</em></div>
       <svg class="spark" viewBox="0 0 120 30" aria-hidden="true"><polyline points="${spark}"/></svg>
     </div>
-  </article>
-
+  </article>`;
+  const vykaz = `
   <article class="box">
     <h3>Výkaz príjmov a výdavkov <small class="muted">mesačne</small></h3>
     <dl class="rows">
@@ -194,8 +202,8 @@ function kresliRozvahu() {
       ${p.pozicka ? riadok('Splátka pôžičky z banky', eur(p.pozicka * 0.02)) : ''}
       ${riadok('B · výdavky spolu', eur(b), 'sum')}
     </dl>
-  </article>
-
+  </article>`;
+  const suvaha = `
   <article class="box">
     <h3>Súvaha <small class="muted">majetok a dlhy</small></h3>
     <div class="suvaha">
@@ -221,9 +229,13 @@ function kresliRozvahu() {
       <button class="btn" data-banka="splat" ${smiem && p.pozicka >= 500 && p.hotovost >= 500 ? '' : 'disabled'}>Splatiť 500 €</button>
       ${p.dlhy.map((d, i) => `<button class="btn" data-banka="dlh" data-i="${i}" ${smiem && p.hotovost >= d.suma ? '' : 'disabled'}>Splatiť: ${esc(d.nazov)} (${eur(d.suma)})</button>`).join('')}
     </div>
-    ${smiem ? '' : '<p class="muted mala">Banka je otvorená, keď si na ťahu a ešte si nehodil(a).</p>'}
+    ${smiem ? '' : `<p class="muted mala">${rod(p, 'Banka je otvorená, keď si na ťahu a ešte si nehodil(a).')}</p>`}
   </article>`;
+  const dennik = `<article class="box"><h3>Denník hry</h3><ol class="log">${g.log.slice(-30).reverse().map(l => `<li>${esc(l)}</li>`).join('')}</ol></article>`;
+  $('rozvaha').innerHTML = { karta: karta + suvaha, vykaz, dennik }[zalozka];
+  document.querySelectorAll('#zalozky [data-zal]').forEach(t => t.setAttribute('aria-selected', t.dataset.zal === zalozka));
 }
+
 
 function kresli() { kresliStred(); kresliHracov(); kresliRozvahu(); polozFigurky(); }
 
@@ -235,6 +247,10 @@ $('rozvaha').addEventListener('click', e => {
   if (b.dataset.banka === 'splat') splat(g, p, 500);
   if (b.dataset.banka === 'dlh') splatDlh(g, p, +b.dataset.i);
   uloz(); kresli();
+});
+$('zalozky').addEventListener('click', e => {
+  const t = e.target.closest('[data-zal]');
+  if (t) { zalozka = t.dataset.zal; kresliRozvahu(); }
 });
 $('board').addEventListener('click', e => { if (e.target.id === 'btn-hod' && pokracuj) { const r = pokracuj; pokracuj = null; r(); } });
 $('btn-posledne').addEventListener('click', () => { ukonciPoKole(g); uloz(); kresli(); });
@@ -254,7 +270,7 @@ function uloz() { try { localStorage.setItem(ULOZENIE, JSON.stringify(g)); } cat
 
 // ---------- dialógy ----------
 function kartaHtml(druh, ctx) {
-  const c = ctx.karta;
+  const c = ctx.karta, p = ctx.p;
   if (druh === 'kupa') {
     const rast = RASTOVE.includes(c.typ);
     return `<div class="karta" data-t="P"><header><span class="pill" data-t="P">Príležitosť · ${c.id.startsWith('V') ? 'veľká' : 'malá'}</span><small>${c.id}</small></header>
@@ -274,7 +290,7 @@ function kartaHtml(druh, ctx) {
     return `<div class="karta" data-t="T"><header><span class="pill" data-t="T">Trh</span></header>
       <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p>
       <dl class="rows"><div><dt>Tvoje aktívum</dt><dd>${esc(a.nazov)}</dd></div>
-        <div><dt>Kúpil(a) si za / vklad</dt><dd>${eur(a.cena)} / ${eur(a.vklad)}</dd></div>
+        <div><dt>${rod(p, 'Kúpil(a) si za')} / vklad</dt><dd>${eur(a.cena)} / ${eur(a.vklad)}</dd></div>
         <div><dt>Ponuka kupca</dt><dd>${eur(ctx.cena)}</dd></div>
         ${a.uver ? `<div><dt>Splatíš úver</dt><dd>−${eur(a.uver)}</dd></div>` : ''}
         <div><dt>Dostaneš do ruky</dt><dd class="${ctx.vynos >= a.vklad ? 'pos' : 'neg'}">${eur(ctx.vynos)}</dd></div>
@@ -282,12 +298,27 @@ function kartaHtml(druh, ctx) {
   }
   if (druh === 'podvod') return `<div class="karta" data-t="O"><header><span class="pill" data-t="O">Pozor!</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p></div>`;
-  if (druh === 'poucenie') return `<div class="karta" data-t="O"><header><span class="pill" data-t="O">${ctx.naletel ? 'Naletel(a) si' : 'Správne'}</span></header>
+  if (druh === 'poucenie') return `<div class="karta" data-t="O"><header><span class="pill" data-t="O">${ctx.naletel ? rod(p, 'Naletel(a) si') : 'Správne'}</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.poucenie)}</p>${ctx.naletel ? '<p class="pozn zle">Na konci hry −10 bodov.</p>' : '<p class="pozn">Overiť sa oplatí vždy.</p>'}</div>`;
   if (druh === 'zivot') return `<div class="karta" data-t="R"><header><span class="pill" data-t="R">Rodina a život</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p></div>`;
   if (druh === 'extra') return `<div class="karta" data-t="E"><header><span class="pill" data-t="E">Extra výdaj</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p class="velke neg">−${eur(c.ef.platba)}</p></div>`;
+  const k = (typ, pill, nazov, text, velke = '') => `<div class="karta" data-t="${typ}"><header><span class="pill" data-t="${typ}">${pill}</span></header>
+    <h2 id="dlg-nazov">${nazov}</h2><p>${text}</p>${velke}</div>`;
+  const suma = (n, neg) => `<p class="velke ${neg ? 'neg' : 'pos'}">${neg ? '−' + eur(n) : plus(n)}</p>`;
+  switch (druh) {
+    case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
+    case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), 'Dostávaš 3 × mesačný cashflow C.', suma(ctx.suma, ctx.suma < 0));
+    case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', `Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš.`, suma(ctx.suma, true));
+    case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) platíš celú sumu.', suma(ctx.suma, true));
+    case 'kupene': return k('P', 'Kúpené', esc(c.nazov), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(c.vklad, true));
+    case 'predane': return k('T', 'Predané', esc(ctx.aktivum.nazov), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));
+    case 'kurz': return k('K', 'Vzdelanie', 'Kurz je hotový', 'Mzda +90 € mesačne. Pozor: mzda nie je pasívny príjem.');
+    case 'dar': return k('D', 'Dobročinnosť', 'Ďakujeme!', 'Nasledujúce 3 ťahy hádžeš dvomi kockami.', suma(ctx.suma, true));
+    case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. Toto kolo sa dohrá a hra končí.`);
+    case 'bankrot': return k('S', 'Bankrot', 'Peniaze došli', 'Majetok predala banka za polovicu. Hráš ďalej, ale bez hotovosti a bez práva požičiavať si.');
+  }
   if (druh === 'trh') return `<div class="karta" data-t="T"><header><span class="pill" data-t="T">Trh</span></header>
     <h2 id="dlg-nazov">${esc(c.nazov)}</h2><p>${esc(c.popis)}</p></div>`;
   return '';
@@ -298,29 +329,72 @@ const TEXTY = {
   charita: ['Dobročinnosť', 'Daruj 10 % zo svojho príjmu a nasledujúce 3 ťahy hádžeš dvomi kockami.', 'D'],
 };
 
-function dialog(p, obsah, moznosti) {
+// auto = ms: okno sa zavrie samo (ťah počítača, aby trieda videla, čo sa stalo)
+function dialog(p, obsah, moznosti, auto = 0) {
   const d = $('dlg');
-  d.innerHTML = `<div class="kto"><span class="mini-fig">${fig(p)}</span> Rozhoduje <b>${esc(p.meno)}</b></div>${obsah}
+  d.innerHTML = `<div class="kto"><span class="mini-fig">${fig(p)}</span> ${moznosti.length > 1 ? 'Rozhoduje' : 'Na ťahu'} <b>${esc(p.meno)}</b></div>${obsah}
     <div class="btns">${moznosti.map((m, i) => `<button class="btn${i === 0 ? ' primary' : ''}" value="${i}">${esc(m)}</button>`).join('')}</div>`;
+  d.classList.remove('tras');
   d.showModal();
   return new Promise(res => {
     d.onclick = e => { const b = e.target.closest('button[value]'); if (b) { d.close(); res(+b.value); } };
     d.oncancel = e => e.preventDefault(); // rozhodnutie je povinné
+    if (auto) setTimeout(() => { d.close(); res(0); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : auto);
   });
+}
+
+// efekty k udalostiam: konfety, mince, srdiečka, dážď, zatrasenie oknom
+const FX = { lotto: ['konfety', 'mince'], von: ['konfety', 'konfety', 'mince'], kupene: ['mince'], predane: ['mince'], vyplata: ['mince'],
+  kurz: ['konfety'], dar: ['srdce'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
+function efektyPre(druh, ctx) {
+  if (druh === 'poucenie') return ctx.naletel ? ['tras', 'dazd'] : ['konfety'];
+  if (druh === 'zivot') { const ef = ctx.karta.ef || {}; return ef.hotovost || ef.trinasty ? ['mince'] : ef.mzda > 0 ? ['konfety'] : ['srdce']; }
+  if (druh === 'vyplata' && ctx.suma < 0) return ['tras'];
+  return FX[druh] || [];
+}
+const FARBY_KONFIET = ['#e03131', '#fcc419', '#2f9e44', '#1c7ed6', '#d6336c', '#7048e8'];
+function fx(druhy) {
+  if (!druhy.length || !animujem()) return;
+  const box = $('fx');
+  try { box.hidePopover(); box.showPopover(); } catch { /* bez popover API len bez efektu */ }
+  for (const d of druhy) {
+    if (d === 'tras') { $('dlg').classList.add('tras'); continue; }
+    const n = { dazd: 70, srdce: 26, mince: 30, konfety: 80 }[d];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.className = 'cast ' + d;
+      c.style.left = Math.random() * 100 + '%';
+      c.style.setProperty('--d', (Math.random() * 0.7).toFixed(2) + 's');
+      c.style.setProperty('--t', ((d === 'dazd' ? 0.7 : 1.8) + Math.random() * 1.2).toFixed(2) + 's');
+      c.style.setProperty('--x', d === 'dazd' ? '-30px' : Math.round(Math.random() * 240 - 120) + 'px');
+      c.style.setProperty('--r', d === 'dazd' ? '0deg' : Math.round(Math.random() * 900 - 450) + 'deg');
+      if (d === 'konfety') c.style.background = FARBY_KONFIET[i % 6];
+      if (d === 'mince') c.textContent = '€';
+      if (d === 'srdce') c.textContent = '♥';
+      box.append(c);
+    }
+  }
+  clearTimeout(fx.t);
+  fx.t = setTimeout(() => { box.replaceChildren(); try { box.hidePopover(); } catch { /* nič */ } }, 3600);
 }
 
 const io = {
   async vyber(p, druh, ctx, moznosti) {
-    let obsah = kartaHtml(druh, ctx);
+    let obsah = kartaHtml(druh, { ...ctx, p });
     if (!obsah) { const [n, t, typ] = TEXTY[druh] || [druh, '', 'P']; obsah = `<div class="karta" data-t="${typ}"><h2 id="dlg-nazov">${n}</h2><p>${t}</p></div>`; }
     if (druh === 'kupa' && !ctx.mozeKupit) moznosti = moznosti.slice(1);
-    const v = await dialog(p, obsah, moznosti);
+    const okno = dialog(p, obsah, moznosti);
+    fx(efektyPre(druh, ctx));
+    const v = await okno;
     return druh === 'kupa' && !ctx.mozeKupit ? 1 : v;
   },
   async ukaz(p, druh, ctx) {
     kresli();
-    if (p.ai) { await cakaj(500); return; }
-    await dialog(p, kartaHtml(druh, ctx), ['OK']);
+    const obsah = kartaHtml(druh, { ...ctx, p });
+    if (!obsah) return;
+    const okno = p.ai ? dialog(p, obsah, [], 1700) : dialog(p, obsah, ['OK']);
+    fx(efektyPre(druh, ctx));
+    await okno;
   },
   async kocky(p, kocky) {
     for (let i = 0; i < 7; i++) {

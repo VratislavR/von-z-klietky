@@ -200,6 +200,7 @@ async function prilezitost(g, io, p) {
   else p.aktiva.push({ id: c.id, nazov: c.nazov, typ: c.typ, cena: c.cena, vklad: c.vklad, uver: c.uver, cf: c.cf });
   p.lotto = 0;
   zapis(g, `${p.meno} kúpil(a): ${c.nazov} za ${eur(c.vklad)}${c.cf ? `, cashflow ${c.cf > 0 ? '+' : ''}${eur(c.cf)}/mes.` : ''}.`, p);
+  await io.ukaz?.(p, 'kupene', { karta: c });
 }
 
 async function trh(g, io, p) {
@@ -229,6 +230,7 @@ async function trh(g, io, p) {
         h.aktiva.splice(h.aktiva.indexOf(a), 1);
         h.hotovost += vynos;
         zapis(g, `${h.meno} predal(a) ${a.nazov} za ${eur(cena)} a dostal(a) ${eur(vynos)} (vklad bol ${eur(a.vklad)}).`, h);
+        await io.ukaz?.(h, 'predane', { aktivum: a, vynos });
       }
     }
   }
@@ -272,27 +274,31 @@ async function pole(g, io, p) {
     }
     case 'S':
       zapis(g, `${p.meno} prišiel o prácu: platí ${eur(b)} a 2 kolá stojí.`);
+      await io.ukaz?.(p, 'praca', { suma: b });
       zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
     case 'Z': {
       const suma = rezerva(p) ? 100 : 200;
       zapis(g, `${p.meno} je na PN: −${eur(suma)}${rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
+      await io.ukaz?.(p, 'zdravie', { suma, rezerva: rezerva(p) });
       return zaplat(g, p, suma, 'PN');
     }
     case 'K': {
       const v = await rozhodni(g, io, p, 'vzdelanie', {}, ['Zaplatiť kurz 1 200 € (+90 € k mzde)', 'Nie']);
-      if (v === 0 && p.hotovost >= 1200) { p.hotovost -= 1200; p.mzda += 90; zapis(g, `${p.meno} absolvoval(a) kurz: mzda +90 €.`, p); }
+      if (v === 0 && p.hotovost >= 1200) { p.hotovost -= 1200; p.mzda += 90; zapis(g, `${p.meno} absolvoval(a) kurz: mzda +90 €.`, p); await io.ukaz?.(p, 'kurz', {}); }
       return;
     }
     case 'D': {
       const suma = Math.round(0.1 * (p.mzda + Math.max(0, A(p))));
       const v = await rozhodni(g, io, p, 'charita', { suma }, [`Darovať ${eur(suma)} (3 ťahy dve kocky)`, 'Nie']);
-      if (v === 0 && p.hotovost >= suma) { p.hotovost -= suma; p.dveKocky = 3; zapis(g, `${p.meno} daroval(a) ${eur(suma)} na dobrú vec.`, p); }
+      if (v === 0 && p.hotovost >= suma) { p.hotovost -= suma; p.dveKocky = 3; zapis(g, `${p.meno} daroval(a) ${eur(suma)} na dobrú vec.`, p); await io.ukaz?.(p, 'dar', { suma }); }
       return;
     }
     case 'L':
       p.hotovost += 5000; p.lotto = 2;
       zapis(g, `${p.meno} vyhral(a) v lotte 5 000 €! Ak ich do 2 ťahov neinvestuje, polovicu minie.`, p);
-      return;
+      return io.ukaz?.(p, 'lotto', { suma: 5000 });
+    case 'V':
+      return io.ukaz?.(p, 'vyplata', { suma: p.poslednaVyplata });
   }
 }
 
@@ -310,18 +316,21 @@ export async function tah(g, io) {
     if (p.ai) aiSplacaj(g, p);
     const kocky = p.dveKocky > 0 ? [kocka(g), kocka(g)] : [kocka(g)];
     if (p.dveKocky > 0) p.dveKocky--;
+    const bolBankrot = p.bankrot;
     await io.kocky?.(p, kocky);
     for (let s = kocky.reduce((a, b) => a + b); s > 0; s--) {
       p.pole = (p.pole + 1) % DOSKA.length;
       if (p.pole === 0) p.okruhy++;
       await io.krok?.(p, s - 1);
-      if (DOSKA[p.pole] === 'V') { const c = C(p); vyplata(g, p); await io.vyplata?.(p, 3 * c); }
+      if (DOSKA[p.pole] === 'V') { const c = C(p); p.poslednaVyplata = 3 * c; vyplata(g, p); await io.vyplata?.(p, 3 * c); }
     }
     await pole(g, io, p);
+    if (p.bankrot && !bolBankrot) await io.ukaz?.(p, 'bankrot', {});
     if (!p.von && koef(p) >= 1) {
       p.von = true;
       if (g.posledneKolo === null) g.posledneKolo = g.kolo;
       zapis(g, `${p.meno} je VON Z KLIETKY! Pasívny príjem pokryje výdavky. Dohrá sa toto kolo.`);
+      await io.ukaz?.(p, 'von', { a: A(p), b: B(p) });
     }
   }
   g.na = (g.na + 1) % g.hraci.length;

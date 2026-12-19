@@ -48,18 +48,25 @@
 
 <!-- 3. hra -->
 <main id="hra" class="hra" hidden>
-  <section class="lavy">
+  <section class="plocha" aria-label="Hracia plocha">
     <div class="board ring" id="board"></div>
-    <div class="box"><ul class="hraci-pas" id="hraci-pas"></ul></div>
-    <div class="box"><h3>Čo sa stalo</h3><ol class="log" id="log" aria-live="polite"></ol></div>
+    <ul class="rohy" id="rohy" aria-label="Hráči"></ul>
   </section>
-  <aside class="pravy" id="rozvaha" aria-label="Finančná rozvaha hráča na ťahu"></aside>
+  <aside class="pravy" aria-label="Prehľad hráča na ťahu">
+    <div class="zalozky" role="tablist" id="zalozky">
+      <button role="tab" data-zal="karta" aria-selected="true">Karta hráča</button>
+      <button role="tab" data-zal="vykaz" aria-selected="false">Finančný výkaz</button>
+      <button role="tab" data-zal="dennik" aria-selected="false">Denník</button>
+    </div>
+    <div class="obsah" id="rozvaha" role="tabpanel"></div>
+  </aside>
 </main>
 
 <!-- 4. koniec a debrief -->
 <main id="koniec" class="setup" hidden></main>
 
 <dialog id="dlg" aria-labelledby="dlg-nazov"></dialog>
+<div id="fx" popover="manual" aria-hidden="true"></div>
 
 <footer class="foot"><a href="navrhy.html">Návrhy dizajnu</a> · <a href="docs/dizajn-hry-v1.md">Pravidlá a dizajn hry</a></footer>
 <script type="module" src="js/ui.js"></script>
