@@ -3,77 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Von z klietky – návrhy dizajnu</title>
-<meta name="claude:search" content="Štyri návrhy vizuálneho štýlu online doskovej finančnej hry pre stredné školy. Herná obrazovka s doskou 56 polí, kartou príležitosti, hracím archom a hráčmi; prepína sa medzi štvorcovou doskou a kruhovým kolieskom. Podobné ako Monopoly, CASHFLOW alebo richup.io.">
-<meta name="description" content="Online finančná hra pre stredné školy. Štyri návrhy vizuálneho štýlu.">
+<title>Von z klietky</title>
+<meta name="claude:search" content="Online dosková finančná hra pre stredné školy, v ktorej mini škrečky behajú po kruhovej dráhe so 56 poľami. Hráči si nastavia meno, pohlavie a farbu oblečenia, vylosujú povolanie a kupujú investície, kým pasívny príjem neprekoná výdavky. Vpravo je finančná rozvaha hráča na ťahu. Podobné ako CASHFLOW alebo Monopoly.">
+<meta name="description" content="Finančná hra pre stredné školy: dostaň sa z klietky, keď ti majetok zaplatí život.">
 <link rel="icon" href="assets/hamster-mask.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Kalam:wght@400;700&family=Outfit:wght@400;500;600;700&family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="hra.css">
 </head>
 <body data-theme="skrecky">
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Von z klietky</strong><small>Návrhy dizajnu · verzia 0.1</small></div></div>
-  <nav class="tabs" aria-label="Variant dizajnu" id="tabs"></nav>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Von z klietky</strong><small>Finančná hra · Slovensko 2026</small></div></div>
+  <nav class="menu" id="menu" hidden>
+    <button class="btn" id="btn-posledne">Posledné kolo</button>
+    <button class="btn ghost" id="btn-nova">Nová hra</button>
+  </nav>
 </header>
 
-<p class="intro" id="intro"></p>
-
-<main class="stage">
-  <section class="board-wrap" aria-label="Herná plocha">
-    <div class="board" id="board"></div>
+<!-- 1. nastavenie hráčov -->
+<main id="setup" class="setup">
+  <section class="box">
+    <h1>Kto ide von z klietky?</h1>
+    <p class="muted">Máš 20 rokov, prvú prácu a pár stoviek na účte. Si von, keď ti majetok mesačne zaplatí aspoň toľko, koľko ťa stojí život.</p>
+    <div class="riadok" role="group" aria-label="Počet hráčov"><span>Počet hráčov</span><div class="btns" id="pocet"></div></div>
   </section>
-
-  <aside class="panel">
-    <article class="box card-now" aria-label="Aktuálna karta">
-      <header class="card-head"><span class="pill" data-t="P">Príležitosť · malá</span><span class="muted">P07</span></header>
-      <h2>Garsónka v Prievidzi na prenájom</h2>
-      <p class="muted">Starší byt 28 m², nájomník už býva. Hypotéka je započítaná v cashflow.</p>
-      <dl class="rows">
-        <div><dt>Cena</dt><dd>68 000 €</dd></div>
-        <div><dt>Vlastný vklad</dt><dd>14 000 €</dd></div>
-        <div><dt>Hypotéka</dt><dd>54 000 €</dd></div>
-        <div><dt>Cashflow</dt><dd class="pos">+55 €/mes.</dd></div>
-        <div><dt>Výnos z vkladu</dt><dd>4,7 % ročne</dd></div>
-      </dl>
-      <div class="btns"><button class="btn primary">Kúpiť</button><button class="btn">Nechať</button><button class="btn ghost">Ponúknuť hráčom</button></div>
-    </article>
-
-    <article class="box sheet" aria-label="Môj hrací arch">
-      <header class="me"><span class="av" style="--pc:var(--p1)">L</span><div><strong>Lucia</strong><small class="muted">Zdravotná sestra · 26 rokov</small></div><span class="cash">2 340 €</span></header>
-      <div class="abc">
-        <div><span>Mzda</span><b>1 150 €</b></div>
-        <div class="a"><span>A · pasívny príjem</span><b>120 €</b></div>
-        <div class="b"><span>B · výdavky</span><b>990 €</b></div>
-        <div class="c"><span>C · cashflow</span><b>+280 €</b></div>
-      </div>
-      <div class="koef">
-        <div class="koef-top"><span>Koeficient slobody A ÷ B</span><b>0,12</b></div>
-        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.12" aria-label="Koeficient slobody"><i style="width:12%"></i><em>klietka</em><em>von</em></div>
-        <svg class="spark" viewBox="0 0 120 30" aria-hidden="true"><polyline points="0,29 24,29 48,26 72,26 96,22 120,22"/></svg>
-      </div>
-    </article>
-
-    <article class="box players" aria-label="Hráči">
-      <h3>Hráči</h3>
-      <ul id="players"></ul>
-    </article>
-
-    <article class="box actions">
-      <div class="btns"><button class="btn primary big">Hodiť kockou</button><button class="btn">Pôžička</button><button class="btn" disabled title="Predávať sa dá len na poli Trh">Predať</button></div>
-      <ol class="log">
-        <li><b>Tomáš</b> kúpil ETF fond za 1 500 €</li>
-        <li><b>Ema</b> – Extra výdaj: oprava mobilu −180 €</li>
-        <li><b>Matej</b> – Výplata +510 €</li>
-      </ol>
-    </article>
-  </aside>
+  <section class="hraci-setup" id="hraci-setup"></section>
+  <section class="box nastavenia">
+    <label>Dĺžka hry
+      <select id="roky"><option value="6">6 rokov</option><option value="8" selected>8 rokov</option><option value="10">10 rokov</option><option value="12">12 rokov</option></select>
+    </label>
+    <label class="check"><input type="checkbox" id="skratena"> Skrátená verzia (bez polí Rodina a Podvod)</label>
+    <div class="btns"><button class="btn primary big" id="btn-losuj">Losovať povolania</button><button class="btn" id="btn-pokracuj" hidden>Pokračovať v rozohratej hre</button></div>
+  </section>
 </main>
 
-<section class="compare" id="compare" aria-label="Porovnanie variantov"></section>
+<!-- 2. losovanie povolaní -->
+<main id="losovanie" class="setup" hidden>
+  <section class="box"><h1>Losovanie povolaní</h1><p class="muted">Každý dostal prvú prácu. Pozri sa na tri čísla: <b>B</b> sú tvoje výdavky (latka, ktorú musíš prekonať) a <b>C</b> je to, čo ti mesačne zostane.</p></section>
+  <section class="los" id="los"></section>
+  <div class="btns center-btns"><button class="btn primary big" id="btn-start">Začať hru</button></div>
+</main>
 
-<footer class="foot">Návrh vizuálu. Herná mechanika podľa dizajnu v1.0 príde v ďalšom kroku.</footer>
-<script src="app.js"></script>
+<!-- 3. hra -->
+<main id="hra" class="hra" hidden>
+  <section class="lavy">
+    <div class="board ring" id="board"></div>
+    <div class="box"><ul class="hraci-pas" id="hraci-pas"></ul></div>
+    <div class="box"><h3>Čo sa stalo</h3><ol class="log" id="log" aria-live="polite"></ol></div>
+  </section>
+  <aside class="pravy" id="rozvaha" aria-label="Finančná rozvaha hráča na ťahu"></aside>
+</main>
+
+<!-- 4. koniec a debrief -->
+<main id="koniec" class="setup" hidden></main>
+
+<dialog id="dlg" aria-labelledby="dlg-nazov"></dialog>
+
+<footer class="foot"><a href="navrhy.html">Návrhy dizajnu</a> · <a href="docs/dizajn-hry-v1.md">Pravidlá a dizajn hry</a></footer>
+<script type="module" src="js/ui.js"></script>
 </body>
 </html>
