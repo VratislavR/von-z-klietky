@@ -236,8 +236,8 @@ test('dlhá hra (40 rokov): výplata raz ročne = 12 × cashflow, 80 kôl, hrá 
   await tah(g, io);
   if (p.koefHist.length === 2) assert.ok(Math.abs(p.hotovost - pred - 12 * c) < 1500, 'výplata ~ 12 × C');
   while (!g.koniec) await tah(g, io);
-  assert.equal(g.kolo, 80, 'východ z klietky v dlhej hre hru neukončí');
-  assert.equal(rok(g), 60);
+  assert.ok(g.kolo === 80 || g.vsetciVon, 'skončí v 60 alebo keď sú všetci von');
+  assert.ok(g.vsetciVon || rok(g) === 60);
   assert.equal(kolZaRok(g), 2);
 });
 
@@ -338,7 +338,7 @@ test('štartovacie scenáre: vek, mzda, dlh, bývanie u rodičov, živnosť', as
   assert.ok(ziv.prof.includes('SZČO') && ziv.auto); assert.equal(ziv.hotovost, 450 + 2200);
   // po strednej: v 21 sa osamostatní, nájom už nie je príspevok rodičom
   const g = novaHra({ hraci: [{ prof: 'PR08', ai: true }], roky: 47, scenar: 'po-strednej', seed: 2 });
-  while (rok(g) < 23) await tah(g, io);
+  while (rok(g) < 23 && !g.koniec) await tah(g, io);
   assert.ok(!g.hraci[0].uRodicov && g.hraci[0].milniky.includes('odchod'), 'osamostatnil sa');
 });
 
@@ -384,10 +384,10 @@ test('opakované otázky: dieťa každé 3 roky do 40, bývanie každých 5 roko
   const io2 = { vyber: () => 0 };
   const orig = io2.vyber;
   // počítač sa rozhoduje sám; otázky zachytíme z denníka
-  while (rok(g) < 62) { await tah(g, io); for (const l of g.log.slice(-6)) if (/Dieťa\\?|Ďalšie dieťa\\?|bývanie|Väčšie bývanie/.test(l) && !otazky.includes(l)) otazky.push(l); }
+  while (rok(g) < 62 && !g.koniec) { await tah(g, io); for (const l of g.log.slice(-6)) if (/Dieťa\\?|Ďalšie dieťa\\?|bývanie|Väčšie bývanie/.test(l) && !otazky.includes(l)) otazky.push(l); }
   const deti = otazky.filter(l => /Dieťa\\?|Ďalšie dieťa\\?/.test(l)).length;
   if (p.partner) assert.ok(deti >= 3, `otázok na dieťa: ${deti}`);
-  assert.ok((p.otazky?.byvanie || 0) > 60 || p.aktiva.some(a => a.nazov?.startsWith('Rodinný dom')), 'bývanie sa riešilo opakovane');
+  assert.ok(rok(g) < 30 || (p.otazky?.byvanie || 0) >= 35 || p.aktiva.some(a => a.nazov?.startsWith('Rodinný dom')), 'bývanie sa riešilo opakovane');
   assert.ok((p.detiRoky || []).every(y => rok(g) - y < 24), 'staršie deti sa osamostatnili');
   void orig;
 });
@@ -401,4 +401,14 @@ test('majiteľ bytu nedostane kauciu ani sťahovanie do podnájmu', async () => 
     await pole(g, { vyber: () => 0 }, p);
     assert.ok(!/podnájom|podnájmu/.test(g.log.at(-1)), g.log.at(-1));
   }
+});
+
+test('hra skončí, keď majú všetci pasívny príjem aspoň na úrovni výdavkov', async () => {
+  const g = novaHra({ hraci: vsetciAI(2), roky: 45, seed: 30 });
+  for (const p of g.hraci) p.aktiva.push({ id: 'x', nazov: 'Firma', typ: 'biznis', cena: 0, vklad: 0, uver: 0, cf: 99999, ks: 1 });
+  await tah(g, io); assert.ok(!g.koniec, 'kolo sa dohrá');
+  await tah(g, io); assert.ok(g.koniec && g.vsetciVon, 'po kole koniec');
+  const h = novaHra({ hraci: vsetciAI(2), roky: 45, seed: 31 });
+  h.hraci[0].aktiva.push({ id: 'x', nazov: 'Firma', typ: 'biznis', cena: 0, vklad: 0, uver: 0, cf: 99999, ks: 1 });
+  await tah(h, io); await tah(h, io); assert.ok(!h.koniec, 'jeden von nestačí');
 });

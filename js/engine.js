@@ -679,7 +679,9 @@ export function posun(g) {
   g.na = (g.na + 1) % g.hraci.length;
   if (g.na === 0) {
     g.kolo++;
-    if (g.kolo >= g.maxKol || (g.posledneKolo !== null && g.kolo > g.posledneKolo)) {
+    if (g.hraci.every(p => koef(p) >= 1)) { // všetci sú von z klietky – nie je na čo čakať
+      g.koniec = true; g.vsetciVon = true; zapis(g, 'Všetci hráči majú pasívny príjem aspoň na úrovni výdavkov – všetci sú von z klietky! Koniec hry.');
+    } else if (g.kolo >= g.maxKol || (g.posledneKolo !== null && g.kolo > g.posledneKolo)) {
       g.koniec = true; zapis(g, 'Koniec hry. Ideme rátať body.');
     }
   }

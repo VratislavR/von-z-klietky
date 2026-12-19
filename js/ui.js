@@ -688,7 +688,7 @@ function koniec() {
   const yI = v => 200 - (v - minI) / (maxI - minI) * 190;
   const krivkyI = g.hraci.map(p => `<polyline style="stroke:${p.farba}" points="${(p.imanieHist || []).map((v, i) => `${(i / (nI - 1)) * 600},${yI(v)}`).join(' ')}"/>`).join('');
   $('koniec').innerHTML = `
-    <section class="box"><h1>Koniec hry</h1><p class="muted">Body: koeficient slobody × 100, 1 bod za každých 1 000 € čistého imania, rezerva +10, von z klietky +50, každý podvod −10.</p>
+    <section class="box"><h1>${g.vsetciVon ? 'Všetci sú von z klietky!' : 'Koniec hry'}</h1>${g.vsetciVon ? `<p class="pozn">Hra skončila v ${rok(g)} rokoch, lebo všetkým hráčom pasívny príjem pokrýva výdavky.</p>` : ''}<p class="muted">Body: koeficient slobody × 100, 1 bod za každých 1 000 € čistého imania, rezerva +10, von z klietky +50, každý podvod −10.</p>
       <div class="scroll"><table class="tab"><thead><tr><th>#</th><th>Hráč</th><th>Finančné zdravie</th><th>Koeficient</th><th>Imanie</th><th>Rezerva</th><th>Von</th><th>Podvody</th><th>Spolu</th></tr></thead><tbody>
       ${poradie.map(({ p, s }, i) => `<tr><td>${i + 1}.</td><td><span class="mini-fig">${fig(p)}</span> <b>${esc(p.meno)}</b><br><small class="muted">${esc(p.prof)}</small></td>
         <td><b style="color:${zdravie(p).c}">${zdravie(p).uroven}/7</b> <small>${zdravie(p).t}</small></td>
