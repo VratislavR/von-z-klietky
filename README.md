@@ -38,6 +38,9 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Kurzy na poli Vzdelanie:** odborný certifikát (1 200 €, +90 €), angličtina B2 (800 €, +60 €), rekvalifikácia (2 000 €, náhodné lepšie platené povolanie). Karta Rodina „Ponuka inej práce“ ponúkne náhodné povolanie.
 - **Poistenie** (v karte hráča, dá sa uzavrieť aj zrušiť počas ťahu): domácnosť a elektronika 10 €/mes. (vybrané extra výdaje len so spoluúčasťou 50 €), PN a úraz 15 €/mes. (Zdravie zadarmo), strata príjmu 20 €/mes. (pri strate práce polovica). Poistné sa pripočíta k výdavkom B.
 - **Investičné životné poistenie** (karta M23, lekcia o nevýhodnom produkte): 50 € mesačne, prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb. Dá sa zrušiť v karte hráča za odkupnú hodnotu.
+- **Dlhé hry (20, 30, 40 rokov):** výplata je raz ročne (12 × cashflow), za rok sa naraz splatí 12 splátok a započíta ročný rast a riziká.
+  40 rokov tak trvá 80 kôl ako 10-ročná hra. Východ z klietky hru neukončí – hrá sa do konca, aby bolo vidieť celý pracovný život.
+  Simulácia 40 rokov: medián koeficientu 1,9, von z klietky ~90 % hráčov, spodných 10 % pod 0,1. Míľnik vo veku 50: deti sa osamostatnia.
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
 

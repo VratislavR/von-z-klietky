@@ -1,7 +1,7 @@
 // Rozhranie hry: nastavenie, losovanie, doska so škrečkami, rozvaha, dialógy, koniec.
 import {
   DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
-  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, ukonciPoKole, rok, eur, RASTOVE, TYPY, KOL_ZA_ROK, MAX_KUSOV,
+  pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, ukonciPoKole, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { PROFESIE, RAST, POISTENIA } from './data.js';
@@ -160,7 +160,7 @@ function kresliStred() {
   $('stred').innerHTML = `
     <span class="logo big" aria-hidden="true"></span>
     <div class="title">VON Z KLIETKY</div>
-    <div class="sub">Rok ${Math.min(rok(g) - 19, g.maxKol / KOL_ZA_ROK)} z ${g.maxKol / KOL_ZA_ROK} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
+    <div class="sub">Rok ${Math.min(rok(g) - 19, g.maxKol / kolZaRok(g))} z ${g.maxKol / kolZaRok(g)} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
     <div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
     <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
     <p class="udalost">${esc(g.log.at(-1) || '')}</p>
@@ -215,7 +215,7 @@ function kresliRozvahu() {
       <div class="b"><span>B · výdavky</span><b>${eur(b)}</b></div>
       <div class="c"><span>C · cashflow</span><b>${plus(c)}</b></div>
     </div>
-    <p class="vzorec muted">C = mzda + A − B = ${eur(p.mzda)} + ${eur(a)} − ${eur(b)} · výplata = 3 × C = <b>${plus(3 * c)}</b></p>
+    <p class="vzorec muted">C = mzda + A − B = ${eur(p.mzda)} + ${eur(a)} − ${eur(b)} · výplata = ${mesiacov(g)} × C = <b>${plus(mesiacov(g) * c)}</b></p>
     <div class="koef">
       <div class="koef-top"><span>Koeficient slobody A ÷ B</span><b>${k.toFixed(2).replace('.', ',')}</b></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${k.toFixed(2)}" aria-label="Koeficient slobody"><i style="width:${Math.min(100, k * 100)}%"></i><em>klietka</em><em>von</em></div>
@@ -356,14 +356,14 @@ function kartaHtml(druh, ctx) {
   const suma = (n, neg) => `<p class="velke ${neg ? 'neg' : 'pos'}">${neg ? '−' + eur(n) : plus(n)}</p>`;
   switch (druh) {
     case 'lotto': return k('L', 'Výhra v lotte', rod(p, 'Vyhral(a) si 5 000 €!'), 'Peniaze máš v hotovosti. Ak ich do 2 ťahov neinvestuješ, polovicu minieš – presne ako väčšina výhercov v skutočnosti.', suma(ctx.suma));
-    case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), 'Dostávaš 3 × mesačný cashflow C.', suma(ctx.suma, ctx.suma < 0));
+    case 'vyplata': return k('V', 'Výplata', rod(p, 'Pristál(a) si na výplate'), `Dostávaš ${mesiacov(g)} × mesačný cashflow C${mesiacov(g) === 12 ? ' – v dlhej hre je výplata raz za rok' : ''}.`, suma(ctx.suma, ctx.suma < 0));
     case 'praca': return k('S', 'Strata práce', 'Firma prepúšťa', ctx.poistene ? 'Kým nájdeš novú prácu, 2 kolá stojíš. Poistenie straty príjmu zaplatilo polovicu výdavkov.' : 'Kým nájdeš novú prácu, zaplatíš jeden mesiac výdavkov a 2 kolá stojíš. Poistenie straty príjmu by zaplatilo polovicu.', suma(ctx.suma, true));
     case 'zdravie': return k('Z', 'Zdravie', 'Si na PN', ctx.poistene ? 'Poistenie PN a úrazu preplatilo celý výpadok príjmu.' : ctx.rezerva ? 'Núdzová rezerva ti ušetrila polovicu nákladov.' : 'Bez núdzovej rezervy (3 × výdavky v hotovosti) ani poistenia platíš celú sumu.', ctx.suma ? suma(ctx.suma, true) : '');
     case 'kupene': return k('P', 'Kúpené', esc(c.nazov) + (ctx.ks > 1 ? ` · ${ctx.ks} ks` : ''), c.ef?.mzda ? `Mzda +${eur(c.ef.mzda)} mesačne.` : `Cashflow ${plus(ctx.ks * c.cf)} mesačne${RASTOVE.includes(c.typ) ? ', zarobíš pri predaji na Trhu' : ''}.`, suma(ctx.ks * c.vklad, true));
     case 'predane': return k('T', 'Predané', nazovA(ctx.aktivum), 'Peniaze z predaja sú v hotovosti. Čo s nimi teraz?', suma(ctx.vynos));
     case 'kurz': return k('K', 'Vzdelanie', ctx.nova ? 'Nové povolanie!' : 'Kurz je hotový', ctx.nova ? `Rekvalifikácia: z povolania ${esc(ctx.stara)} na ${esc(ctx.nova)}. Mzda ${eur(p.mzda)} mesačne.` : `${esc(ctx.kurz.nazov)}: mzda +${eur(ctx.kurz.mzda || 150)} mesačne. Pozor: mzda nie je pasívny príjem.`);
     case 'dar': return k('D', 'Dobročinnosť', 'Ďakujeme!', 'Nasledujúce 3 ťahy hádžeš dvomi kockami.', suma(ctx.suma, true));
-    case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. Toto kolo sa dohrá a hra končí.`);
+    case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. ${mesiacov(g) === 12 ? 'V dlhej hre sa hrá ďalej – sleduj, ako rastie tvoj majetok.' : 'Toto kolo sa dohrá a hra končí.'}`);
     case 'krach': return k('S', 'Krach podniku', `${nazovA(ctx.aktivum)} skončil`, ctx.aktivum.uver > 0 ? `Podnik zanikol, ale úver ${eur(ctx.aktivum.uver)} ostáva a treba ho splácať ďalej. Takto vyzerá riziko podnikania.` : `Podnik zanikol a vklad ${eur(ctx.aktivum.vklad)} je preč. Preto sa neoplatí dať všetko do jedného podniku.`);
     case 'cas': return k('E', 'Nestíhaš', 'Podnikanie popri práci', `Popri práci a ${ctx.pocet} ${ctx.pocet > 1 ? 'podnikoch' : 'podniku'} nestíhaš všetko: ${nazovA(ctx.aktivum)} tento štvrťrok nezarobil nič. Čím viac podnikov, tým častejšie sa to stane.`, suma(ctx.strata, true));
     case 'splatene': return k('V', 'Dlh splatený', esc(ctx.nazov), ctx.cf ? `Úver je splatený – cashflow z aktíva stúpa o ${eur(ctx.splatka)} mesačne.` : `Posledná splátka! Výdavky klesajú o ${eur(ctx.splatka)} mesačne.`);

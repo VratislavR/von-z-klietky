@@ -185,6 +185,8 @@ export const MILNIKY = [
   { id: 'dieta2', vek: 29, podmienka: 'deti', nazov: 'Druhé dieťa?', popis: 'Ďalších ~250 € mesačne, daňový bonus ~100 € mesačne.', volby: [
     { text: 'Áno', ef: { deti: 250, mzda: 100, platba: 600 } },
     { text: 'Jedno nám stačí', ef: {}, ai: true }] },
+  { id: 'detiOdchod', vek: 50, podmienka: 'deti', nazov: 'Deti sa osamostatnili', popis: 'Deti majú vlastnú prácu a bývanie. Výdavky na ne končia, rovnako aj daňový bonus.', volby: [
+    { text: 'Hurá, máme viac peňazí!', ef: { detiOdchod: true }, ai: true }] },
 ];
 
 // Pole Vzdelanie: kurzy zvyšujú mzdu (nie pasívny príjem!); rekvalifikácia = náhodné nové, lepšie platené povolanie.

@@ -223,3 +223,19 @@ test('investičné životné poistenie: prvé 2 roky sa hodnota netvorí, zruše
   assert.equal(p.hotovost, h + a.cena);
   assert.equal(C(p), c0, 'po zrušení platby končia');
 });
+
+test('dlhá hra (40 rokov): výplata raz ročne = 12 × cashflow, 80 kôl, hrá sa do konca', async () => {
+  const { mesiacov, kolZaRok, rok } = await import('../js/engine.js');
+  const g = novaHra({ hraci: vsetciAI(2), roky: 40, seed: 5 });
+  assert.equal(mesiacov(g), 12);
+  assert.equal(g.maxKol, 80);
+  const p = g.hraci[0];
+  p.pole = 6;
+  const pred = p.hotovost, c = C(p);
+  await tah(g, io);
+  if (p.koefHist.length === 2) assert.ok(Math.abs(p.hotovost - pred - 12 * c) < 1500, 'výplata ~ 12 × C');
+  while (!g.koniec) await tah(g, io);
+  assert.equal(g.kolo, 80, 'východ z klietky v dlhej hre hru neukončí');
+  assert.equal(rok(g), 60);
+  assert.equal(kolZaRok(g), 2);
+});

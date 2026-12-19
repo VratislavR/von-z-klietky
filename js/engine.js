@@ -13,6 +13,9 @@ const BALICKY = { MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD };
 const KARTA = Object.fromEntries(Object.values(BALICKY).flat().map(c => [c.id, c]));
 export const karta = id => KARTA[id];
 export const KOL_ZA_ROK = 8; // jedno kolo ≈ 3,5 poľa ≈ 1/16 okruhu, okruh = 2 roky
+// Výplata pokrýva 3 mesiace (štvrťrok). V hrách nad 12 rokov pokrýva 12 mesiacov (rok), aby sa 40 rokov dalo dohrať.
+export const mesiacov = g => g.mesiacov || 3;
+export const kolZaRok = g => KOL_ZA_ROK * 3 / mesiacov(g);
 
 // ---------- výpočty hracieho archu ----------
 export const A = p => p.aktiva.reduce((s, a) => s + a.cf, 0);
@@ -65,7 +68,8 @@ export const FARBY = ['#e03131', '#1c7ed6', '#f08c00', '#7048e8', '#0ca678', '#d
 
 export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now() }) {
   if (hraci.length < 1 || hraci.length > 6) throw new Error('Hra je pre 1 až 6 hráčov.');
-  const g = { rs: seed | 0, kolo: 0, maxKol: roky * KOL_ZA_ROK, posledneKolo: null, koniec: false, skratena, na: 0, log: [], balicky: {} };
+  const g = { rs: seed | 0, kolo: 0, mesiacov: roky > 12 ? 12 : 3, posledneKolo: null, koniec: false, skratena, na: 0, log: [], balicky: {} };
+  g.maxKol = roky * kolZaRok(g);
   for (const k of Object.keys(BALICKY)) g.balicky[k] = zamiesaj(g, BALICKY[k].map(c => c.id));
   const volne = zamiesaj(g, PROFESIE);
   g.hraci = hraci.map((h, i) => {
@@ -172,6 +176,7 @@ function efekt(g, p, ef, nazov) {
   if (ef.najom) p.najom = Math.max(0, p.najom + ef.najom);
   if (ef.najomPct) p.najom = Math.round(p.najom * (1 + ef.najomPct / 100) / 5) * 5;
   if (ef.partner) p.partner = true;
+  if (ef.detiOdchod) { p.mzda -= Math.round(p.deti / 250) * 100; p.deti = 0; } // daňový bonus končí s výdavkami na deti
   if (ef.auto) p.auto = true;
   if (ef.domov) { // vlastné bývanie: nájom končí, pribudne hypotéka (dlh) a byt (majetok bez príjmu)
     const { nazov: n, cena, vklad } = ef.domov, uver = cena - vklad;
@@ -308,11 +313,12 @@ async function trh(g, io, p) {
 
 // ---------- štvrťrok: splácanie dlhov, hodnota majetku, riziko podnikania ----------
 function udalost(g, p, druh, ctx) { (g.udalosti ||= []).push({ i: g.hraci.indexOf(p), druh, ctx }); }
-const splacaj = (zostatok, splatka, urok) => { for (let m = 0; m < 3; m++) zostatok -= splatka - zostatok * urok / 12; return zostatok; };
+const splacaj = (zostatok, splatka, urok, mes) => { for (let m = 0; m < mes; m++) zostatok -= splatka - zostatok * urok / 12; return zostatok; };
 
 export function stvrtrok(g, p) {
+  const mes = mesiacov(g), sanca = x => 1 - (1 - x) ** (mes / 3); // riziká sú zadané za štvrťrok
   for (const d of [...p.dlhy]) {
-    d.suma = splacaj(d.suma, d.splatka, d.urok ?? 0.08);
+    d.suma = splacaj(d.suma, d.splatka, d.urok ?? 0.08, mes);
     if (d.suma < 1) {
       p.dlhy.splice(p.dlhy.indexOf(d), 1);
       zapis(g, `${p.meno} splatil(a) celý dlh „${d.nazov}“ – výdavky −${eur(d.splatka)}/mes.`, p);
@@ -320,7 +326,7 @@ export function stvrtrok(g, p) {
     }
   }
   if (p.pozicka > 0) {
-    p.pozicka = splacaj(p.pozicka, p.pozickaSplatka, UROK_BANKY);
+    p.pozicka = splacaj(p.pozicka, p.pozickaSplatka, UROK_BANKY, mes);
     if (p.pozicka < 1) {
       zapis(g, `${p.meno} splatil(a) pôžičku z banky – výdavky −${eur(p.pozickaSplatka)}/mes.`, p);
       udalost(g, p, 'splatene', { nazov: 'Pôžička z banky', splatka: p.pozickaSplatka });
@@ -331,7 +337,7 @@ export function stvrtrok(g, p) {
     if (a.uver > 0) {
       const [u, roky] = UVERY[a.typ] || [0.05, 20];
       a.splatkaUveru ||= anuita(a.uver, u, roky);
-      a.uver = splacaj(a.uver, a.splatkaUveru, u);
+      a.uver = splacaj(a.uver, a.splatkaUveru, u, mes);
       if (a.uver < 1) {
         a.uver = 0; a.cf += a.splatkaUveru;
         zapis(g, `${p.meno} splatil(a) úver na ${a.nazov} – cashflow +${eur(a.splatkaUveru)}/mes.`, p);
@@ -339,24 +345,24 @@ export function stvrtrok(g, p) {
       }
     }
     if (a.typ === 'izp') { // prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb
-      a.stvrtroky = (a.stvrtroky || 0) + 1; a.zaplatene = (a.zaplatene || 0) - 3 * a.cf;
-      if (a.stvrtroky > 8) a.cena += Math.round(-3 * a.cf * 0.85);
+      a.mesiace = (a.mesiace ?? 3 * (a.stvrtroky || 0)) + mes; a.zaplatene = (a.zaplatene || 0) - mes * a.cf;
+      a.cena += Math.round(-a.cf * 0.85 * Math.max(0, Math.min(mes, a.mesiace - 24)));
     }
     const r = RAST[a.typ];
-    if (r) a.cena = Math.max(0, Math.round(a.cena * ((1 + (a.rast ?? r[0])) ** 0.25 + r[1] * (2 * rnd(g) - 1))));
+    if (r) a.cena = Math.max(0, Math.round(a.cena * ((1 + (a.rast ?? r[0])) ** (mes / 12) + r[1] * Math.sqrt(mes / 3) * (2 * rnd(g) - 1))));
   }
   let strata = 0;
   for (const a of p.aktiva.filter(x => RIZIKO[x.typ])) {
-    if (rnd(g) >= RIZIKO[a.typ]) continue;
+    if (rnd(g) >= sanca(RIZIKO[a.typ])) continue;
     p.aktiva.splice(p.aktiva.indexOf(a), 1);
     if (a.uver > 0) p.dlhy.push({ nazov: `Úver po krachu: ${a.nazov}`, suma: a.uver, splatka: anuita(a.uver, 0.06, 10), urok: 0.06 });
     zapis(g, `${p.meno}: ${a.nazov} skrachoval(a)${a.uver > 0 ? `, úver ${eur(a.uver)} treba splácať ďalej` : ''}.`, p);
     udalost(g, p, 'krach', { aktivum: a });
   }
   const podniky = p.aktiva.filter(x => RIZIKO[x.typ] && x.cf > 0);
-  if (podniky.length && rnd(g) < RIZIKO.cas * podniky.length) {
+  if (podniky.length && rnd(g) < sanca(RIZIKO.cas) * podniky.length) {
     const a = podniky[Math.floor(rnd(g) * podniky.length)];
-    strata = 3 * a.cf;
+    strata = mes * a.cf;
     zapis(g, `${p.meno} popri práci nestíhal(a): ${a.nazov} tento štvrťrok nezarobil(a) nič (−${eur(strata)}).`, p);
     udalost(g, p, 'cas', { aktivum: a, strata, pocet: podniky.length });
   }
@@ -380,11 +386,11 @@ async function ponukaPrace(g, io, p, c) {
 // ---------- ťah ----------
 function vyplata(g, p) {
   const strata = stvrtrok(g, p);
-  const c = C(p) - strata / 3;
-  if (c >= 0) p.hotovost += 3 * c; else zaplat(g, p, -3 * c, 'záporný cashflow', true);
+  const mes = mesiacov(g), c = C(p) - strata / mes;
+  if (c >= 0) p.hotovost += mes * c; else zaplat(g, p, -mes * c, 'záporný cashflow', true);
   p.koefHist.push(Math.round(koef(p) * 100) / 100);
   p.imanieHist.push(Math.round(imanie(p)));
-  zapis(g, `${p.meno}: výplata ${c >= 0 ? '+' : '−'}${eur(Math.abs(3 * c))} (3 × cashflow).`);
+  zapis(g, `${p.meno}: výplata ${c >= 0 ? '+' : '−'}${eur(Math.abs(mes * c))} (${mes} × cashflow).`);
 }
 
 export async function pole(g, io, p) {
@@ -513,8 +519,9 @@ export async function odohraj(g, io) {
     if (p.bankrot && !bolBankrot) await io.ukaz?.(p, 'bankrot', {});
     if (!p.von && koef(p) >= 1) {
       p.von = true;
-      if (g.posledneKolo === null) g.posledneKolo = g.kolo;
-      zapis(g, `${p.meno} je VON Z KLIETKY! Pasívny príjem pokryje výdavky. Dohrá sa toto kolo.`);
+      const dlha = mesiacov(g) === 12; // v dlhej hre (celý život) sa hrá ďalej až do konca
+      if (!dlha && g.posledneKolo === null) g.posledneKolo = g.kolo;
+      zapis(g, `${p.meno} je VON Z KLIETKY! Pasívny príjem pokryje výdavky.${dlha ? ' Hrá sa ďalej až do konca zvoleného obdobia.' : ' Dohrá sa toto kolo.'}`);
       await io.ukaz?.(p, 'von', { a: A(p), b: B(p) });
     }
   }
@@ -532,5 +539,5 @@ export function posun(g) {
 
 // Učiteľ ukončí hru po dohraní aktuálneho kola.
 export function ukonciPoKole(g) { if (g.posledneKolo === null) g.posledneKolo = g.kolo; }
-export const rok = g => 20 + Math.floor(g.kolo / KOL_ZA_ROK);
+export const rok = g => 20 + Math.floor(g.kolo / kolZaRok(g));
 export { TYPY, RASTOVE };
