@@ -11,7 +11,7 @@ Mini škrečky behajú po kruhovej dráhe s 56 poľami. Si von z klietky, keď t
 2. Každý si vylosuje povolanie – mzdu, výdavky, dlh a štartovaciu hotovosť. V režime „Každý si vyberie sám“ si povolanie zvolí hráč.
 3. Hádžeš kockou, škrečok beží po poliach. Vpravo vidíš svoju **finančnú rozvahu**: príjmy a výdavky, tri čísla A / B / C, koeficient slobody a súvahu (majetok a dlhy).
 4. Po hode a vyhodnotení poľa ťah ukončíš tlačidlom **Ukončiť ťah** – dovtedy môžeš v banke splácať alebo si požičať.
-5. Hra končí po zvolenom počte rokov, alebo keď niekto dosiahne koeficient 1,00 (dohrá sa kolo). Potom bodovanie a debrief.
+5. Hra končí v 65 rokoch, alebo keď majú všetci hráči koeficient aspoň 1,00 (dohrá sa kolo). Potom bodovanie a debrief.
 
 Hra sa hrá na jednom zariadení (počítač alebo projektor v triede). Rozohratá hra sa ukladá v prehliadači.
 
@@ -23,7 +23,6 @@ banka (pôžičky po 500 €, 2 % mesačne, limit 12 × cashflow), núdzová rez
 
 Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
-- **Núdzová pôžička:** keď nemáš na povinný výdavok, banka požičia aj nad limit. Bankrot (§3.4) nastáva až pri výplate so záporným cashflow.
 - **Inflácia** zvýši výdavky aj mzdy o 5 %; pasívny príjem sa nezmení, takže koeficient slobody klesá.
 - **Kusy:** automaty, stánky, 3D tlač, kolobežky, stany, garsónky, byty a finančné aktíva (ETF, akcie, dlhopis, zlato, krypto) sa dajú kúpiť po 1 – 3 kusoch a dokupovať. Domy, garáže, firmy, fotovoltika rodičom či podiel v e-shope kamaráta sa dajú vlastniť len raz.
 - **Splácanie dlhov:** každá výplata (= štvrťrok) splatí z každého dlhu 3 mesačné splátky – časť ide na úrok, zvyšok znižuje istinu.
@@ -38,15 +37,13 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Kurzy na poli Vzdelanie:** odborný certifikát (1 200 €, +90 €), angličtina B2 (800 €, +60 €), rekvalifikácia (2 000 €, náhodné lepšie platené povolanie). Karta Rodina „Ponuka inej práce“ ponúkne náhodné povolanie.
 - **Poistenie** (v karte hráča, dá sa uzavrieť aj zrušiť počas ťahu): domácnosť a elektronika 10 €/mes. (vybrané extra výdaje len so spoluúčasťou 50 €), PN a úraz 15 €/mes. (Zdravie zadarmo). Poistné sa pripočíta k výdavkom B.
 - **Investičné životné poistenie** (karta M23, lekcia o nevýhodnom produkte): 50 € mesačne, prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb. Dá sa zrušiť v karte hráča za odkupnú hodnotu.
-- **Dlhé hry (20, 30, 40 rokov):** výplata je raz ročne (12 × cashflow), za rok sa naraz splatí 12 splátok a započíta ročný rast a riziká.
-  40 rokov tak trvá 80 kôl ako 10-ročná hra. Východ z klietky hru neukončí – hrá sa do konca, aby bolo vidieť celý pracovný život.
-  Simulácia 40 rokov: medián koeficientu 1,9, von z klietky ~90 % hráčov, spodných 10 % pod 0,1. Míľnik vo veku 50: deti sa osamostatnia.
+- **Celý život:** výplata je každý štvrťrok (3 × cashflow). Východ jedného hráča hru neukončí – hrá sa, kým nie sú von všetci alebo do 65 rokov.
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
 - Jedno kolo ≈ 1/8 roka (okruh = 2 roky pri priemernom hode 3,5).
 
 ## Rytmus a pocit z hry
 
-- **Súhrn roka:** po každom hernom roku (v dlhej hre každých 5 rokov) obrazovka so správami zo sveta a zmenou majetku, pasívneho príjmu, výdavkov a koeficientu každého hráča.
+- **Súhrn roka:** po každom hernom roku obrazovka so správami zo sveta a zmenou majetku, pasívneho príjmu, výdavkov a koeficientu každého hráča.
 - **Tempo:** pomalší pohyb škrečka, pás „Na ťahu“ pri striedaní hráčov, rýchlosť ťahov počítača (pomaly / normálne / rýchlo) v nastavení.
 - **Peniaze:** sumy sa animovane pretočia k novej hodnote, pri výplate preletia mince ku kartičke hráča.
 - **Zvuk:** hudba počas okien stíchne, jemné zvuky kliknutí a otvorenia karty, melódia pri súhrne roka.
@@ -55,7 +52,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 ## Celý pracovný život a finančné zdravie
 
-- Hra sa hrá vždy od 20 do 65 rokov (výplata raz ročne, 90 kôl). Učiteľ ju môže ukončiť skôr tlačidlom **Posledné kolo**.
+- Hra sa hrá vždy od 20 do 65 rokov (výplata = štvrťrok, rok = 8 kôl, najviac 360 kôl). Učiteľ ju môže ukončiť skôr tlačidlom **Posledné kolo**.
 - Ťahy počítača majú pevné, pokojné tempo.
 - **Bilancia vo veku 30, 40, 50 a 60 rokov:** pre každého hráča úroveň podľa metodiky
   [7 stupňov finančného zdravia](https://www.anitaklimkova.sk/financne-sluzby/financne-zdravie/) (Mgr. Anita Klimková)
@@ -67,12 +64,15 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Inflácia 2 % ročne:** pri každej výplate rastú mzdy, výdavky, nájom, výdavky na deti aj nájomné z nehnuteľností.
   Ceny kariet (investície, výdavky, udalosti, kurzy, ponuky práce) sú vždy v dnešných cenách. Karty Inflácia na Trhu sú mimoriadne skoky navyše.
 - **Strata práce:** zamestnanec zaplatí jeden mesiac výdavkov a 2 kolá stojí. SZČO (kaderník, elektrikár) 3 kolá stojí bez zákaziek, ale nič neplatí a príjem sa nemení.
-- **Mínus na účte:** keď nemáš na výdavok, účet ide do mínusu (úrok 15 % ročne) až po 3 mesačné mzdy; za hranicou osobný bankrot.
+- **Mínus na účte:** keď nemáš na výdavok, účet ide do mínusu (úrok 15 % ročne) až po 3 mesačné mzdy; za hranicou osobný bankrot: banka predá majetok (vlastný byt až posledný, splatí sa hypotéka) a zvyšné dlhy sa odpíšu.
+- **Doprava kedykoľvek:** v karte hráča sa dá počas ťahu prejsť medzi MHD, jazdeným autom a novým autom na úver. Auto je v súvahe, stráca 15 % ročne, predáva sa o 10 % pod trhovou cenou a splatí sa z neho úver. Povolania, ktoré auto potrebujú, na MHD prejsť nemôžu.
+- **Hypotéka** je najviac na 30 rokov a splatená do 70. roku života. **Poistné** rastie s cenami.
+- **Výhra v lotto:** na investovanie sú celé 2 ťahy, potom sa polovica minie.
 - **Auto:** výdavky na auto (servis, pokuta, STK a PZP) len pre hráčov s autom, autoškola len bez auta. Automechanik, elektrikár a vodič majú auto od začiatku.
 - **Kurzy** sa dajú absolvovať len raz. **Jednorazové udalosti** (pes, mačka, dedičstvo, svadba súrodenca) prídu najviac raz. Nové udalosti: pôžička kamarátovi, vytopený byt, zlomená noha, mačka, dovolenka snov, odmena za zlepšovák.
 - **Predaj kedykoľvek:** ETF, akcie, dlhopisy, zlato a krypto za trhovú cenu s poplatkom 1 %. **Vlastný byt** sa dá predať (−3 % realitke, splatí sa hypotéka) a ísť do nájmu.
 - **Dôchodok v 65:** záverečná tabuľka „Vyžiješ na dôchodku?“ – štátny dôchodok (orientačne polovica mzdy) + pasívny príjem oproti výdavkom.
-- **Návod** v 14 krokoch na začiatku hry a tlačidlo **⛶** pre celú obrazovku.
+- **Návod** v 15 krokoch na začiatku hry a tlačidlo **⛶** pre celú obrazovku.
 
 ## Povolania (16) a ich vlastnosti
 
@@ -137,7 +137,7 @@ Počítačový hráč hrá „priemerne rozumne“ – kupuje investície s výn
 - **Malý biznis:** výnos 40 – 44 % ročne (horná hranica rozsahu 20 – 45 % z dizajnu).
 - **PN:** 200 €, s rezervou 100 €.
 
-Dlhšia hra = viac hráčov von: pri 6 rokoch ~1 %, pri 8 rokoch ~4 %, pri 10 rokoch ~11 %. Predvolená dĺžka je 8 rokov.
+Dlhšia hra = viac hráčov von: pri 6 rokoch ~1 %, pri 8 rokoch ~4 %, pri 10 rokoch ~11 %. Celoživotná hra so štvrťročnou výplatou: medián 178 kôl, bankrot ~1 %, von z klietky sa dostanú všetci počítačoví hráči.
 
 ## Karty
 

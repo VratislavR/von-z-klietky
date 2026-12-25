@@ -12,7 +12,7 @@ export async function kalibruj(partii = 400, roky = 8) {
     const kupa = new Map();
     while (!g.koniec) {
       await tah(g, io);
-      for (const p of g.hraci) if (p.aktiva.length && !kupa.has(p)) kupa.set(p, g.kolo);
+      for (const p of g.hraci) if (p.aktiva.some(a => a.typ !== 'doprava') && !kupa.has(p)) kupa.set(p, g.kolo);
     }
     dlzka.push(g.kolo);
     const vitaz = g.hraci.reduce((a, b) => (skore(b).spolu > skore(a).spolu ? b : a));
