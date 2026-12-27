@@ -3,11 +3,11 @@
 import * as T from '../vendor/three/three.module.min.js';
 
 const { hypot, abs, min, max } = Math;
-const mix = (a, b, t) => a + (b - a) * t;
-const hrana = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const elips = (x, y, z, rx, ry, rz) => { const k = hypot(x / rx, y / ry, z / rz); return k === 0 ? -min(rx, ry, rz) : (k - 1) * k / hypot(x / rx / rx, y / ry / ry, z / rz / rz); };
-const spoj = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k / 4; };
-const prienik = (a, b, k) => -spoj(-a, -b, k);
+export const mix = (a, b, t) => a + (b - a) * t;
+export const hrana = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const elips = (x, y, z, rx, ry, rz) => { const k = hypot(x / rx, y / ry, z / rz); return k === 0 ? -min(rx, ry, rz) : (k - 1) * k / hypot(x / rx / rx, y / ry / ry, z / rz / rz); };
+export const spoj = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k / 4; };
+export const prienik = (a, b, k) => -spoj(-a, -b, k);
 
 const TVARY = { // rozmery podľa štýlu: hlava, telo
   plys: { hy: 1.38, h: [0.71, 0.55, 0.6], by: 0.56, b: [0.38, 0.52, 0.34], lica: 0.95, nohy: 0.17, zdvih: 0.32, hlava: 0.8 },
@@ -36,7 +36,7 @@ function farbaSrsti(s, zena) {
 }
 
 // Naivné surface nets: hladká sieť z funkcie vzdialenosti, normály z gradientu.
-function siet(sdf, [x0, y0, z0], [x1, y1, z1], krok, farba) {
+export function siet(sdf, [x0, y0, z0], [x1, y1, z1], krok, farba) {
   const nx = Math.ceil((x1 - x0) / krok) + 1, ny = Math.ceil((y1 - y0) / krok) + 1, nz = Math.ceil((z1 - z0) / krok) + 1;
   const v = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k), bod = new Int32Array(v.length).fill(-1);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[id(i, j, k)] = sdf(x0 + i * krok, y0 + j * krok, z0 + k * krok);
@@ -85,7 +85,7 @@ function plosky(sdf, stred, detail, farba) {
 }
 
 // Plyš: matná látka s krátkym vlasom – drobná nerovnosť povrchu, mäkký svetlý okraj a voliteľný šev uprostred hlavy.
-function plys(o, sev) {
+export function plys(o, sev) {
   const m = new T.MeshPhysicalMaterial({ roughness: 1, sheen: 0.32, sheenRoughness: 0.75, sheenColor: '#fff4e6', envMapIntensity: 0.7, ...o });
   m.customProgramCacheKey = () => 'plys' + sev;
   m.onBeforeCompile = x => {
@@ -225,15 +225,16 @@ export function skrecok3d(styl, farba, zena) {
 }
 
 // Scéna: dvojica na planéte s poľami. Vráti ovládanie pre stránku.
-export function scena3d(canvas, styl, { m, z }) {
+// tvor = vlastná funkcia na postavičku; detail = portrét zblízka bez planéty
+export function scena3d(canvas, styl, { m, z }, { tvor = (f, zena) => skrecok3d(styl, f, zena), detail = false } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setPixelRatio(min(2, devicePixelRatio)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
   const sc = new T.Scene(), kam = new T.PerspectiveCamera(26, 1, 0.1, 60);
   const okolie = new T.Scene(); okolie.background = new T.Color('#aebfca'); // odlesky: tri veľké „softboxy“
   for (const [p, v, c] of [[[0, 6, 0], [6, 0.1, 6], 9], [[-6, 2, 3], [0.1, 5, 4], 6], [[6, 1, 4], [0.1, 3, 2], 4]]) { const b = new T.Mesh(new T.BoxGeometry(...v), new T.MeshBasicMaterial({ color: new T.Color(c, c, c) })); b.position.set(...p); okolie.add(b); }
-  sc.environment = new T.PMREMGenerator(r).fromScene(okolie, 0.04).texture; sc.environmentIntensity = 0.55;
-  const slnko = new T.DirectionalLight('#fff1d6', 2.1); slnko.position.set(-3.5, 6, 5); slnko.castShadow = true; slnko.shadow.mapSize.set(2048, 2048); slnko.shadow.radius = 5; slnko.shadow.normalBias = 0.03; Object.assign(slnko.shadow.camera, { left: -3, right: 3, top: 3.5, bottom: -2 });
-  const protisvetlo = new T.DirectionalLight('#bfe6ff', 1.5); protisvetlo.position.set(4, 3, -4); sc.add(slnko, protisvetlo, new T.HemisphereLight('#dff3ff', '#7da868', 0.4));
+  sc.environment = new T.PMREMGenerator(r).fromScene(okolie, 0.04).texture; sc.environmentIntensity = detail ? 0.38 : 0.55;
+  const slnko = new T.DirectionalLight('#fff1d6', detail ? 2.3 : 2.1); slnko.position.set(-3.5, 6, 5); slnko.castShadow = true; slnko.shadow.mapSize.set(2048, 2048); slnko.shadow.radius = 5; slnko.shadow.normalBias = 0.03; Object.assign(slnko.shadow.camera, { left: -3, right: 3, top: 3.5, bottom: -2 });
+  const protisvetlo = new T.DirectionalLight('#bfe6ff', 1.5); protisvetlo.position.set(4, 3, -4); sc.add(slnko, protisvetlo, new T.HemisphereLight('#dff3ff', detail ? '#5b4a38' : '#7da868', detail ? 0.15 : 0.4));
 
   // planéta ako koleso s poľami
   const P = 6, svet = new T.Group(); svet.position.y = -P; sc.add(svet);
@@ -245,13 +246,16 @@ export function scena3d(canvas, styl, { m, z }) {
     const p = pevny(new T.BoxGeometry(0.98, 0.12, 1.5), FARBY[i % 7]); p.position.set(0, P - 0.055, 0.35); d.add(p);
     if (i % 2 === 0) { const s = new T.Group(); s.position.set(0, P - 0.05, -1.9); s.scale.setScalar(0.8 + (i * 7 % 5) * 0.09); d.add(s); const kmen = pevny(new T.CylinderGeometry(0.07, 0.09, 0.6, 8), '#7a5138'); kmen.position.y = 0.3; const kor = pevny(new T.IcosahedronGeometry(0.42, styl === 'papier' ? 1 : 4), i % 4 === 0 ? '#f29bb5' : '#4f9f55', { flatShading: styl === 'papier' }); kor.position.y = 0.95; kor.scale.y = 1.2; s.add(kmen, kor); }
   }
+  svet.visible = !detail;
   let par = [], otoc = 0, beh = 0, ciel = 0;
-  const oblec = (fm, fz) => { par.forEach(x => sc.remove(x)); par = [skrecok3d(styl, fm, false), skrecok3d(styl, fz, true)]; par.forEach((x, i) => { x.position.set(i ? 0.93 : -0.93, 0.005 - 0.07, 0.35); sc.add(x); }); };
+  const oblec = (fm, fz) => { par.forEach(x => sc.remove(x)); par = [tvor(fm, false), tvor(fz, true)]; par.forEach((x, i) => { x.position.set((i ? 1 : -1) * (detail ? 0.5 : 0.93), 0.005 - 0.07, 0.35); sc.add(x); }); };
   oblec(m, z);
   const kresli = cas => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (w && (canvas.width !== Math.round(w * r.getPixelRatio()) || canvas.height !== Math.round(h * r.getPixelRatio()))) { r.setSize(w, h, false); kam.aspect = w / h; }
-    kam.position.set(0, 1.75, max(8.4, 10.2 / (kam.aspect || 1))); kam.lookAt(0, 0.9, 0); kam.updateProjectionMatrix();
+    if (detail) { kam.position.set(0, 1.72, max(4.3, 5.4 / (kam.aspect || 1))); kam.lookAt(0, 1.42, 0); } else {
+    kam.position.set(0, 1.75, max(8.4, 10.2 / (kam.aspect || 1))); kam.lookAt(0, 0.9, 0); }
+    kam.updateProjectionMatrix();
     beh += (ciel - beh) * 0.12;
     par.forEach((x, i) => { x.rotation.y = otoc + mix(i ? -0.16 : 0.16, 1.05, beh); x.userData.hyb(cas, beh); });
     svet.rotation.z += 0.012 * beh;
@@ -265,7 +269,7 @@ export function scena3d(canvas, styl, { m, z }) {
       const vel = r.getSize(new T.Vector2()), pr = r.getPixelRatio(), k2 = new T.PerspectiveCamera(20, 1, 0.1, 40), x = par[i];
       svet.visible = false; par[1 - i].visible = false; const ry = x.rotation.y; x.rotation.y = 0.2;
       k2.position.set(x.position.x, 1.5, 7.3); k2.lookAt(x.position.x, 1.02, 0.3); r.setPixelRatio(1); r.setSize(px, px, false); r.render(sc, k2);
-      const url = canvas.toDataURL(); x.rotation.y = ry; svet.visible = par[1 - i].visible = true; r.setPixelRatio(pr); r.setSize(vel.x, vel.y, false);
+      const url = canvas.toDataURL(); x.rotation.y = ry; par[1 - i].visible = true; svet.visible = !detail; r.setPixelRatio(pr); r.setSize(vel.x, vel.y, false);
       return url;
     },
   };
