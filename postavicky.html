@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Von z klietky – výber postavičiek</title>
+<link rel="icon" href="assets/hamster-mask.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #b3e0d4; color: #23303a; font: 17px/1.5 Nunito, system-ui, sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 1.2rem clamp(.8rem, 2vw, 2rem) 2.5rem; }
+h1, h2 { font-family: Fraunces, Georgia, serif; line-height: 1.15; margin: 0; } h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); color: #1c5347; } h2 { font-size: 1.5rem; }
+a { color: #0b5478; font-weight: 700; }
+.ovl { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; margin: .8rem 0 1.2rem; }
+.farby { display: flex; flex-wrap: wrap; gap: .2rem; }
+.farby button { width: 44px; height: 44px; border: 0; background: none; padding: 6px; cursor: pointer; }
+.farby button::before { content: ''; display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--f); border: 3px solid #fff; box-shadow: 0 1px 3px #0b1c2666; }
+.farby button[aria-pressed=true]::before { box-shadow: 0 0 0 3px #23303a; }
+:focus-visible { outline: 3px solid #0c5f8a; outline-offset: 2px; }
+.beh { min-height: 44px; padding: .3rem 1rem; border: 0; border-radius: 5px; background: #ffd23e; color: #23303a; font: 800 1rem Nunito, sans-serif; cursor: pointer; box-shadow: 0 1px 2px #0b1c2644, 0 3px 7px #0b1c2626; }
+.mriezka { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.2rem; }
+.karta { background: #fff; border-radius: 6px; box-shadow: 0 1px 2px #0b1c2633, 0 5px 12px #0b1c2624; overflow: hidden; }
+.scena { position: relative; height: 236px; background: linear-gradient(#93d0e8, #dff3df 72%); overflow: hidden; }
+.scena::after { content: ''; position: absolute; left: -30%; right: -30%; top: 188px; height: 700px; border-radius: 50%; background: #66b356; border-top: 9px solid #8ccf6e; }
+.par { position: absolute; inset: auto 0 34px; display: flex; justify-content: center; gap: 14px; z-index: 1; }
+.par .skrecok { width: 168px; height: auto; }
+.text { padding: 1rem 1.1rem 1.1rem; } .text p { margin: .35rem 0; }
+.male { display: flex; gap: 0; margin-top: .8rem; } .male div { flex: 1; display: flex; align-items: end; justify-content: center; gap: 4px; padding: 8px 2px; min-height: 76px; }
+.male .skrecok { width: 34px; } .male div:nth-child(2) .skrecok { width: 60px; }
+.skrecok { display: block; overflow: visible; }
+.bezia .skrecok { animation: hop .42s ease-in-out infinite; } .bezia .skrecok:nth-child(2) { animation-delay: .12s; }
+.bezia .nozka { animation: nozky .14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } .bezia .n2 { animation-direction: alternate-reverse; }
+@keyframes hop { 45% { transform: translateY(-16px) rotate(4deg); } } @keyframes nozky { to { transform: translateY(-5px) scaleX(.85); } }
+@media (prefers-reduced-motion: reduce) { .bezia .skrecok, .bezia .nozka { animation: none; } }
+</style>
+</head>
+<body><main>
+<h1>Vyber škrečka a škrečicu</h1>
+<div class="ovl"><span>Farba oblečenia</span><div class="farby" id="farby" role="group" aria-label="Farba oblečenia"></div><button class="beh" id="beh" aria-pressed="false">Rozbehnúť</button><a href="./">Späť do hry</a></div>
+<div class="mriezka" id="mriezka"></div>
+</main>
+<script type="module">
+import { POSTAVICKY } from './js/postavicky.js';
+import { skrecok, FARBY_OBLECENIA } from './js/skrecok.js';
+const NAZVY = ['červená', 'modrá', 'zelená', 'fialová', 'oranžová', 'ružová', 'tyrkysová', 'sivá'];
+let m = 0, z = 5;
+const vsetky = [...Object.values(POSTAVICKY), { n: 'Dnešný', kresli: skrecok, veta: 'Na porovnanie: postavičky, ktoré sú v hre teraz.' }];
+function kresli() {
+  document.getElementById('farby').innerHTML = FARBY_OBLECENIA.map((f, i) => `<button style="--f:${f}" data-f="${i}" aria-label="${NAZVY[i]}" aria-pressed="${i === m}"></button>`).join('');
+  document.getElementById('mriezka').innerHTML = vsetky.map((v, i) => { const p = v.kresli(FARBY_OBLECENIA[m], false) + v.kresli(FARBY_OBLECENIA[z], true);
+    return `<article class="karta"><div class="scena"><div class="par">${p}</div></div><div class="text"><h2>${i < 4 ? i + 1 + '. ' : ''}${v.n}</h2><p>${v.veta}</p>${v.plus ? `<p><b>Výhoda:</b> ${v.plus}</p><p><b>Pozor:</b> ${v.minus}</p>` : ''}
+      <div class="male" aria-label="Skutočné veľkosti v hre"><div style="background:#ffeeb0">${p}</div><div style="background:#8fcfca">${p}</div><div style="background:#8b3d3d">${p}</div></div></div></article>`; }).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-f]');
+  if (b) { m = +b.dataset.f; z = (m + 5) % 8; kresli(); document.querySelector(`[data-f="${m}"]`).focus(); }
+  if (e.target.id === 'beh') { const on = document.body.classList.toggle('bezia'); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'Zastaviť' : 'Rozbehnúť'; }
+});
+kresli();
+</script>
+</body></html>
