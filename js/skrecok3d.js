@@ -10,27 +10,29 @@ const spoj = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, 
 const prienik = (a, b, k) => -spoj(-a, -b, k);
 
 const TVARY = { // rozmery podľa štýlu: hlava, telo
-  plys: { hy: 1.42, h: [0.76, 0.63, 0.65], by: 0.64, b: [0.64, 0.62, 0.58] },
+  plys: { hy: 1.38, h: [0.66, 0.58, 0.58], by: 0.56, b: [0.38, 0.52, 0.34], lica: 0.8, sukna: 0.47, nohy: 0.17 },
   figurka: { hy: 1.46, h: [0.76, 0.66, 0.66], by: 0.56, b: [0.47, 0.58, 0.42] },
   papier: { hy: 1.44, h: [0.74, 0.62, 0.62], by: 0.58, b: [0.54, 0.6, 0.48] },
 };
 const hlava = s => (x, y, z) => {
   const dy = y - s.hy, ax = abs(x);
   let d = elips(x, dy, z, ...s.h);
-  d = spoj(d, elips(ax - 0.36, dy + 0.21, z - 0.27, 0.36, 0.31, 0.34), 0.2);
+  d = spoj(d, elips(ax - 0.36 * (s.lica || 1), dy + 0.21, z - 0.27, 0.36 * (s.lica || 1), 0.31 * (s.lica || 1), 0.34), 0.2);
   return spoj(d, elips(x, dy + 0.13, z - 0.56, 0.2, 0.15, 0.16), 0.16);
 };
 const trup = s => (x, y, z) => elips(x, y - s.by, z, ...s.b);
 
+const SRST_CUTE = { m: { zaklad: '#efa45a', pas: '#c8763a', svetla: '#fff8ec' }, z: { zaklad: '#f8d6ad', pas: '#e0a970', svetla: '#fffdf8' } };
 const SRST = { m: { zaklad: '#e8913f', pas: '#b9642a', svetla: '#fff3df' }, z: { zaklad: '#f2c088', pas: '#cf8e4e', svetla: '#fffaf0' } };
 function farbaSrsti(s, zena) {
-  const f = Object.fromEntries(Object.entries(SRST[zena ? 'z' : 'm']).map(([k, v]) => [k, new T.Color(v)]));
+  const cute = !!s.lica, ruz = new T.Color('#ff9d9d'), f = Object.fromEntries(Object.entries((cute ? SRST_CUTE : SRST)[zena ? 'z' : 'm']).map(([k, v]) => [k, new T.Color(v)]));
   return (x, y, z) => {
     const dy = y - s.hy, c = f.zaklad.clone();
     const pas = hrana(0.03, -0.03, abs(x) - 0.13 * hrana(0.12, 0.45, dy)) * hrana(0.12, 0.2, dy); // tmavý pásik na čele
     c.lerp(f.pas, pas);
     const luk = 0.04 - 0.1 * min(1, abs(abs(x) - 0.3) / 0.3) + 0.2 * hrana(0.14, 0, abs(x)); // biela maska s lysinkou medzi očami
-    return c.lerp(f.svetla, hrana(0.03, -0.03, dy - luk) * hrana(-0.12, 0.02, z - 0.05));
+    c.lerp(f.svetla, hrana(0.03, -0.03, dy - luk) * hrana(-0.12, 0.02, z - 0.05));
+    return cute ? c.lerp(ruz, 0.75 * hrana(0.17, 0.03, hypot(abs(x) - 0.45, (dy + 0.2) * 1.3)) * hrana(0.1, 0.25, z)) : c; // líčka sú zafarbená srsť
   };
 }
 
@@ -85,17 +87,18 @@ function plosky(sdf, stred, detail, farba) {
 
 // Kožušina: vrstvy tej istej siete posunuté po normále, v každej ostanú len „vlásky“.
 function kozusina(geo, dlzka) {
-  const VRSTIEV = 18, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const VRSTIEV = 30, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  m.customProgramCacheKey = () => 'srst' + dlzka; // inak by three.js použil dĺžku prvého kožúška pre všetky
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float vrstva; attribute float srst; varying float vV; varying vec3 vP;')
-      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * vrstva * srst * ${dlzka.toFixed(3)}; transformed.y -= vrstva * vrstva * srst * ${(dlzka * 0.45).toFixed(3)}; vV = vrstva; vP = position;`);
+      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * vrstva * srst * ${dlzka.toFixed(3)}; transformed.y -= vrstva * vrstva * srst * ${(dlzka * 0.45).toFixed(3)}; transformed += vec3(sin(position.y * 13. + position.z * 7.), 0., sin(position.x * 11. + position.y * 9.)) * vrstva * vrstva * srst * ${(dlzka * 0.3).toFixed(3)}; vV = vrstva; vP = position;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vV; varying vec3 vP;
       float nah(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 q = vP * 58.; vec3 b = floor(q); float vlas = nah(b);
       if (vV > 0. && (vlas < vV * .92 || length(fract(q) - .5) > .78 * (1.15 - vV))) discard;
-      diffuseColor.rgb *= mix(.62, 1.1, vV) * mix(.93, 1.05, vlas);`);
+      diffuseColor.rgb *= mix(.74, 1.1, vV) * mix(.93, 1.05, vlas);`);
   };
   const g = new T.InstancedBufferGeometry(); g.index = geo.index; Object.assign(g.attributes, geo.attributes);
   g.setAttribute('vrstva', new T.InstancedBufferAttribute(Float32Array.from({ length: VRSTIEV }, (_, i) => i / (VRSTIEV - 1)), 1));
@@ -104,28 +107,39 @@ function kozusina(geo, dlzka) {
   return mesh;
 }
 
+// chlpatá guľôčka (ucho, chvostík) jednej farby
+function chlpata(rx, ry, rz, farba, dlzka) {
+  const g = new T.SphereGeometry(1, 40, 30).scale(rx, ry, rz), n = g.attributes.position.count, c = new T.Color(farba);
+  g.setAttribute('color', new T.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3)); g.setAttribute('srst', new T.Float32BufferAttribute(new Array(n).fill(1), 1));
+  return kozusina(g, dlzka);
+}
+
 const pamat = {};
 const raz = (k, f) => (pamat[k] ??= f()); // siete sa počítajú raz a zdieľajú
 export const STYLY3D = ['plys', 'figurka', 'papier'];
 
 export function skrecok3d(styl, farba, zena) {
-  const s = TVARY[styl], papier = styl === 'papier', lesk = styl === 'figurka', k = styl + (zena ? 'z' : 'm');
+  const s = TVARY[styl], cute = styl === 'plys', papier = styl === 'papier', lesk = styl === 'figurka', k = styl + (zena ? 'z' : 'm');
   const mat = (c, o = {}) => (lesk ? new T.MeshPhysicalMaterial({ color: c, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, ...o }) : new T.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: papier, ...o }));
   const g = new T.Group(), telo = new T.Group(); g.add(telo);
   const pridaj = (geo, m, kam = telo, p = [0, 0, 0], r = [0, 0, 0], sc = [1, 1, 1]) => { const x = new T.Mesh(geo, m); x.position.set(...p); x.rotation.set(...r); x.scale.set(...sc); x.castShadow = x.receiveShadow = true; kam.add(x); return x; };
   const gula = raz('gula' + papier, () => (papier ? new T.IcosahedronGeometry(1, 1) : new T.SphereGeometry(1, 32, 24)));
-  const srstC = SRST[zena ? 'z' : 'm'], latka = mat(farba, lesk ? { roughness: 0.6, clearcoat: 0.1 } : {}), biela = mat('#ffffff'), ruzova = mat('#f09aa2'), cierna = new T.MeshPhysicalMaterial({ color: '#1c1210', roughness: 0.08, clearcoat: 1 });
+  const srstC = (cute ? SRST_CUTE : SRST)[zena ? 'z' : 'm'], latka = mat(farba, lesk ? { roughness: 0.6, clearcoat: 0.1 } : {}), biela = mat('#ffffff'), ruzova = mat('#f09aa2'), cierna = new T.MeshPhysicalMaterial({ color: '#1c1210', roughness: 0.08, clearcoat: 1 });
   const fs = farbaSrsti(s, zena), H = hlava(s), B = trup(s);
 
+  // tvár: poloha očí, nosa a úst; pri „cute“ sú oči väčšie a nižšie a všetko sedí tesne na povrchu hlavy
+  const povrch = (x, dy) => { let z = 1.2; for (let i = 0; i < 60; i++) z -= H(x, s.hy + dy, z) * 0.7; return z; };
+  const oko = cute ? { x: 0.285, y: -0.03, z: povrch(0.285, -0.03) + 0.01, r: 1.5 } : { x: 0.3, y: 0.07, z: lesk ? 0.565 : 0.575, r: 1 };
+  const nos = cute ? { y: -0.135, z: povrch(0, -0.135) + 0.025, r: 0.78 } : { y: -0.055, z: 0.725, r: 1 };
   // hlava a trup
   const hlavaG = new T.Group(); telo.add(hlavaG);
   const box = [[-1.1, 0.5, -0.9], [1.1, 2.3, 1]];
   const geoH = raz('h' + k, () => (papier ? plosky(H, [0, s.hy, 0], 4, fs) : siet(H, ...box, 0.03, fs)));
   if (styl === 'plys') {
     raz('hs' + k, () => { const p = geoH.attributes.position, d = new Float32Array(p.count); // pri očiach a ňufáku kratšia srsť
-      for (let i = 0; i < p.count; i++) { const x = abs(p.getX(i)), y = p.getY(i) - s.hy, z = p.getZ(i); d[i] = mix(0.25, 1, min(hrana(0.1, 0.3, hypot(x - 0.3, y - 0.07, z - 0.56)), hrana(0.08, 0.34, hypot(x, y + 0.1, z - 0.7)))); }
+      for (let i = 0; i < p.count; i++) { const x = abs(p.getX(i)), y = p.getY(i) - s.hy, z = p.getZ(i); d[i] = mix(0.1, 1, min(hrana(0.13, 0.36, hypot(x - oko.x, y - oko.y, z - oko.z)), hrana(0.08, 0.36, hypot(x, y - nos.y + 0.05, z - nos.z)))) * (1 + 0.5 * hrana(0.42, 0.62, y) * hrana(0.3, 0, x)) * mix(1, 0.5, hrana(-0.18, -0.42, y) * hrana(0.5, 0.2, x)); } // na temene strapatý chumáč
       geoH.setAttribute('srst', new T.BufferAttribute(d, 1)); return true; });
-    hlavaG.add(kozusina(geoH, 0.09));
+    hlavaG.add(kozusina(geoH, 0.17));
     const jadro = pridaj(geoH, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), hlavaG); jadro.scale.setScalar(0.998);
   } else pridaj(geoH, mat('#fff', { vertexColors: true }), hlavaG);
   pridaj(raz('b' + k, () => (papier ? plosky(B, [0, s.by, 0], 3) : siet(B, [-0.8, -0.1, -0.7], [0.8, 1.4, 0.7], 0.04))), mat(srstC.zaklad));
@@ -133,41 +147,45 @@ export function skrecok3d(styl, farba, zena) {
   // uši
   for (const z of [-1, 1]) {
     const ucho = new T.Group(); ucho.position.set(z * 0.5, s.hy + 0.5, -0.02); ucho.rotation.set(0.1, z * 0.25, -z * 0.5); hlavaG.add(ucho);
-    pridaj(gula, mat(srstC.zaklad), ucho, [0, 0.06, 0], [0, 0, 0], [0.21, 0.22, 0.1]); pridaj(gula, ruzova, ucho, [0, 0.055, 0.065], [0, 0, 0], [0.135, 0.145, 0.05]);
+    if (cute) { ucho.position.set(z * 0.43, s.hy + 0.46, -0.02); ucho.add(chlpata(0.18, 0.185, 0.08, srstC.zaklad, 0.045)); ucho.children[0].position.y = 0.06; }
+    else pridaj(gula, mat(srstC.zaklad), ucho, [0, 0.06, 0], [0, 0, 0], [0.21, 0.22, 0.1]);
+    pridaj(gula, ruzova, ucho, [0, 0.055, cute ? 0.082 : 0.065], [0, 0, 0], cute ? [0.118, 0.125, 0.05] : [0.135, 0.145, 0.05]);
   }
   // tvár
   const oci = [];
   for (const z of [-1, 1]) {
-    const o = new T.Group(); o.position.set(z * 0.3, s.hy + 0.07, lesk ? 0.565 : 0.575); o.rotation.y = z * 0.42; hlavaG.add(o); oci.push(o);
-    pridaj(raz('oko', () => new T.SphereGeometry(1, 32, 24)), cierna, o, [0, 0, 0], [0, 0, 0], [0.105, 0.125, 0.07]);
+    const o = new T.Group(); o.position.set(z * oko.x, s.hy + oko.y, oko.z); o.rotation.y = z * 0.42; const oc = new T.Group(); oc.scale.setScalar(oko.r); o.add(oc); hlavaG.add(o); oci.push(o);
+    pridaj(raz('oko', () => new T.SphereGeometry(1, 32, 24)), cierna, oc, [0, 0, 0], [0, 0, 0], [0.105, 0.125, 0.07]);
+    if (cute) pridaj(raz('oko', () => 0), new T.MeshBasicMaterial({ color: '#7a3f22', transparent: true, opacity: 0.75 }), oc, [0, -0.045, 0.026], [0, 0, 0], [0.07, 0.058, 0.043]).castShadow = false; // hnedý odlesk v dúhovke
     const svetlo = new T.MeshBasicMaterial({ color: '#fff' });
-    for (const [x, y, r] of [[0.035, 0.05, 0.032], [-0.035, -0.04, 0.015]]) pridaj(raz('oko', () => 0), svetlo, o, [x - z * 0.015, y, 0.063], [0, 0, 0], [r, r, 0.014]).castShadow = false;
-    if (zena) for (const [a, l] of [[0.5, 0.1], [0.95, 0.1]]) { const m = pridaj(raz('riasa', () => new T.CapsuleGeometry(0.011, 1, 4, 8)), mat('#2b1d18'), o, [z * (0.085 + 0.035 * a), 0.125 - 0.05 * a, 0.035], [0, 0, -z * a], [1, l, 1]); m.castShadow = false; }
-    pridaj(gula, mat('#f58f8f', { transparent: true, opacity: 0.55, depthWrite: false }), hlavaG, [z * 0.51, s.hy - 0.17, 0.475], [0, z * 0.75, 0], [0.12, 0.075, 0.075]).castShadow = false;
+    for (const [x, y, r] of cute ? [[0.03, 0.055, 0.036], [-0.036, -0.035, 0.018]] : [[0.035, 0.05, 0.032], [-0.035, -0.04, 0.015]]) pridaj(raz('oko', () => 0), svetlo, oc, [x - z * 0.015, y, cute ? 0.068 : 0.063], [0, 0, 0], [r, r, 0.014]).castShadow = false;
+    if (zena) for (const [a, l] of [[0.5, 0.1], [0.95, 0.1]]) { const m = pridaj(raz('riasa', () => new T.CapsuleGeometry(0.011, 1, 4, 8)), mat('#2b1d18'), oc, [z * (0.085 + 0.035 * a), 0.125 - 0.05 * a, 0.035], [0, 0, -z * a], cute ? [0.6, l * 0.75, 0.6] : [1, l, 1]); m.castShadow = false; }
+    if (!cute) pridaj(gula, mat('#f58f8f', { transparent: true, opacity: 0.55, depthWrite: false }), hlavaG, [z * 0.51, s.hy - 0.17, 0.475], [0, z * 0.75, 0], [0.12, 0.075, 0.075]).castShadow = false;
   }
-  pridaj(gula, mat('#e0607a', { roughness: 0.3 }), hlavaG, [0, s.hy - 0.055, 0.725], [0, 0, 0], [0.068, 0.05, 0.045]);
+  pridaj(gula, mat('#e0607a', { roughness: 0.3 }), hlavaG, [0, s.hy + nos.y, nos.z], [0, 0, 0], [0.068 * nos.r, 0.05 * nos.r, 0.045]);
+  const pysk = new T.Group(); pysk.position.set(0, s.hy + nos.y, nos.z); pysk.scale.setScalar(cute ? 0.62 : 1); hlavaG.add(pysk);
   const tmava = mat('#7a4336');
-  for (const z of [-1, 1]) pridaj(raz('usta', () => new T.TorusGeometry(0.068, 0.0135, 8, 20, Math.PI)), tmava, hlavaG, [z * 0.068, s.hy - 0.155, 0.722], [-0.12, z * 0.2, Math.PI]);
-  pridaj(raz('zub', () => new T.BoxGeometry(0.075, 0.07, 0.025)), biela, hlavaG, [0, s.hy - 0.215, 0.7], [-0.2, 0, 0]);
-  pridaj(raz('sk', () => new T.BoxGeometry(0.006, 0.07, 0.027)), mat('#cbb8a6'), hlavaG, [0, s.hy - 0.215, 0.701], [-0.2, 0, 0]);
+  for (const z of [-1, 1]) pridaj(raz('usta', () => new T.TorusGeometry(0.068, 0.0135, 8, 20, Math.PI)), tmava, pysk, [z * 0.068, -0.1, -0.003], [-0.12, z * 0.2, Math.PI]);
+  pridaj(raz('zub', () => new T.BoxGeometry(0.075, 0.07, 0.025)), biela, pysk, [0, -0.16, -0.025], [-0.2, 0, 0]);
+  pridaj(raz('sk', () => new T.BoxGeometry(0.006, 0.07, 0.027)), mat('#cbb8a6'), pysk, [0, -0.16, -0.024], [-0.2, 0, 0]);
 
   // oblečenie
   const [bx, by, bz] = s.b, obleci = (y0, y1, hr, sirka = () => 0) => (x, y, z) => { const r = sirka(y); return prienik(elips(x, y - s.by, z, bx + hr + r, by + hr, bz + hr + r), max(y0 - y, y - y1), 0.05); };
   const odev = (n, f, m) => pridaj(raz(n + k, () => (papier ? plosky(f, [0, 0.62, 0], 3) : siet(f, [-1.1, -0.1, -1], [1.1, 1.3, 1], 0.032))), m);
   if (zena) {
-    const sukna = o => (x, y, z) => { const r = mix(0.62, bx * 0.72, hrana(0.2, 0.95, y)) + 0.05 + o, a = Math.atan2(z, x); return prienik(spoj((hypot(x, z * 1.12) - r - 0.022 * Math.sin(a * 11) * hrana(0.65, 0.2, y)) * 0.85, elips(x, y - s.by, z, bx + 0.055 + o, by + 0.05, bz + 0.055 + o), 0.08), max(0.2 - o * 2.2 - y, y - (o ? 0.27 : 1.08)), 0.06); };
+    const sukna = o => (x, y, z) => { const r = mix(s.sukna || 0.62, bx * 0.72, hrana(0.2, 0.95, y)) + 0.05 + o, a = Math.atan2(z, x); return prienik(spoj((hypot(x, z * 1.12) - r - 0.022 * Math.sin(a * 11) * hrana(0.65, 0.2, y)) * 0.85, elips(x, y - s.by, z, bx + 0.055 + o, by + 0.05, bz + 0.055 + o), 0.08), max(0.2 - o * 2.2 - y, y - (o ? 0.27 : 1.08)), 0.06); };
     odev('saty', sukna(0), latka); if (!papier) odev('lem', sukna(0.012), biela);
     for (const [a, y] of [[-0.75, 0.55], [-0.3, 0.75], [0.15, 0.5], [0.55, 0.72], [0.95, 0.52], [-1.15, 0.74]]) { const S = sukna(0); let r = 1.2; for (let i = 0; i < 40; i++) r -= S(Math.sin(a) * r, y, Math.cos(a) * r) * 0.8; pridaj(gula, biela, telo, [Math.sin(a) * r, y, Math.cos(a) * r], [0, a, 0], [0.04, 0.04, 0.016]).castShadow = false; }
   } else {
     odev('mikina', obleci(0.2, 1.12, 0.05), latka);
     if (!papier) odev('lemm', obleci(0.17, 0.27, 0.06), mat(new T.Color(farba).multiplyScalar(0.72)));
-    pridaj(raz('kapucna' + papier, () => new T.TorusGeometry(0.4, 0.14, papier ? 5 : 16, papier ? 9 : 40)), latka, telo, [0, 0.98, -0.08], [Math.PI / 2 + 0.28, 0, 0], [1, 0.95, 1]);
+    pridaj(raz('kapucna' + papier, () => new T.TorusGeometry(0.4, 0.14, papier ? 5 : 16, papier ? 9 : 40)), latka, telo, [0, cute ? 0.93 : 0.98, -0.08], [Math.PI / 2 + 0.28, 0, 0], cute ? [0.85, 0.8, 0.9] : [1, 0.95, 1]);
     pridaj(raz('vrecko', () => new T.CapsuleGeometry(0.1, 0.24, 6, 16)), mat(new T.Color(farba).multiplyScalar(0.82)), telo, [0, 0.46, bz + 0.012], [0, 0, Math.PI / 2], [1.2, 1, 0.45]);
     for (const z of [-1, 1]) pridaj(raz('snurka', () => new T.CapsuleGeometry(0.016, 0.17, 4, 8)), biela, telo, [z * 0.09, 0.76, bz + 0.035], [-0.22, 0, z * 0.08]);
   }
   // doplnky
   if (zena) {
-    const kvet = new T.Group(); kvet.position.set(0.44, s.hy + 0.5, 0.26); kvet.rotation.set(-0.35, 0.45, -0.2); hlavaG.add(kvet);
+    const kvet = new T.Group(); kvet.position.set(0.44, s.hy + 0.5, cute ? 0.34 : 0.26); kvet.rotation.set(-0.35, 0.45, -0.2); hlavaG.add(kvet);
     for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4; pridaj(gula, latka, kvet, [Math.sin(a) * 0.125, Math.cos(a) * 0.125, 0], [0, 0, -a], [0.085, 0.105, 0.04]); }
     pridaj(gula, mat('#ffd23e'), kvet, [0, 0, 0.035], [0, 0, 0], [0.07, 0.07, 0.05]);
   } else if (lesk) {
@@ -177,13 +195,13 @@ export function skrecok3d(styl, farba, zena) {
   // ruky, nohy, chvostík
   const konc = [];
   for (const z of [-1, 1]) {
-    const ruka = new T.Group(); ruka.position.set(z * (bx * 0.8), 0.92, 0.04); ruka.rotation.set(-0.5, 0, z * 0.42); telo.add(ruka);
+    const ruka = new T.Group(); ruka.position.set(z * (bx * 0.8), 0.92, 0.04); ruka.rotation.set(-0.5, 0, z * 0.42); if (cute) ruka.scale.setScalar(0.82); telo.add(ruka);
     pridaj(raz('rukav' + papier, () => new T.CapsuleGeometry(0.14, 0.24, papier ? 1 : 8, papier ? 6 : 20)), latka, ruka, [0, -0.15, 0]); pridaj(gula, ruzova, ruka, [0, -0.38, 0.02], [0, 0, 0], [0.095, 0.1, 0.095]);
-    const noha = new T.Group(); noha.position.set(z * 0.25, 0.22, 0); g.add(noha);
-    if (lesk) { pridaj(gula, biela, noha, [0, -0.1, 0.08], [0, 0, 0], [0.18, 0.13, 0.27]); pridaj(raz('podr', () => new T.CapsuleGeometry(0.165, 0.2, 6, 20)), latka, noha, [0, -0.19, 0.08], [Math.PI / 2, 0, 0], [1.08, 1.05, 0.22]); } else pridaj(gula, ruzova, noha, [0, -0.13, 0.12], [0, 0, 0], [0.17, 0.095, 0.27]);
+    const noha = new T.Group(); noha.position.set(z * (s.nohy || 0.25), 0.22, 0); g.add(noha);
+    if (lesk) { pridaj(gula, biela, noha, [0, -0.1, 0.08], [0, 0, 0], [0.18, 0.13, 0.27]); pridaj(raz('podr', () => new T.CapsuleGeometry(0.165, 0.2, 6, 20)), latka, noha, [0, -0.19, 0.08], [Math.PI / 2, 0, 0], [1.08, 1.05, 0.22]); } else pridaj(gula, ruzova, noha, [0, -0.13, 0.12], [0, 0, 0], cute ? [0.135, 0.09, 0.22] : [0.17, 0.095, 0.27]);
     konc.push({ ruka, noha, z });
   }
-  pridaj(gula, mat(srstC.svetla), telo, [0, 0.4, -bz - 0.09], [0, 0, 0], [0.11, 0.11, 0.11]);
+  if (cute) { const ch = chlpata(0.1, 0.1, 0.1, srstC.svetla, 0.1); ch.position.set(0, 0.4, -bz - 0.12); telo.add(ch); } else pridaj(gula, mat(srstC.svetla), telo, [0, 0.4, -bz - 0.09], [0, 0, 0], [0.11, 0.11, 0.11]);
 
   g.userData = {
     // cas v sekundách; beh 0 = stojí a dýcha, 1 = beží
