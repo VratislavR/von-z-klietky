@@ -1,6 +1,6 @@
 # Von z klietky
 
-Online finančná hra pre stredné školy (15+) inšpirovaná CASHFLOW, zasadená do slovenského prostredia 2026.
+Online finančná hra pre mladých dospelých (17+) inšpirovaná CASHFLOW, zasadená do slovenského prostredia 2026.
 Mini škrečky behajú po kruhovej dráhe s 56 poľami. Si von z klietky, keď ti pasívny príjem zaplatí všetky výdavky.
 
 **Hrať:** https://vratislavr.github.io/von-z-klietky/ (po zapnutí GitHub Pages)
