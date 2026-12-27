@@ -40,8 +40,8 @@ function farbaHlavy(zena, zOka) {
 }
 
 // Srsť: vrstvy siete posunuté po normále a učesané smerom od nosa dozadu; farba vlásku kolíše a hrot je svetlejší.
-function srst(geo, dlzka) {
-  const VRSTIEV = 34, m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
+function srst(geo, dlzka, VRSTIEV) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
   m.customProgramCacheKey = () => 'par' + dlzka;
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float vrstva; attribute float srst; varying float vV; varying vec3 vP;')
@@ -70,7 +70,8 @@ const trup = zena => (x, y, z) => {
 const GOMBIK = 0.8;
 const vystrih = (y, zena) => (y > GOMBIK ? 0.02 + (y - GOMBIK) * 0.46 : 0.02 + (GOMBIK - y) * (zena ? 0.3 : 0.42)); // ako ďaleko od stredu je okraj saka
 
-export function par3d(farba, zena) {
+// jemne = plný detail na portrét zblízka; do obrázkov v hre stačí redšia sieť a menej vrstiev srsti
+export function par3d(farba, zena, jemne = true) {
   const k = zena ? 'z' : 'm', g = new T.Group(), telo = new T.Group(); g.add(telo);
   const latka = (c, o = {}) => plys({ color: c, sheen: 0.22, ...o }, false), F = FARBY[k];
   const pridaj = (geo, m, kam = telo, p = [0, 0, 0], r = [0, 0, 0], sc = [1, 1, 1]) => { const x = new T.Mesh(geo, m); x.position.set(...p); x.rotation.set(...r); x.scale.set(...sc); x.castShadow = x.receiveShadow = true; kam.add(x); return x; };
@@ -81,13 +82,13 @@ export function par3d(farba, zena) {
   // hlava
   const hl = new T.Group(); hl.position.set(0, HY, 0); telo.add(hl);
   const zOka = raz('zo' + k, () => povrch(H, OKO.x, OKO.y)), zNosa = raz('zn' + k, () => povrch(H, 0, NOS));
-  const geoH = raz('h' + k, () => {
-    const ge = siet(H, [-0.56, -0.62, -0.52], [0.56, 0.45, 0.58], 0.0145, farbaHlavy(zena, zOka)), p = ge.attributes.position, d = new Float32Array(p.count);
+  const geoH = raz('h' + k + jemne, () => {
+    const ge = siet(H, [-0.56, -0.62, -0.52], [0.56, 0.45, 0.58], jemne ? 0.0145 : 0.021, farbaHlavy(zena, zOka)), p = ge.attributes.position, d = new Float32Array(p.count);
     for (let i = 0; i < p.count; i++) { const x = abs(p.getX(i)), y = p.getY(i), z = p.getZ(i); // krátka na ňufáku a pri očiach, dlhšia na lícach a krku
       d[i] = mix(0.16, 1, min(hrana(0.05, 0.13, hypot(x - OKO.x, y - OKO.y, z - zOka)), hrana(0.06, 0.34, hypot(x * 0.8, y + 0.06, z - zNosa)))) * mix(1, 1.45, hrana(0.05, -0.25, y) * hrana(0.3, 0, z)); }
     ge.setAttribute('srst', new T.BufferAttribute(d, 1)); return ge;
   });
-  hl.add(srst(geoH, 0.085)); pridaj(geoH, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), hl).scale.setScalar(0.997);
+  hl.add(srst(geoH, 0.085, jemne ? 34 : 20)); pridaj(geoH, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), hl).scale.setScalar(0.997);
 
   // uši: tenké misky, zvnútra ružové
   const usi = [];

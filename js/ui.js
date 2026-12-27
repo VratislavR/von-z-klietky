@@ -3,7 +3,8 @@ import {
   DOSKA, POLIA, novaHra, odohraj, posun, naTahu, A, B, C, koef, rezerva, imanie, skore, roi, limitPozicky,
   pozicaj, splat, splatDlh, poisti, ma, poistne, zrusIzp, zdravie, profesia, predajHned, predajDomov, dochodok, limitMinus, LIKVIDNE, ukonciPoKole, cenaPoistky, ponukyDopravy, zmenDopravu, opisDeti, sklon, textCien, rok, eur, RASTOVE, TYPY, kolZaRok, mesiacov, MAX_KUSOV,
 } from './engine.js';
-import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
+import { FARBY_OBLECENIA } from './skrecok.js';
+import { hlavicka, postava } from './postavy.js';
 import { navod } from './navod.js';
 import { postavPlanetu, obnovPlanetu, stvrtrokRoka, obdobie } from './planeta.js';
 import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU, SCENARE } from './data.js';
@@ -14,7 +15,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const cakaj = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 const ULOZENIE = 'vzk-hra-v1';
 const plus = n => (n > 0 ? '+' : n < 0 ? '−' : '') + eur(Math.abs(n));
-const fig = p => skrecok(p.farba, p.zena);
+const fig = p => hlavicka(p.farba, p.zena);
 // vlastnosti povolania (istota práce, kariérny rast, kolísanie príjmu) – slovne
 function vlastnosti(pr) {
   if (!pr?.lay) return '';
@@ -45,7 +46,7 @@ function kresliNastavenie() {
     `<button class="btn${n === pocet ? ' primary' : ''}" data-pocet="${n}" aria-pressed="${n === pocet}">${n}</button>`).join('');
   $('hraci-setup').innerHTML = nastavenie.slice(0, pocet).map((h, i) => `
     <article class="box hrac-set">
-      <div class="nahlad">${skrecok(h.farba, h.zena, 'velky')}</div>
+      <div class="nahlad">${hlavicka(h.farba, h.zena)}</div>
       <label>Meno <input id="meno-${i}" value="${esc(h.meno)}" placeholder="Hráč ${i + 1}" maxlength="16" autocomplete="off"></label>
       <fieldset><legend>Postava</legend>
         <label class="radio"><input type="radio" name="poh-${i}" value="m" ${h.zena ? '' : 'checked'}> Škrečok</label>
@@ -78,7 +79,7 @@ $('setup').addEventListener('input', e => {
   if (m[1] === 'poh') h.zena = e.target.value === 'z';
   if (m[1] === 'farba') h.farba = e.target.value;
   if (m[1] === 'poh' && rezimProf === 'vyber') return kresliNastavenie(); // názvy povolaní podľa pohlavia
-  if (m[1] === 'poh' || m[1] === 'farba') e.target.closest('.hrac-set').querySelector('.nahlad').innerHTML = skrecok(h.farba, h.zena, 'velky');
+  if (m[1] === 'poh' || m[1] === 'farba') e.target.closest('.hrac-set').querySelector('.nahlad').innerHTML = hlavicka(h.farba, h.zena);
 });
 
 // ================= 2. losovanie =================
@@ -101,6 +102,7 @@ $('btn-losuj').addEventListener('click', () => {
         <div><dt>Dlh</dt><dd>${d ? `${eur(d.suma)} <small>${esc(d.nazov)}</small>` : 'žiadny'}</dd></div>
       </dl></article>`;
   }).join('');
+  g.hraci.forEach(p => postava(p.farba, p.zena)); // nech sú postavy pripravené skôr, než sa začne hra
   ukaz('losovanie');
 });
 // hudba: zvuk smie začať až po kliknutí; voľby sa pamätajú v prehliadači
@@ -489,15 +491,15 @@ const io = {
     const naklon = 9;
     if (animujem()) telo.animate([
       { transform: 'translateY(0) rotate(0) scale(1, 1)' },
-      { transform: `translateY(-38%) rotate(${naklon}deg) scale(.94, 1.06)`, offset: 0.45 },
-      { transform: `translateY(0) rotate(${naklon / 2}deg) scale(1.14, .84)`, offset: 0.85 },
+      { transform: `translateY(-12px) rotate(${naklon / 3}deg)`, offset: 0.45 },
+      { transform: `translateY(0) rotate(${naklon / 5}deg)`, offset: 0.85 },
       { transform: 'translateY(0) rotate(0) scale(1, 1)' },
     ], { duration: ms, easing: 'ease-in-out' });
     await cakaj(ms);
     if (!zostava) {
       el.classList.remove('bezi');
       efekt(el, 'prach', '');
-      if (animujem()) telo.animate([{ transform: 'scale(1.25, .75)' }, { transform: 'scale(.92, 1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+      if (animujem()) telo.animate([{ transform: 'scale(1.03, .96)' }, { transform: 'scale(.99, 1.01)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
       const seg = document.querySelector(`.seg[data-i="${p.pole}"]`);
       seg?.classList.add('dopad'); setTimeout(() => seg?.classList.remove('dopad'), 700);
       await cakaj(380);
@@ -506,7 +508,7 @@ const io = {
   async vyplata(p, suma) {
     const i = g.hraci.indexOf(p);
     efekt($(`fig-${i}`), suma >= 0 ? 'plavaj' : 'plavaj neg', plus(suma));
-    if (suma > 0) { leteMince($(`fig-${i}`), document.querySelector(`.roh.r${i} .kruh`)); zvuk('mince'); }
+    if (suma > 0) { leteMince(document.querySelector(`#fig-${i} .ram`), document.querySelector(`.roh.r${i} .kruh`)); zvuk('mince'); }
     kresliStred(); kresliHracov(); kresliRozvahu(); polozFigurky(); // výplata = nový štvrťrok, zmení sa ročné obdobie
     await cakaj(pc(p, 650));
   },
@@ -554,7 +556,7 @@ function efekt(fig, trieda, text) {
   if (!animujem()) return;
   const d = document.createElement('div');
   d.className = 'efekt ' + trieda; d.textContent = text;
-  const f = fig.getBoundingClientRect(), b = $('figurky').getBoundingClientRect();
+  const f = fig.querySelector('.ram').getBoundingClientRect(), b = $('figurky').getBoundingClientRect();
   d.style.left = f.left + f.width / 2 - b.left + 'px'; d.style.top = f.bottom - b.top - (trieda === 'prach' ? 6 : f.height / 2) + 'px';
   $('figurky').append(d);
   setTimeout(() => d.remove(), 1400);

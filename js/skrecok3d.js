@@ -224,17 +224,22 @@ export function skrecok3d(styl, farba, zena) {
   return g;
 }
 
-// Scéna: dvojica na planéte s poľami. Vráti ovládanie pre stránku.
-// tvor = vlastná funkcia na postavičku; detail = portrét zblízka bez planéty
-export function scena3d(canvas, styl, { m, z }, { tvor = (f, zena) => skrecok3d(styl, f, zena), detail = false } = {}) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  r.setPixelRatio(min(2, devicePixelRatio)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
-  const sc = new T.Scene(), kam = new T.PerspectiveCamera(26, 1, 0.1, 60);
+export function nasvietenie(r, sc, detail) {
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
   const okolie = new T.Scene(); okolie.background = new T.Color('#aebfca'); // odlesky: tri veľké „softboxy“
   for (const [p, v, c] of [[[0, 6, 0], [6, 0.1, 6], 9], [[-6, 2, 3], [0.1, 5, 4], 6], [[6, 1, 4], [0.1, 3, 2], 4]]) { const b = new T.Mesh(new T.BoxGeometry(...v), new T.MeshBasicMaterial({ color: new T.Color(c, c, c) })); b.position.set(...p); okolie.add(b); }
   sc.environment = new T.PMREMGenerator(r).fromScene(okolie, 0.04).texture; sc.environmentIntensity = detail ? 0.38 : 0.55;
   const slnko = new T.DirectionalLight('#fff1d6', detail ? 2.3 : 2.1); slnko.position.set(-3.5, 6, 5); slnko.castShadow = true; slnko.shadow.mapSize.set(2048, 2048); slnko.shadow.radius = 5; slnko.shadow.normalBias = 0.03; Object.assign(slnko.shadow.camera, { left: -3, right: 3, top: 3.5, bottom: -2 });
   const protisvetlo = new T.DirectionalLight('#bfe6ff', 1.5); protisvetlo.position.set(4, 3, -4); sc.add(slnko, protisvetlo, new T.HemisphereLight('#dff3ff', detail ? '#5b4a38' : '#7da868', detail ? 0.15 : 0.4));
+}
+
+// Scéna: dvojica na planéte s poľami. Vráti ovládanie pre stránku.
+// tvor = vlastná funkcia na postavičku; detail = portrét zblízka bez planéty
+export function scena3d(canvas, styl, { m, z }, { tvor = (f, zena) => skrecok3d(styl, f, zena), detail = false } = {}) {
+  const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(min(2, devicePixelRatio));
+  const sc = new T.Scene(), kam = new T.PerspectiveCamera(26, 1, 0.1, 60);
+  nasvietenie(r, sc, detail);
 
   // planéta ako koleso s poľami
   const P = 6, svet = new T.Group(); svet.position.y = -P; sc.add(svet);

@@ -2,7 +2,7 @@
 // Pozadie a planéta sú dve SVG – tiene pozadia sa tak pri otáčaní neprepočítavajú.
 import { DOSKA, POLIA, koef, rok } from './engine.js';
 import { TYPY } from './data.js';
-import { skrecok } from './skrecok.js';
+import { postava } from './postavy.js';
 
 const N = DOSKA.length, KROK = 360 / N, V = 900, R = 1000, VRCH = 500, POMER_X = 0.42; // škrečok stojí v 42 % šírky, vidno viac dopredu
 const $ = id => document.getElementById(id);
@@ -70,7 +70,7 @@ export function postavPlanetu(hra) {
     <div class="pada" aria-hidden="true">${Array.from({ length: 16 }, (_, k) => `<i style="left:${(k * 37) % 100}%;--d:${-(k * 1.9) % 14}s;--t:${10 + (k * 5) % 7}s"></i>`).join('')}</div>
     <svg class="planeta-svg" viewBox="0 0 ${f1(W)} ${V}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hracia dráha, 56 polí na malej planéte"><g transform="translate(${f1(X)} ${VRCH + R})">
       <g id="svet"><g id="stavby"></g><circle r="${R + 8}" class="z0"/><circle r="${R - 2}" class="z1"/><circle r="${R - 150}" class="jadro"/>${DOSKA.map(policko).join('')}<g id="cislice"></g>
-      ${g.hraci.map((p, i) => `<g class="pfig" id="fig-${i}"><g transform="translate(0 ${-R + 8})"><g class="mera"><g class="telo"><title>${esc(p.meno)}</title>${skrecok(p.farba, p.zena).replace('<svg ', '<svg x="-75" y="-150" width="150" height="159" ')}</g></g></g></g>`).join('')}</g></g></svg>
+      ${g.hraci.map((p, i) => `<g class="pfig" id="fig-${i}"><g transform="translate(0 ${-R + 8})"><g class="mera"><g class="telo"><title>${esc(p.meno)}</title>${postava(p.farba, p.zena)}</g></g></g></g>`).join('')}</g></g></svg>
     <div class="cas" id="cas"></div><div class="mapka" id="mapka"></div><div class="jadro-obsah" id="stred"></div><div class="figurky" id="figurky"></div>`;
   uhly = g.hraci.map(p => p.pole * KROK); svet = uhly[g.na];
 }

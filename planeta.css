@@ -40,8 +40,18 @@ body[data-theme="planeta"] { transition: background-color 1s; }
 #cislice circle { fill: #fff; stroke: #0b1c2640; stroke-width: 2; } #cislice text { font: 800 22px var(--font-h); fill: var(--fg); }
 .pfig .mera { transform: translateX(var(--vedla, 0)) scale(.5); transition: transform .4s; }
 .pfig.aktivny .mera { transform: scale(1); }
-.pfig .telo { transform-box: fill-box; transform-origin: 50% 95%; }
-.pfig.aktivny:not(.bezi) .telo { animation: dych 1.4s ease-in-out infinite; }
+.pfig .telo { transform-origin: 0 0; } /* chodidlá sú v bode 0,0 */
+/* pás snímok: 0 státie, 1 žmurknutie, 2 – 9 beh */
+.pfig .pas { animation: zmurk 4.6s step-end infinite; }
+.pfig.bezi .pas { animation: beh .52s steps(8) infinite; }
+@keyframes zmurk { 0%, 97% { transform: none; } 97.1%, 100% { transform: translateX(-400px); } }
+@keyframes beh { from { transform: translateX(-800px); } to { transform: translateX(-4000px); } }
+span.skrecok img { display: block; width: 100%; aspect-ratio: 1; border-radius: 0 0 50% 50%; }
+.cakam { display: block; width: 70%; margin: 15%; aspect-ratio: 1; border-radius: 50%; background: var(--f); opacity: .5; animation: cakam 1.1s ease-in-out infinite alternate; }
+@keyframes cakam { to { opacity: .2; } }
+.nahlad { width: 150px; }
+.pfig.aktivny:not(.bezi) .telo { animation: nadych 3s ease-in-out infinite; }
+@keyframes nadych { 50% { transform: scale(1.006, 1.014); } }
 .pfig.bezi .nozka { animation: nozky .14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .pfig.bezi .nozka.n2 { animation-direction: alternate-reverse; }
 .pada { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
