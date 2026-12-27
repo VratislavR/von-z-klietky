@@ -48,6 +48,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Peniaze:** sumy sa animovane pretočia k novej hodnote, pri výplate preletia mince ku kartičke hráča.
 - **Zvuk:** hudba počas okien stíchne, jemné zvuky kliknutí a otvorenia karty, melódia pri súhrne roka.
 - **Vzhľad:** jemnejšia paleta políčok, papierová textúra a mäkšie tiene.
+- **Návrhy nového vzhľadu:** [vzhlad.html](vzhlad.html) – malá planéta, mesto v noci, nora a bankovka.
 - **Ukážka ďalších návrhov:** [ukazka.html](ukazka.html) – klietka v strede dosky (mreže miznú s koeficientom) a ikony namiesto textu na políčkach.
 
 ## Celý pracovný život a finančné zdravie

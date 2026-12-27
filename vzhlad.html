@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Von z klietky – ako by mohla hra vyzerať</title>
+<meta name="description" content="Štyri návrhy sveta hry Von z klietky: mesto v noci, nora, malá planéta a bankovka.">
+<link rel="icon" href="assets/hamster-mask.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Baloo+2:wght@500;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Bodoni+Moda:wght@500;700;900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #eceff1; color: #1d2529; font: 17px/1.5 'Bricolage Grotesque', system-ui, sans-serif; }
+header, main { max-width: 1680px; margin: 0 auto; padding: 0 clamp(.75rem, 2vw, 2rem); }
+header { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: end; justify-content: space-between; padding-block: 1rem .75rem; }
+h1 { font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.15; margin: 0; }
+h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .4rem; } h3 { font-size: 1.05rem; margin: 0 0 .3rem; }
+a { color: #0b5c86; }
+.ovl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+button { font: 700 1rem 'Bricolage Grotesque', sans-serif; min-height: 44px; padding: .4rem 1rem; border: 2px solid #1d2529; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+button[aria-pressed=true] { background: #1d2529; color: #fff; }
+:focus-visible { outline: 3px solid #0b7fbd; outline-offset: 2px; }
+.ovl label { display: flex; align-items: center; gap: .6rem; margin-left: auto; font-weight: 700; }
+input[type=range] { width: 200px; min-height: 44px; accent-color: #1d2529; }
+.ram { overflow-x: auto; border-radius: 10px; background: #111; }
+#scena { display: block; width: 100%; min-width: 900px; height: auto; }
+#scena [data-hod] { cursor: pointer; }
+.popis { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)); gap: 1rem 2.5rem; padding: 1.5rem 0 2rem; }
+.popis p, .popis ul { margin: 0 0 .7rem; max-width: 62ch; } .popis ul { padding-left: 1.1rem; }
+.farby { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: .8rem; } .farby span { display: flex; align-items: center; gap: .4rem; font-size: .92rem; }
+.farby i { width: 26px; height: 26px; border-radius: 6px; border: 1px solid #0003; }
+table { border-collapse: collapse; width: 100%; font-size: .97rem; } th, td { text-align: left; padding: .5rem .8rem .5rem 0; border-bottom: 1px solid #b9c3c8; vertical-align: top; }
+.tab { overflow-x: auto; padding-bottom: 2rem; } .tab table { min-width: 760px; }
+@media (max-width: 900px) { .popis { grid-template-columns: 1fr; } .ovl label { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header><h1>Ako by mohla vyzerať hra Von z klietky</h1><a href="./">Späť do hry</a></header>
+<main>
+  <div class="ovl"><div id="taby" class="ovl" style="margin:0" role="group" aria-label="Návrh"></div>
+    <div id="obdobia" class="ovl" style="margin:0" role="group" aria-label="Štvrťrok"></div>
+    <label>Koeficient slobody <input type="range" id="koef" min="0" max="100" value="35"><output id="koef-n">0,35</output></label></div>
+  <div class="ram"><svg id="scena" viewBox="0 0 1600 900" role="img"></svg></div>
+  <section class="popis" id="popis" aria-live="polite"></section>
+  <section class="tab"><h2>Porovnanie</h2><table id="porovnanie"></table></section>
+</main>
+<script type="module" src="js/vzhlad.js"></script>
+</body>
+</html>
