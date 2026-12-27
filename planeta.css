@@ -1,0 +1,76 @@
+/* Téma „Malá planéta“: vrstvený vystrihovaný papier, farba prostredia podľa štvrťroka (js/planeta.js) */
+[data-theme="planeta"] {
+  --font-h: 'Fraunces', Georgia, serif; --font-b: 'Nunito', system-ui, sans-serif;
+  --bg: #b3e0d4; --fg: #23303a; --muted: #55646e; --surface: #fff; --surface-2: #eef4f2; --border: #cddbd8;
+  --accent: #ffd23e; --on-accent: #23303a; --accent-text: #1c6156; --ring: #0c5f8a; --title: #1c5347; --good: #1f7a4c; --bad: #b8321f;
+  --radius: 6px; --box-border: none; --box-shadow: 0 1px 2px #0b1c2633, 0 5px 12px #0b1c2624;
+  --on-field: #fff; --on-field-dark: #23303a;
+  --fP: #26895a; --fE: #d9432f; --fV: #f7c02c; --fT: #2b78c5; --fR: #cf4680; --fS: #7a56c4; --fZ: #0f828e; --fO: #2a2f3a; --fK: #4660cc; --fD: #bd5510; --fL: #fbe469;
+}
+body[data-theme="planeta"] { transition: background-color 1s; }
+[data-theme="planeta"] .logo { background: #1c5347; }
+[data-theme="planeta"] .btn { border: 0; box-shadow: 0 1px 2px #0b1c2644, 0 3px 7px #0b1c2626; background: #fff; }
+[data-theme="planeta"] .btn.primary { background: var(--accent); }
+[data-theme="planeta"] .btn:hover:not(:disabled) { filter: brightness(.96); }
+[data-theme="planeta"] :is(input:not([type=radio], [type=checkbox], [type=range]), select, dialog, .karta, .pozn, .tag, .pill, .los-prof, .bil, .uk, .krivky, .navod-bublina, .navod-svetlo, .suhrn .spravy, .abc div) { border-radius: 5px; }
+[data-theme="planeta"] .top .muted, [data-theme="planeta"] .brand small, [data-theme="planeta"] .foot, [data-theme="planeta"] .foot a { color: var(--fg); }
+[data-theme="planeta"] .krivky .ciara1 { stroke: #1c5347; }
+[data-theme="planeta"] .kruh .plny { stroke: #26895a; }
+[data-theme="planeta"] .zalozky { gap: 4px; margin-bottom: 0; }
+[data-theme="planeta"] .zalozky button { border-radius: 6px 6px 0 0; background: #ffffffa8; box-shadow: none; }
+[data-theme="planeta"] .zalozky button[aria-selected="true"] { background: #fff; color: var(--fg); box-shadow: inset 0 5px 0 var(--accent), 0 -2px 5px #0b1c2614; }
+[data-theme="planeta"] .obsah { padding: .7rem; background: #ffffff8c; border-radius: 0 0 6px 6px; }
+[data-theme="planeta"] dialog::backdrop { background: #12303a80; }
+[data-theme="planeta"] .navod-svetlo { box-shadow: 0 0 0 9999px #12303ac4, 0 0 0 4px var(--accent) inset; }
+
+/* plocha */
+.plocha { overflow: hidden; border-radius: 8px; box-shadow: var(--box-shadow); }
+.plocha .board.planeta { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; transform: none; }
+.planeta > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.planeta :is(.n0, .n1, .n2, .k0, .k1, .k2, .z0, .z1, .jadro, .l0, .l1) { transition: fill 1s; }
+.planeta .n0 { fill: var(--n0); } .planeta .n1 { fill: var(--n1); } .planeta .n2 { fill: var(--n2); }
+.planeta .k0 { fill: var(--k0); } .planeta .k1 { fill: var(--k1); } .planeta .k2 { fill: var(--k2); }
+.planeta .z0 { fill: var(--z0); } .planeta .z1 { fill: var(--z1); } .planeta .jadro { fill: var(--jadro); stroke: #0002; stroke-width: 10; }
+.planeta .l0 { fill: var(--l0); } .planeta .l1 { fill: var(--l1); }
+#svet, .pfig { transition: transform var(--otoc, .9s) ease-in-out; }
+.planeta .seg .podklad { fill: var(--fc); stroke: #0b1c2630; stroke-width: 2; }
+.planeta .seg text { fill: var(--oc); font-family: var(--font-h); font-weight: 700; }
+.planeta .seg .ikona { fill: none; stroke: var(--oc); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.planeta .seg.here .podklad { stroke: #fff; stroke-width: 6; }
+#cislice circle { fill: #fff; stroke: #0b1c2640; stroke-width: 2; } #cislice text { font: 800 22px var(--font-h); fill: var(--fg); }
+.pfig .mera { transform: translateX(var(--vedla, 0)) scale(.5); transition: transform .4s; }
+.pfig.aktivny .mera { transform: scale(1); }
+.pfig .telo { transform-box: fill-box; transform-origin: 50% 95%; }
+.pfig.aktivny:not(.bezi) .telo { animation: dych 1.4s ease-in-out infinite; }
+.pfig.bezi .nozka { animation: nozky .14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.pfig.bezi .nozka.n2 { animation-direction: alternate-reverse; }
+.pada { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pada i { position: absolute; top: -14px; width: 10px; height: 9px; border-radius: 60% 20%; background: var(--pada); animation: padanie var(--t) var(--d) linear infinite; }
+@keyframes padanie { to { transform: translate(-90px, 105vh) rotate(540deg); } }
+
+.cas { position: absolute; top: 1.2rem; left: 50%; transform: translateX(-50%); text-align: center; font: 700 1.2rem/1.2 var(--font-h); color: #14252d; white-space: nowrap; }
+.cas small { font: 700 .92rem var(--font-b); }
+.mapka { position: absolute; top: .8rem; right: .8rem; width: clamp(104px, 21cqh, 180px); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: var(--box-shadow); }
+.mapka .bodka { fill: var(--fc); } .mapka text { fill: var(--fg); font-family: var(--font-h); } .mapka .maly { font-size: 19px; } .mapka .vek { font-size: 38px; font-weight: 800; }
+.jadro-obsah { position: absolute; left: 42%; bottom: 1.6%; width: min(56cqh, 80cqw); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1.2cqh; color: #fff; text-align: center; }
+.jadro-obsah .udalost { color: #fff; max-width: 90%; font-size: clamp(.85rem, 2.1cqh, 1.2rem); -webkit-line-clamp: 3; }
+.jadro-obsah .riadok-hod { display: flex; align-items: center; justify-content: center; gap: .8rem; width: 100%; min-height: 7.6cqh; }
+.jadro-obsah .kocka { width: clamp(40px, 7.4cqh, 68px); }
+.jadro-obsah .btn.big { flex: 0 1 auto; min-width: 0; font: 800 clamp(1rem, 2.7cqh, 1.5rem) var(--font-h); min-height: clamp(44px, 7.4cqh, 68px); padding-inline: 1.6rem; }
+.planeta .efekt.prach { width: 110px; margin: 0; }
+.banner { top: 30%; left: 42%; border-radius: 6px; }
+
+@media (min-width: 1000px) {
+  .hra { grid-template-columns: minmax(0, 1fr) clamp(350px, 28vw, 480px); }
+  .plocha, .rohy { grid-area: 1 / 1; }
+  .pravy { grid-column: 2; }
+  .rohy { align-self: start; justify-self: start; width: clamp(196px, 15vw, 246px); margin: .7rem; padding: 5px; gap: 3px; max-height: 100%; background: #fff; border-radius: 5px; box-shadow: var(--box-shadow); z-index: 2; }
+  [data-theme="planeta"] .rohy .roh { border: 0; border-radius: 3px; background: none; box-shadow: none; padding: .3rem .45rem; }
+  [data-theme="planeta"] .rohy .roh.active { background: #ffeeb0; }
+  .rohy .kruh { width: 52px; height: 52px; } .rohy .kruh .mini-fig { width: 33px; }
+}
+@media (max-width: 999px) {
+  .plocha { container-type: size; height: min(118vw, 640px); }
+  .cas { left: .8rem; transform: none; text-align: left; font-size: 1rem; }
+  .banner { left: 50%; }
+}

@@ -5,6 +5,7 @@ import {
 } from './engine.js';
 import { skrecok, FARBY_OBLECENIA } from './skrecok.js';
 import { navod } from './navod.js';
+import { postavPlanetu, obnovPlanetu, stvrtrokRoka, obdobie } from './planeta.js';
 import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU, SCENARE } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
@@ -134,38 +135,13 @@ function ukaz(obrazovka) {
 }
 
 // ================= 3. hra =================
-const R_VON = 495, R_DNU = 355, STRED = 500;
-// písmo na políčku: čo najväčšie, aby sa dlhý názov ešte zmestil do šírky pásu
-const velkostPisma = text => Math.min(24, Math.round((R_VON - R_DNU - 14) / (0.56 * text.length)));
-const bod = (r, uhol) => [STRED + r * Math.cos(uhol * Math.PI / 180), STRED + r * Math.sin(uhol * Math.PI / 180)];
-const uholPola = i => -90 + (i + 0.5) * 360 / DOSKA.length;
-
-function kresliDosku() {
-  const n = DOSKA.length, krok = 360 / n;
-  const polia = DOSKA.map((t, i) => {
-    const a0 = -90 + i * krok, a1 = a0 + krok, am = a0 + krok / 2;
-    const [x0, y0] = bod(R_VON, a0), [x1, y1] = bod(R_VON, a1), [x2, y2] = bod(R_DNU, a1), [x3, y3] = bod(R_DNU, a0);
-    const [tx, ty] = bod((R_VON + R_DNU) / 2, am), otoc = am > 90 && am < 270 ? 180 : 0;
-    return `<g class="seg" data-t="${t === 'O' ? 'O' : t}" data-i="${i}"><title>${i + 1}. ${POLIA[t]}</title>
-      <path d="M${x0} ${y0}A${R_VON} ${R_VON} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${R_DNU} ${R_DNU} 0 0 0 ${x3} ${y3}Z"/>
-      <text x="${tx}" y="${ty}" font-size="${velkostPisma(POLIA[t])}" transform="rotate(${am + otoc} ${tx} ${ty})">${POLIA[t]}</text></g>`;
-  }).join('');
-  $('board').innerHTML = `<svg viewBox="0 0 1000 1000" role="img" aria-label="Herná dráha, 56 polí">${polia}</svg>
-    <div class="center" id="stred"></div><div class="figurky" id="figurky"></div>`;
-  $('figurky').innerHTML = g.hraci.map((p, i) => `<div class="fig" id="fig-${i}" title="${esc(p.meno)}"><div class="telo">${fig(p)}</div></div>`).join('');
-}
-
-function polozFigurky() {
-  const naPoli = {};
-  g.hraci.forEach((p, i) => {
-    const k = (naPoli[p.pole] = (naPoli[p.pole] ?? -1) + 1);
-    const [x, y] = bod((R_VON + R_DNU) / 2 - k * 52, uholPola(p.pole));
-    const el = $(`fig-${i}`);
-    el.style.left = x / 10 + '%'; el.style.top = y / 10 + '%';
-    el.classList.toggle('aktivny', i === g.na && !g.koniec);
-  });
-  document.querySelectorAll('.seg').forEach(s => s.classList.toggle('here', +s.dataset.i === naTahu(g).pole));
-}
+const polozFigurky = ms => obnovPlanetu((faza === 'hod' || faza === 'nic') && !naTahu(g).dveKocky, ms);
+let sirkaPlochy = '';
+new ResizeObserver(([e]) => { // scéna sa kreslí na mieru pomeru strán
+  const v = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`;
+  if (!g || !e.contentRect.width || v === sirkaPlochy) return;
+  sirkaPlochy = v; postavPlanetu(g); kresli();
+}).observe($('board'));
 
 function kocka(n) {
   const body = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[n] || [];
@@ -175,15 +151,12 @@ let posledneKocky = [];
 
 function kresliStred() {
   const p = naTahu(g), mozeHodit = faza === 'hod';
+  $('cas').innerHTML = `${mesiacov(g) === 3 ? `${stvrtrokRoka(g) + 1}. štvrťrok · ` : ''}${obdobie(g)}<br><small>kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</small>`;
   $('stred').innerHTML = `
-    <span class="logo big" aria-hidden="true"></span>
-    <div class="title">VON Z KLIETKY</div>
-    <div class="sub">Vek ${rok(g)} rokov${mesiacov(g) === 3 ? ` · ${Math.floor(g.kolo % kolZaRok(g) / 2) + 1}. štvrťrok` : ''} · kolo ${g.kolo + 1}${g.posledneKolo !== null ? ' · posledné kolo' : ''}</div>
-    <div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
-    <div class="turn"><span class="mini-fig">${fig(p)}</span> Na ťahu: <b>${esc(p.meno)}</b></div>
     <p class="udalost">${esc(g.log.at(-1) || '')}</p>
+    <div class="riadok-hod"><div class="kocky">${(posledneKocky.length ? posledneKocky : [1]).map(kocka).join('')}</div>
     ${mozeHodit ? `<button class="btn primary big" id="btn-hod">Hodiť kockou${p.dveKocky ? 'mi' : ''}</button>` : ''}
-    ${faza === 'koniec' ? '<button class="btn primary big" id="btn-koniec" title="Pred ukončením ešte môžeš splatiť dlh, požičať si alebo uzavrieť poistenie">Ukončiť ťah</button>' : ''}`;
+    ${faza === 'koniec' ? '<button class="btn primary big" id="btn-koniec" title="Pred ukončením ešte môžeš splatiť dlh, požičať si alebo uzavrieť poistenie">Ukončiť ťah</button>' : ''}</div>`;
   ($('btn-hod') || $('btn-koniec'))?.focus({ preventScroll: true });
 }
 
@@ -510,12 +483,11 @@ const io = {
     await cakaj(pc(p, 550));
   },
   async krok(p, zostava) {
-    const el = $(`fig-${g.hraci.indexOf(p)}`), pred = el.offsetLeft;
+    const el = $(`fig-${g.hraci.indexOf(p)}`), telo = el.querySelector('.telo');
     const ms = Math.round(pc(p, p.ai ? 280 : 320));
-    el.style.setProperty('--krok', ms + 'ms');
-    el.classList.add('bezi'); polozFigurky();
-    const naklon = el.offsetLeft >= pred ? 9 : -9;
-    if (animujem()) el.firstElementChild.animate([
+    el.classList.add('bezi'); polozFigurky(ms);
+    const naklon = 9;
+    if (animujem()) telo.animate([
       { transform: 'translateY(0) rotate(0) scale(1, 1)' },
       { transform: `translateY(-38%) rotate(${naklon}deg) scale(.94, 1.06)`, offset: 0.45 },
       { transform: `translateY(0) rotate(${naklon / 2}deg) scale(1.14, .84)`, offset: 0.85 },
@@ -525,7 +497,7 @@ const io = {
     if (!zostava) {
       el.classList.remove('bezi');
       efekt(el, 'prach', '');
-      if (animujem()) el.firstElementChild.animate([{ transform: 'scale(1.25, .75)' }, { transform: 'scale(.92, 1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+      if (animujem()) telo.animate([{ transform: 'scale(1.25, .75)' }, { transform: 'scale(.92, 1.1)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
       const seg = document.querySelector(`.seg[data-i="${p.pole}"]`);
       seg?.classList.add('dopad'); setTimeout(() => seg?.classList.remove('dopad'), 700);
       await cakaj(380);
@@ -582,7 +554,8 @@ function efekt(fig, trieda, text) {
   if (!animujem()) return;
   const d = document.createElement('div');
   d.className = 'efekt ' + trieda; d.textContent = text;
-  d.style.left = fig.style.left; d.style.top = fig.style.top;
+  const f = fig.getBoundingClientRect(), b = $('figurky').getBoundingClientRect();
+  d.style.left = f.left + f.width / 2 - b.left + 'px'; d.style.top = f.bottom - b.top - (trieda === 'prach' ? 6 : f.height / 2) + 'px';
   $('figurky').append(d);
   setTimeout(() => d.remove(), 1400);
 }
@@ -667,7 +640,7 @@ $('btn-cela').addEventListener('click', () => {
 document.addEventListener('fullscreenchange', () => $('btn-cela').setAttribute('aria-pressed', !!document.fullscreenElement));
 
 async function hraj() {
-  kresliDosku(); kresli();
+  postavPlanetu(g); kresli();
   if (navodNaZaciatku) { navodNaZaciatku = false; await spustiNavod(); }
   let stara = snimka(), odRoka = rok(g);
   const kazdych = g.mesiacov === 12 ? 5 : 1;
@@ -692,6 +665,7 @@ async function hraj() {
 
 // ================= 4. koniec a debrief =================
 function koniec() {
+  for (const p of g.hraci) { p.koefHist.push(koef(p)); p.imanieHist?.push(Math.round(imanie(p))); } // graf končí skutočným výsledkom, nie poslednou výplatou
   const poradie = g.hraci.map(p => ({ p, s: skore(p) })).sort((x, y) => y.s.spolu - x.s.spolu);
   const maxK = Math.max(1, ...g.hraci.flatMap(p => p.koefHist)), maxN = Math.max(2, ...g.hraci.map(p => p.koefHist.length));
   const krivky = g.hraci.map(p => `<polyline style="stroke:${p.farba}" points="${p.koefHist.map((v, i) => `${(i / (maxN - 1)) * 600},${200 - (v / maxK) * 190}`).join(' ')}"/>`).join('');
@@ -705,7 +679,7 @@ function koniec() {
         <td><b style="color:${zdravie(p).c}">${zdravie(p).uroven}/7</b> <small>${zdravie(p).t}</small></td>
         <td>${koef(p).toFixed(2).replace('.', ',')} → ${s.koef}</td><td>${eur(imanie(p))} → ${s.imanie}</td><td>${s.rezerva}</td><td>${s.von}</td><td>${s.podvody}</td><td><b>${s.spolu}</b></td></tr>`).join('')}
       </tbody></table></div></section>
-    <section class="box"><h2>Ako sa hýbal koeficient slobody</h2><p class="muted">Zapisuje sa po každej výplate. Čiara hore = 1,00 = von z klietky.</p>
+    <section class="box"><h2>Ako sa hýbal koeficient slobody</h2><p class="muted">Zapisuje sa po každej výplate a na konci hry. Čiara hore = 1,00 = von z klietky.</p>
       <svg class="krivky" viewBox="0 0 600 210" role="img" aria-label="Vývoj koeficientu slobody hráčov"><line x1="0" x2="600" y1="${200 - 190 / maxK}" y2="${200 - 190 / maxK}" class="ciara1"/>${krivky}</svg>
       <p>${g.hraci.map(p => `<span class="leg" style="--pc:${p.farba}">${esc(p.meno)}</span>`).join(' ')}</p></section>
     <section class="box"><h2>Ako rástol majetok (čisté imanie)</h2><p class="muted">Hotovosť + trhová hodnota majetku − všetky dlhy, po každej výplate. Prerušovaná čiara = 0 €. Najvyššie: ${eur(maxI)}${minI < 0 ? `, najnižšie: ${eur(minI)}` : ''}.</p>

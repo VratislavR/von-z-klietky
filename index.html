@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Von z klietky</title>
-<meta name="claude:search" content="Online dosková finančná hra pre stredné školy, v ktorej mini škrečky behajú po kruhovej dráhe so 56 poľami. Hráči si nastavia meno, pohlavie a farbu oblečenia, vylosujú povolanie a kupujú investície, kým pasívny príjem neprekoná výdavky. Vpravo je finančná rozvaha hráča na ťahu. Podobné ako CASHFLOW alebo Monopoly.">
+<meta name="claude:search" content="Online dosková finančná hra pre stredné školy, v ktorej mini škrečky behajú po malej planéte so 56 poľami. Hráči si nastavia meno, pohlavie a farbu oblečenia, vylosujú povolanie a kupujú investície, kým pasívny príjem neprekoná výdavky. Vpravo je finančná rozvaha hráča na ťahu. Podobné ako CASHFLOW alebo Monopoly.">
 <meta name="description" content="Finančná hra pre stredné školy: dostaň sa z klietky, keď ti majetok zaplatí život.">
 <link rel="icon" href="assets/hamster-mask.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="hra.css">
+<link rel="stylesheet" href="planeta.css">
 </head>
-<body data-theme="skrecky">
+<body data-theme="planeta">
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"></span><div><strong>Von z klietky</strong><small>Finančná hra · Slovensko 2026</small></div></div>
   <div class="zvuk" role="group" aria-label="Hudba a zvuk">
@@ -61,7 +62,7 @@
 <!-- 3. hra -->
 <main id="hra" class="hra" hidden>
   <section class="plocha" aria-label="Hracia plocha">
-    <div class="board ring" id="board"></div>
+    <div class="board planeta" id="board"></div>
     <div class="banner" id="banner" aria-live="polite"></div>
   </section>
   <ul class="rohy" id="rohy" aria-label="Hráči"></ul>
@@ -81,7 +82,7 @@
 <dialog id="dlg" aria-labelledby="dlg-nazov"></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
 
-<footer class="foot"><p class="autor">Autori: <b>Ing. Vratislav Režo, PhD.</b> a <a href="https://www.anitaklimkova.sk/" target="_blank" rel="noopener"><b>Mgr. Anita Klimková</b></a></p><a href="navrhy.html">Návrhy dizajnu</a> · <a href="docs/dizajn-hry-v1.md">Pravidlá a dizajn hry</a></footer>
+<footer class="foot"><p class="autor">Autori: <b>Ing. Vratislav Režo, PhD.</b> a <a href="https://www.anitaklimkova.sk/" target="_blank" rel="noopener"><b>Mgr. Anita Klimková</b></a></p><a href="vzhlad.html">Návrhy vzhľadu</a> · <a href="docs/dizajn-hry-v1.md">Pravidlá a dizajn hry</a></footer>
 <script type="module" src="js/ui.js"></script>
 </body>
 </html>
