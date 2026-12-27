@@ -2,5 +2,5 @@
   "name": "von-z-klietky",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --check js/ui.js && node --check js/vzhlad.js && node --check js/planeta.js && node --check js/postavicky.js && node --test test/*.test.mjs", "start": "python3 -m http.server 8000" }
+  "scripts": { "test": "node --check js/ui.js && node --check js/vzhlad.js && node --check js/planeta.js && node --check js/postavicky.js && node --check js/skrecok3d.js && node --test test/*.test.mjs", "start": "python3 -m http.server 8000" }
 }

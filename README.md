@@ -49,6 +49,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Zvuk:** hudba počas okien stíchne, jemné zvuky kliknutí a otvorenia karty, melódia pri súhrne roka.
 - **Vzhľad:** jemnejšia paleta políčok, papierová textúra a mäkšie tiene.
 - **Malá planéta:** hracia dráha je planéta, ktorá sa točí pod škrečkom na ťahu (`js/planeta.js`, `planeta.css`). Prechod cez Výplatu = nový štvrťrok a nové ročné obdobie (každý hráč má vlastné), majetok hráča na ťahu rastie okolo dráhy a mapka ukazuje celú dráhu. Prehľad ostáva v záložkách vpravo.
+- **Návrhy postavičiek:** [postavicky3d.html](postavicky3d.html) (3D, knižnica three.js 0.188 pod licenciou MIT je v `vendor/three`, zmenšená len na použité časti) a [postavicky.html](postavicky.html) (kreslené).
 - **Návrhy nového vzhľadu:** [vzhlad.html](vzhlad.html) – malá planéta, mesto v noci, nora a bankovka.
 - **Ukážka ďalších návrhov:** [ukazka.html](ukazka.html) – klietka v strede dosky (mreže miznú s koeficientom) a ikony namiesto textu na políčkach.
 
