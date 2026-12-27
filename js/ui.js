@@ -507,7 +507,7 @@ const io = {
     const i = g.hraci.indexOf(p);
     efekt($(`fig-${i}`), suma >= 0 ? 'plavaj' : 'plavaj neg', plus(suma));
     if (suma > 0) { leteMince($(`fig-${i}`), document.querySelector(`.roh.r${i} .kruh`)); zvuk('mince'); }
-    kresliHracov(); kresliRozvahu();
+    kresliStred(); kresliHracov(); kresliRozvahu(); polozFigurky(); // výplata = nový štvrťrok, zmení sa ročné obdobie
     await cakaj(pc(p, 650));
   },
 };

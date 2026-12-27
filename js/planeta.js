@@ -1,6 +1,6 @@
 // Hracia plocha „Malá planéta“: svet s 56 poľami sa točí pod škrečkom, ktorý je na ťahu.
 // Pozadie a planéta sú dve SVG – tiene pozadia sa tak pri otáčaní neprepočítavajú.
-import { DOSKA, POLIA, koef, kolZaRok, rok } from './engine.js';
+import { DOSKA, POLIA, koef, rok } from './engine.js';
 import { TYPY } from './data.js';
 import { skrecok } from './skrecok.js';
 
@@ -19,7 +19,8 @@ const OBDOBIA = [
   { n: 'leto', nebo: ['#5fb6de', '#93d0e8', '#ffecb8'], kopce: ['#f1c95b', '#a9b84a', '#5c9a4d'], zem: ['#6bb04a', '#4b8f3c'], jadro: '#1f4a3a', list: ['#3f8f48', '#2f7440'], pada: 'transparent' },
   { n: 'jeseň', nebo: ['#eda56e', '#f5c386', '#fbe5bb'], kopce: ['#d9774a', '#b4533f', '#8b3d3d'], zem: ['#d9a441', '#b67f30'], jadro: '#4c2733', list: ['#e2622f', '#c0432b'], pada: '#e2622f' },
 ];
-export const stvrtrokRoka = g => Math.floor((g.kolo % kolZaRok(g)) * 4 / kolZaRok(g));
+// štvrťrok hráča na ťahu: každý prechod cez Výplatu pridá záznam do koefHist (prvý je štart hry)
+export const stvrtrokRoka = g => (g.hraci[g.na].koefHist.length - 1) % 4;
 export const obdobie = g => OBDOBIA[stvrtrokRoka(g)].n;
 
 // ---------- kresby ----------
