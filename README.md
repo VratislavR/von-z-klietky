@@ -30,8 +30,9 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
   Hypotéky v kartách nehnuteľností: 3,8 % na 30 rokov, úvery firiem 6 % na 10 rokov – istina klesá, po splatení stúpne cashflow.
 - **Hodnota majetku sa mení každý štvrťrok:** ETF na S&P 500 ~9 % ročne, ETF na celý svet ~8 %, akcie ~6 %, zlato ~5 %, byty ~3 %, krypto bez trendu s veľkými výkyvmi.
   Karty Trh posúvajú ceny pre všetkých (napr. prepad −35 %) a ponúkajú predaj za trhovú cenu.
-- **Riziko podnikania:** malý podnik skrachuje s pravdepodobnosťou 1,5 % za štvrťrok, firma 1 % (úver ostáva ako dlh).
-  Každý podnik navyše zvyšuje šancu, že popri práci nestíhaš a štvrťrok z neho nemáš nič (4 % za podnik).
+- **Riziko podnikania:** zaniknúť môžu len podnikania, ktoré vyžadujú tvoju prácu (kaviareň, pizzeria, food truck, e-shop, 3D tlač…): malý podnik 1,5 % za štvrťrok, firma 1 % (úver ostáva ako dlh).
+  Každý z nich navyše zvyšuje šancu, že nestíhaš a štvrťrok z neho nemáš nič (4 % za podnik).
+- **Nehnuteľnosti, automaty, prenájom vecí, chaty a penzión** zaniknúť nemôžu. Šanca 5 % za štvrťrok na každý, že jeden z nich mesiac nezarobí.
 - **Bývanie:** nájom je samostatná položka výdavkov. S partnerom sa nájom delí na polovicu. Vlastný byt (míľnik vo veku 25) = koniec nájmu, ale hypotéka a nulový pasívny príjem.
 - **Míľniky života podľa veku:** 20 auto alebo MHD, 22 spoločné bývanie, 24 svadba, 25 vlastné bývanie, 26 a 29 deti (dieťa ~250 € mesačne, daňový bonus ~100 €).
 - **Kurzy na poli Vzdelanie:** odborný certifikát (1 200 €, +90 €), angličtina B2 (800 €, +60 €), rekvalifikácia (2 000 €, náhodné lepšie platené povolanie). Karta Rodina „Ponuka inej práce“ ponúkne náhodné povolanie.
@@ -104,7 +105,7 @@ Simulácia (100 partií na scenár): medián koeficientu 1,45 – 1,63, bankrot 
 
 ## Vedľajšie biznisy
 
-Malé príležitosti obsahujú aj vedľajšie biznisy s pasívnym príjmom 30 – 40 % ročne (s rizikom krachu a nedostatku času):
+Malé príležitosti obsahujú aj vedľajšie biznisy s pasívnym príjmom 30 – 40 % ročne (krach a nedostatok času hrozí len tým, ktoré vyžadujú tvoju prácu):
 podiel v samoobslužnej autoumyvárni, nabíjačka pre elektromobily, prenájom dodávky na sťahovanie, e-shop s digitálnymi šablónami,
 automat na kvety pri nemocnici, požičovňa svadobnej výzdoby a skladová bunka na prenájom (nízky, ale bezpečný výnos).
 **Fotovoltika na strechu rodičov** je zámerne zlá karta: elektrinu ušetria rodičia, hráč platí 15 € mesačne a panely strácajú 8 % hodnoty ročne.

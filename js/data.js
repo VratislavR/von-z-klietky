@@ -40,7 +40,13 @@ export const RAST = {
 // Úver v cene aktíva sa spláca anuitne: [úrok ročne, roky]. Splátka je už odrátaná v cashflow karty.
 export const UVERY = { garsonka: [0.038, 30], byt: [0.038, 30], dom: [0.038, 30], pozemok: [0.05, 15], biznis: [0.06, 10], auto: [0.07, 5] };
 // Podnikanie: šanca krachu za štvrťrok a šanca, že nestíhaš (za každý podnik).
-export const RIZIKO = { 'biznis-maly': 0.015, biznis: 0.01, cas: 0.04 };
+// vypadok = šanca za štvrťrok, že nehnuteľnosť, automat či prenájom jeden mesiac nezarobí (zaniknúť nemôžu).
+export const RIZIKO = { 'biznis-maly': 0.015, biznis: 0.01, cas: 0.04, vypadok: 0.05 };
+export const NEHNUTELNOSTI = ['garsonka', 'byt', 'dom', 'garaz'];
+// Biznisy bez tvojej každodennej práce: automaty, prenájom vecí a ubytovanie. Podľa názvu, aby platilo aj pre generované karty a staré uložené hry.
+const BEZ_PRACE = /^(Automat|Použitý automat|Nabíjačka|Výdajný box|Bilbord|Požičovňa|Prenájom|Chata|Penzión|Podiel v hoteli|Podiel v samoobslužnej)/;
+export const rizikovy = a => (a.typ === 'biznis-maly' || a.typ === 'biznis') && !BEZ_PRACE.test(a.nazov);
+export const moznyVypadok = a => a.cf > 0 && (NEHNUTELNOSTI.includes(a.typ) || (!!RIZIKO[a.typ] && !rizikovy(a)));
 // Rastové aktíva neplatia mesačne, zarobia až pri predaji na poli Trh.
 export const RASTOVE = ['etf', 'krypto', 'zlato', 'pozemok'];
 
@@ -72,7 +78,7 @@ export const MALA = [
   P('M21', '3D tlačiareň a predaj výrobkov cez internet', 'biznis-maly', 900, 900, 0, 32, 'Tlačíš držiaky a hračky na objednávku, predaj beží cez e-shop.', undefined, true),
   P('M22', 'Fotovoltika na strechu rodičov', 'fotovoltika', 6000, 6000, 0, -15, 'Znie to ako investícia, ale elektrinu ušetria rodičia, nie ty. Ty platíš len poistenie a servis a panely každý rok strácajú hodnotu.'),
   P('M23', 'Investičné životné poistenie od známeho poradcu', 'izp', 0, 0, 0, -50, 'Poradca sľubuje poistenie aj zhodnotenie v jednom: 50 € mesačne na 20 rokov, nič neplatíš vopred. Z platieb prvých dvoch rokov však ide takmer všetko na jeho províziu a poplatky.'),
-  // vedľajšie biznisy (pasívny príjem popri práci, riziko krachu a nedostatku času ako pri malom biznise)
+  // vedľajšie biznisy (pasívny príjem popri práci, zaniknúť môžu len tie, ktoré vyžadujú tvoju prácu – pozri rizikovy())
   P('M24', 'Podiel v samoobslužnej autoumyvárni (1 box)', 'biznis-maly', 8000, 8000, 0, 230, 'Kamarát prevádzkuje umyváreň, ty financuješ jeden box. Funguje na mince a karty, nikto pri tom nemusí stáť.'),
   P('M25', 'Nabíjačka pre elektromobily pri penzióne', 'biznis-maly', 3500, 3500, 0, 95, 'Majiteľ penziónu dá miesto, ty nabíjačku. Zarába, keď hostia nabíjajú.'),
   P('M26', 'Prenájom dodávky na sťahovanie cez aplikáciu', 'biznis-maly', 7000, 7000, 0, 190, 'Jazdená dodávka, rezervácie cez internet. Pozor na servis a škody od zákazníkov.'),

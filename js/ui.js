@@ -7,7 +7,7 @@ import { FARBY_OBLECENIA } from './skrecok.js';
 import { hlavicka, postava } from './postavy.js';
 import { navod } from './navod.js';
 import { postavPlanetu, obnovPlanetu, stvrtrokRoka, obdobie } from './planeta.js';
-import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU, SCENARE } from './data.js';
+import { PROFESIE, RAST, POISTENIA, CIEL_MAJETKU, SCENARE, rizikovy, moznyVypadok } from './data.js';
 import { zapni, vypni, zvuk, nastavStyl, nastavHlasitost, stlm, STYLY } from './hudba.js';
 
 const $ = id => document.getElementById(id);
@@ -346,6 +346,7 @@ function kartaHtml(druh, ctx) {
            ${c.vklad ? `<div><dt>Výnos z vkladu</dt><dd>${(roi(c) * 100).toFixed(1).replace('.', ',')} % ročne</dd></div>` : ''}`}
       </dl>${rast ? '<p class="pozn">Rastové aktívum: mesačne nič neplatí, zarobíš až pri predaji na poli Trh.</p>' : ''}
       ${RAST[c.typ] && !c.ef && c.typ !== 'izp' ? `<p class="pozn">Hodnota sa mení pri každej výplate: v priemere ${Math.round((c.rast ?? RAST[c.typ][0]) * 100)} % ročne${RAST[c.typ][1] ? `, s výkyvmi${RAST[c.typ][1] >= 0.05 ? ' – aj prudko dole' : ''}` : ''}.</p>` : ''}
+      ${rizikovy(c) ? '<p class="pozn">Rizikové podnikanie: vyžaduje tvoj čas a môže skrachovať.</p>' : moznyVypadok(c) ? '<p class="pozn">Zaniknúť nemôže, občas však jeden mesiac nezarobí.</p>' : ''}
       ${c.typ === 'izp' ? `<p class="pozn zle">Porovnaj: rovnakých ${eur(-c.cf)} mesačne v ETF na celý svet by malo po 10 rokoch hodnotu ~${eur(-c.cf * 180)}. Toto poistenie po 10 rokoch ~${eur(-c.cf * 90)}. Poistenie a investovanie je lepšie mať zvlášť.</p>` : ''}
       ${ctx.mamKs && !ctx.uzMa ? `<p class="pozn">Už vlastníš ${ctx.mamKs} ks – môžeš dokúpiť ďalšie (najviac ${MAX_KUSOV} naraz).</p>` : ''}
       ${ctx.uzMa ? '<p class="pozn zle">Toto už máš. Druhú takú istú kúpiť nemôžeš.</p>' : ctx.mozeKupit ? '' : '<p class="pozn zle">Na túto kartu nemáš peniaze ani dosť veľký limit pôžičky.</p>'}</div>`;
@@ -386,6 +387,7 @@ function kartaHtml(druh, ctx) {
     case 'von': return k('L', 'Sloboda', 'VON Z KLIETKY!', `Pasívny príjem ${eur(ctx.a)} pokryje všetky výdavky ${eur(ctx.b)}. Hrá sa ďalej, kým nebudú von všetci – sleduj, ako rastie tvoj majetok.`);
     case 'krach': return k('S', 'Krach podniku', nazovA(ctx.aktivum), ctx.aktivum.uver > 0 ? `Podnik zanikol, ale úver ${eur(ctx.aktivum.uver)} ostáva a treba ho splácať ďalej. Takto vyzerá riziko podnikania.` : `Podnik zanikol a vklad ${eur(ctx.aktivum.vklad)} je preč. Preto sa neoplatí dať všetko do jedného podniku.`);
     case 'cas': return k('E', 'Nestíhaš', 'Podnikanie popri práci', `Popri práci a ${ctx.pocet} ${ctx.pocet > 1 ? 'podnikoch' : 'podniku'} nestíhaš všetko. ${nazovA(ctx.aktivum)}: ${mesiacov(g) === 12 ? 'celý rok' : 'tento štvrťrok'} bez zisku. Čím viac podnikov, tým častejšie sa to stane.`, suma(ctx.strata, true));
+    case 'vypadok': return k('E', 'Výpadok príjmu', nazovA(ctx.aktivum), 'Tento mesiac nezarobí nič: nájomník odišiel, stroj sa pokazil alebo nebol zákazník. Majetok ti však ostáva a ďalší mesiac zarába znova.', suma(ctx.strata, true));
     case 'detiOdchod': return k('R', 'Rodina', 'Dieťa sa osamostatnilo', 'Má 24 rokov, vlastnú prácu aj bývanie. Výdavky na dieťa aj daňový bonus končia.');
     case 'splatene': return k('V', 'Dlh splatený', esc(ctx.nazov), ctx.cf ? `Úver je splatený – cashflow z aktíva stúpa o ${eur(ctx.splatka)} mesačne.` : `Posledná splátka! Výdavky klesajú o ${eur(ctx.splatka)} mesačne.`);
     case 'bankrot': return k('S', 'Bankrot', 'Peniaze došli', 'Majetok predala banka a zvyšné dlhy ti odpísali. Hráš ďalej, ale bez hotovosti a bez práva požičiavať si.');
@@ -420,7 +422,7 @@ function dialog(p, obsah, moznosti, auto = 0, siroky = false) {
 
 // efekty k udalostiam: konfety, mince, srdiečka, dážď, zatrasenie oknom
 const FX = { lotto: ['konfety', 'mince'], von: ['konfety', 'konfety', 'mince'], kupene: ['mince'], predane: ['mince'], vyplata: ['mince'],
-  kurz: ['konfety'], dar: ['srdce'], detiOdchod: ['srdce'], krach: ['dazd', 'tras'], cas: ['tras'], splatene: ['konfety', 'mince'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
+  kurz: ['konfety'], dar: ['srdce'], detiOdchod: ['srdce'], krach: ['dazd', 'tras'], cas: ['tras'], vypadok: ['tras'], splatene: ['konfety', 'mince'], praca: ['dazd', 'tras'], bankrot: ['dazd', 'tras'], zdravie: ['tras'], extra: ['tras'], podvod: ['tras'] };
 function efektyPre(druh, ctx) {
   if (druh === 'poucenie') return ctx.naletel ? ['tras', 'dazd'] : ['konfety'];
   if (druh === 'praca') return ctx.ista ? ['konfety'] : ctx.szco ? ['tras'] : ['dazd', 'tras'];

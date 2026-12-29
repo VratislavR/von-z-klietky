@@ -377,16 +377,16 @@ test('ak hráč príležitosť už vlastní a nemôže ju kúpiť znova, ťahá 
 test('opakované otázky: dieťa každé 3 roky do 40, bývanie každých 5 rokov od 30, deti odchádzajú po 24 rokoch', async () => {
   const { rok } = await import('../js/engine.js');
   const g = novaHra({ hraci: [{ prof: 'PR10', ai: true }], roky: 45, seed: 21 }), p = g.hraci[0];
-  const otazky = [];
-  const io2 = { vyber: () => 0 };
-  const orig = io2.vyber;
-  // počítač sa rozhoduje sám; otázky zachytíme z denníka
-  while (rok(g) < 62 && !g.koniec) { await tah(g, io); for (const l of g.log.slice(-6)) if (/Dieťa\\?|Ďalšie dieťa\\?|bývanie|Väčšie bývanie/.test(l) && !otazky.includes(l)) otazky.push(l); }
-  const deti = otazky.filter(l => /Dieťa\\?|Ďalšie dieťa\\?/.test(l)).length;
+  const terminy = new Set(); // vek ďalšej otázky na dieťa sa po každej otázke posunie
+  while (rok(g) < 62 && !g.koniec) {
+    await tah(g, io);
+    p.aktiva = p.aktiva.filter(x => x.typ === 'domov'); // bez pasívneho príjmu, aby hra neskončila skôr
+    if (p.otazky?.dieta) terminy.add(p.otazky.dieta);
+  }
+  const deti = terminy.size;
   if (p.partner) assert.ok(deti >= 3, `otázok na dieťa: ${deti}`);
   assert.ok(rok(g) < 30 || (p.otazky?.byvanie || 0) >= 35 || p.aktiva.some(a => a.nazov?.startsWith('Rodinný dom')), 'bývanie sa riešilo opakovane');
   assert.ok((p.detiRoky || []).every(y => rok(g) - y < 24), 'staršie deti sa osamostatnili');
-  void orig;
 });
 
 test('majiteľ bytu nedostane kauciu ani sťahovanie do podnájmu', async () => {
@@ -463,4 +463,22 @@ test('vek a počet detí v textoch sú aktuálne', async () => {
   const g = novaHra({ hraci: [{ prof: 'PR08' }], roky: 45, seed: 1 }), p = g.hraci[0];
   p.pocetDeti = 2; p.detiRoky = [22, 25]; g.kolo = 64; // 28 rokov
   assert.equal(opisDeti(g, p), '2 deti (3 a 6 r.)');
+});
+
+test('zaniknúť môžu len rizikové podnikania; nehnuteľnosti, automaty a prenájom len mesiac nezarobia', async () => {
+  const { stvrtrok } = await import('../js/engine.js');
+  const { rizikovy, BIZNISY } = await import('../js/data.js');
+  const bezpecne = ['M05', 'M08', 'M09', 'M10', 'M24', 'M25', 'M26', 'M28', 'M30', 'V06', 'V09'], rizikove = ['M11', 'M17', 'M21', 'M27', 'V07', 'V08', 'V10', 'V11'];
+  const podniky = [...MALA, ...VELKA].filter(c => c.typ.startsWith('biznis'));
+  assert.deepEqual(podniky.filter(c => !rizikovy(c)).map(c => c.id).sort(), bezpecne);
+  assert.deepEqual(podniky.filter(rizikovy).map(c => c.id).sort(), rizikove);
+  assert.deepEqual(BIZNISY.filter(b => !rizikovy({ typ: 'biznis', nazov: b.n })).map(b => b.n), ['Automat na kávu', 'Požičovňa elektrobicyklov', 'Bilbord na prenájom', 'Chata na prenájom', 'Prenájom náradia a stavebných strojov', 'Výdajný box na balíky']);
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 9 }), p = g.hraci[0];
+  const drz = [...MALA, ...VELKA].filter(c => bezpecne.includes(c.id) || ['byt', 'garsonka', 'dom', 'garaz'].includes(c.typ)).map(c => ({ ...c, uver: 0, ks: 1 }));
+  p.aktiva = [...drz, { ...MALA.find(c => c.id === 'M11'), ks: 1 }];
+  let vypadkov = 0;
+  for (let q = 0; q < 1000; q++) { stvrtrok(g, p); for (const u of g.udalosti.splice(0)) if (u.druh === 'vypadok') { vypadkov++; assert.equal(u.ctx.strata, u.ctx.aktivum.cf); } }
+  assert.ok(drz.every(a => p.aktiva.includes(a)), 'nič z bezpečných nezaniklo');
+  assert.ok(!p.aktiva.some(a => a.id === 'M11'), 'stánok časom skrachoval');
+  assert.ok(vypadkov > 100);
 });

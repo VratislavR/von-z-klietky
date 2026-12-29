@@ -1,5 +1,5 @@
 // Herné pravidlá Von z klietky (dizajn v1.0). Čistá logika bez DOM – beží v prehliadači aj v Node testoch.
-import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, MILNIKY, KURZY, POISTENIA, ZDRAVIE, SCENARE, DOPRAVA, MESTA, BYTY, STAV, BIZNISY } from './data.js';
+import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, UVERY, RIZIKO, NEHNUTELNOSTI, rizikovy, moznyVypadok, MILNIKY, KURZY, POISTENIA, ZDRAVIE, SCENARE, DOPRAVA, MESTA, BYTY, STAV, BIZNISY } from './data.js';
 
 export const POLIA = {
   V: 'Výplata', P: 'Príležitosť', E: 'Extra výdaj', T: 'Trh', R: 'Rodina', S: 'Strata práce',
@@ -461,7 +461,7 @@ export function stvrtrok(g, p) {
     p.zivot += Math.round((nova - p.mzda) * ZIVOTNY_STYL); // rast životného štýlu: časť zvýšenia sa minie
     p.mzda = nova;
   }
-  for (const a of p.aktiva) if (['garsonka', 'byt', 'dom', 'garaz'].includes(a.typ) && a.cf > 0) a.cf = Math.round(a.cf * f);
+  for (const a of p.aktiva) if (NEHNUTELNOSTI.includes(a.typ) && a.cf > 0) a.cf = Math.round(a.cf * f);
   for (const d of [...p.dlhy]) {
     d.suma = splacaj(d.suma, d.splatka, d.urok ?? 0.08, mes);
     if (d.suma < 1) {
@@ -497,19 +497,26 @@ export function stvrtrok(g, p) {
     if (r) a.cena = Math.max(0, Math.round(a.cena * ((1 + (a.rast ?? r[0])) ** (mes / 12) + r[1] * Math.sqrt(mes / 3) * (2 * rnd(g) - 1))));
   }
   let strata = 0;
-  for (const a of p.aktiva.filter(x => RIZIKO[x.typ])) {
+  for (const a of p.aktiva.filter(rizikovy)) {
     if (rnd(g) >= sanca(RIZIKO[a.typ])) continue;
     p.aktiva.splice(p.aktiva.indexOf(a), 1);
     if (a.uver > 0) p.dlhy.push({ nazov: `Úver po krachu: ${a.nazov}`, suma: a.uver, splatka: anuita(a.uver, 0.06, 10), urok: 0.06 });
     zapis(g, `${p.meno}: krach podniku ${a.nazov}${a.uver > 0 ? `, úver ${eur(a.uver)} treba splácať ďalej` : ''}.`, p);
     udalost(g, p, 'krach', { aktivum: a });
   }
-  const podniky = p.aktiva.filter(x => RIZIKO[x.typ] && x.cf > 0);
+  const podniky = p.aktiva.filter(x => rizikovy(x) && x.cf > 0);
   if (podniky.length && rnd(g) < sanca(RIZIKO.cas) * podniky.length) {
     const a = podniky[Math.floor(rnd(g) * podniky.length)];
     strata = mes * a.cf;
     zapis(g, `${p.meno} popri práci nestíhal(a): ${a.nazov} – ${mes === 12 ? 'rok' : 'štvrťrok'} bez zisku (−${eur(strata)}).`, p);
     udalost(g, p, 'cas', { aktivum: a, strata, pocet: podniky.length });
+  }
+  const najmy = p.aktiva.filter(moznyVypadok); // prázdny byt, pokazený automat: najviac jeden mesiac bez príjmu
+  if (najmy.length && rnd(g) < sanca(RIZIKO.vypadok) * najmy.length) {
+    const a = najmy[Math.floor(rnd(g) * najmy.length)];
+    strata += a.cf;
+    zapis(g, `${p.meno}: ${a.nazov} – mesiac bez príjmu (−${eur(a.cf)}).`, p);
+    udalost(g, p, 'vypadok', { aktivum: a, strata: a.cf });
   }
   return strata;
 }
