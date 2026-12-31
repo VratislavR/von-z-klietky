@@ -18,7 +18,7 @@ Hra sa hrá na jednom zariadení (počítač alebo projektor v triede). Rozohrat
 ## Pravidlá v skratke
 
 Úplné pravidlá: [docs/dizajn-hry-v1.md](docs/dizajn-hry-v1.md). V hre sú implementované všetky polia dizajnu v1.0:
-Príležitosť (malá / veľká), Extra výdaj, Výplata (3 × cashflow), Trh, Rodina, Strata práce, Zdravie, Podvod, Vzdelanie, Dobročinnosť, Výhra v lotto,
+Príležitosť (malá / veľká), Extra výdaj, Výplata (3 × cashflow), Trh, Rodina, Strata práce, Zdravie, Vzdelanie, Dobročinnosť, Výhra v lotto,
 banka (pôžičky po 500 €, 2 % mesačne, limit 12 × cashflow), núdzová rezerva, bankrot a záverečné bodovanie.
 
 Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
@@ -115,6 +115,8 @@ automat na kvety pri nemocnici, požičovňa svadobnej výzdoby a skladová bunk
 - **Polovica príležitostí sa generuje:** byty v 12 slovenských mestách (cena a nájom za m², stav bytu, hypotéka 80 % a náklady v cashflow –
   v drahých mestách preto často vychádzajú do mínusu) a 12 typov vedľajších biznisov s realistickým výnosom (asi každý desiaty zámerne zlý).
   Ak hráč vytiahne kartu, ktorú už vlastní a druhýkrát kúpiť nemôže, vytiahne sa iná.
+- **Podvody** nemajú vlastné pole, sú zamiešané medzi príležitosti (20 %) a vyzerajú ako ony. V skrátenej hre nie sú.
+- **Dvojičky:** pri rozhodnutí pre dieťa je 2 % šanca na dvojičky – dvojnásobné výdavky, výbavička aj daňový bonus.
 - **Dieťa:** hra sa s partnerom pýta každé 3 roky od 26 do 40. Dieťa stojí ~250 €/mes., daňový bonus ~100 €/mes., osamostatní sa po 24 rokoch.
 - **Bývanie:** v 25 a potom každých 5 rokov od 30 do 60 – kúpa bytu alebo rodinného domu, majiteľ bytu ho môže vymeniť za dom.
 - Majiteľ bytu nedostane extra výdaje „kaucia“ a „sťahovanie do podnájmu“.

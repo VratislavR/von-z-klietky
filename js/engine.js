@@ -3,10 +3,10 @@ import { PROFESIE, MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD, RASTOVE, TYPY, RAST, 
 
 export const POLIA = {
   V: 'Výplata', P: 'Príležitosť', E: 'Extra výdaj', T: 'Trh', R: 'Rodina', S: 'Strata práce',
-  Z: 'Zdravie', O: 'Podvod', K: 'Vzdelanie', D: 'Dobročinnosť', L: 'Výhra v lotto',
+  Z: 'Zdravie', K: 'Vzdelanie', D: 'Dobročinnosť', L: 'Výhra v lotto',
 };
 // 56 polí, Výplata na každom 7. poli (dizajn §4).
-const BLOKY = ['PEEPRP', 'PTPEPZ', 'PEPOPT', 'KPEPSP', 'PTPEPL', 'POPEPZ', 'DPEPTP', 'PRPETS'];
+const BLOKY = ['PEEPRP', 'PTPEPZ', 'PEPPPT', 'KPEPSP', 'PTPEPL', 'PPPEPZ', 'DPEPTP', 'PRPETS'];
 export const DOSKA = BLOKY.flatMap(b => ['V', ...b]);
 
 const BALICKY = { MALA, VELKA, TRH, EXTRA, ZIVOT, PODVOD };
@@ -365,8 +365,19 @@ export function generujPrilezitost(g, velka) {
   return tahaj(g, velka ? 'VELKA' : 'MALA'); // shortcut: keď generátor netrafí rozsah, vezme pevnú kartu
 }
 
+// Podvody sú zamiešané medzi príležitosti a tvária sa ako ony; v skrátenej hre nie sú.
+export const PODIEL_PODVODOV = 0.2;
+async function podvod(g, io, p) {
+  const c = upravKartu(g, tahaj(g, 'PODVOD'));
+  const v = await rozhodni(g, io, p, 'podvod', { karta: c }, c.volby.map(x => x.text));
+  efekt(g, p, c.volby[v].ef, c.nazov);
+  zapis(g, v === 0 ? `${p.meno} naletel(a): ${c.nazov}. ${c.poucenie}` : `${p.meno} odhalil(a) podvod: ${c.nazov}.`, p);
+  await io.ukaz?.(p, 'poucenie', { karta: c, naletel: v === 0 });
+}
+
 export async function prilezitost(g, io, p) {
   const bal = await rozhodni(g, io, p, 'balicek', {}, ['Malá príležitosť', 'Veľká príležitosť']);
+  if (!g.skratena && rnd(g) < (g.podielPodvod ?? PODIEL_PODVODOV)) return podvod(g, io, p);
   const ix = index(g), mamUz = c => (p.aktiva.some(a => a.id === c.id) && !viacKusov(c)) || (!!c.ef?.kurz && p.kurzy?.includes(c.ef.kurz));
   let c0;
   for (let i = 0; i < 20; i++) { // čo už hráč vlastní a druhýkrát kúpiť nemôže, nahradí iná príležitosť
@@ -551,7 +562,7 @@ function vyplata(g, p) {
 
 export async function pole(g, io, p) {
   const typ = DOSKA[p.pole], b = B(p);
-  if (g.skratena && (typ === 'R' || typ === 'O')) { zapis(g, `${p.meno}: pole ${POLIA[typ]} sa v skrátenej hre preskakuje.`); return; }
+  if (g.skratena && typ === 'R') { zapis(g, `${p.meno}: pole ${POLIA[typ]} sa v skrátenej hre preskakuje.`); return; }
   switch (typ) {
     case 'P': return prilezitost(g, io, p);
     case 'T': return trh(g, io, p);
@@ -581,14 +592,6 @@ export async function pole(g, io, p) {
       if (!c.volby) await io.ukaz?.(p, 'zivot', { karta: c, poistene });
       zapis(g, `${p.meno} – život: ${c.nazov}.`);
       return efekt(g, p, ef, c.nazov);
-    }
-    case 'O': {
-      const c = upravKartu(g, tahaj(g, 'PODVOD'));
-      const v = await rozhodni(g, io, p, 'podvod', { karta: c }, c.volby.map(x => x.text));
-      efekt(g, p, c.volby[v].ef, c.nazov);
-      zapis(g, v === 0 ? `${p.meno} naletel(a): ${c.nazov}. ${c.poucenie}` : `${p.meno} odhalil(a) podvod: ${c.nazov}.`, p);
-      await io.ukaz?.(p, 'poucenie', { karta: c, naletel: v === 0 });
-      return;
     }
     case 'S':
       const sanca = Math.min(0.95, Math.max(0.05, (profesia(p)?.lay ?? 0.05) * 10)); // istota práce podľa povolania
@@ -653,7 +656,7 @@ function opakovanaOtazka(g, p) {
     p.otazky.dieta = vek + 3;
     const n = p.pocetDeti || 0;
     return { id: `dieta-${vek}`, druh: 'dieta', nazov: n ? 'Ďalšie dieťa?' : 'Dieťa?',
-      popis: `${n ? `Máte ${opisDeti(g, p)}. ` : ''}Dieťa stojí ~250 € mesačne, kým sa o 24 rokov neosamostatní. Štát prispeje daňovým bonusom ~100 € mesačne, výbavička vyjde na ~1 000 €.`,
+      popis: `${n ? `Máte ${opisDeti(g, p)}. ` : ''}Dieťa stojí ~250 € mesačne, kým sa o 24 rokov neosamostatní. Štát prispeje daňovým bonusom ~100 € mesačne, výbavička vyjde na ~1 000 €. S pravdepodobnosťou 2 % prídu dvojičky a všetko je dvojnásobné.`,
       volby: [{ text: n ? 'Áno, chceme ďalšie dieťa' : 'Áno, chceme dieťa', ef: { deti: 250, mzda: 100, platba: 1000 } }, { text: 'Teraz nie', ef: {}, ai: true }] };
   }
   if (vek >= 30 && vek <= 60 && vek >= (p.otazky.byvanie ?? 30)) {
@@ -686,6 +689,11 @@ async function milnik(g, io, p) {
   const v = volby[await rozhodni(g, io, p, 'milnik', { milnik: m, volby }, volby.map(x => x.text))];
   zapis(g, `${p.meno} – ${m.nazov}: ${v.text}.`, p);
   efekt(g, p, v.ef, m.nazov);
+  if (v.ef.deti && rnd(g) < (g.sancaDvojiciek ?? 0.02)) { // druhé dieťa = tie isté výdavky ešte raz
+    efekt(g, p, v.ef, m.nazov);
+    zapis(g, `${p.meno}: narodili sa dvojičky!`, p);
+    await io.ukaz?.(p, 'dvojicky', { deti: 2 * v.ef.deti, platba: 2 * v.ef.platba });
+  }
 }
 
 export const sklon = (n, jeden, dva, vela) => (n === 1 ? jeden : n > 1 && n < 5 ? dva : vela);

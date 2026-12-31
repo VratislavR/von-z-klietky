@@ -84,3 +84,22 @@ span.skrecok img { display: block; width: 100%; aspect-ratio: 1; border-radius: 
   .cas { left: .8rem; transform: none; text-align: left; font-size: 1rem; }
   .banner { left: 50%; }
 }
+
+/* okná: dlhý názov majetku sa zalomí vpravo, popis vľavo ostane celý */
+dialog .karta .rows dt { flex: none; max-width: 55%; }
+dialog .karta .rows dd { flex: 1; min-width: 0; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+dialog { overflow-x: hidden; max-height: calc(100dvh - 1.5rem); }
+.prostriedky { margin-bottom: 1rem; }
+.prostriedky > dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: 0 0 .5rem; }
+.prostriedky > dl > div { background: var(--surface-2); border-radius: 5px; padding: .4rem .55rem; }
+.prostriedky > dl dt { font-size: .78rem; color: var(--muted); } .prostriedky > dl dd { margin: 0; font: 700 1.05rem var(--font-h); }
+.prostriedky summary { min-height: 44px; display: flex; align-items: center; gap: .5rem; padding: 0 .6rem; border-top: 1px solid var(--border); font-weight: 700; cursor: pointer; }
+.prostriedky summary::before { content: ''; width: 8px; height: 8px; border: solid var(--fg); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.prostriedky details[open] > summary::before { transform: rotate(45deg); }
+.prostriedky details > div { max-height: 42vh; overflow-y: auto; padding: 2px; } .prostriedky .box { box-shadow: none; border: 1px solid var(--border); margin-bottom: .5rem; }
+dialog > .btns { position: sticky; bottom: -1.25rem; margin: 0 -1.25rem -1.25rem; padding: .7rem 1.25rem 1.25rem; background: var(--surface); }
+@media (min-width: 900px) { /* karta vľavo, peniaze hráča vpravo */
+  dialog:has(> .prostriedky) { width: min(920px, calc(100vw - 2rem)); }
+  dialog[open]:has(> .prostriedky) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.1rem; align-items: start; }
+  dialog:has(> .prostriedky) > :is(.kto, .btns) { grid-column: 1 / -1; }
+}

@@ -17,7 +17,7 @@ test('107 kariet a 16 profesií', () => {
 
 test('doska má 56 polí v skladbe z dizajnu §4', () => {
   assert.equal(DOSKA.length, 56);
-  assert.deepEqual(['P', 'E', 'V', 'T', 'R', 'S', 'Z', 'O', 'K', 'D', 'L'].map(pocet), [23, 9, 8, 5, 2, 2, 2, 2, 1, 1, 1]);
+  assert.deepEqual(['P', 'E', 'V', 'T', 'R', 'S', 'Z', 'O', 'K', 'D', 'L'].map(pocet), [25, 9, 8, 5, 2, 2, 2, 0, 1, 1, 1]);
   DOSKA.forEach((t, i) => assert.equal(t === 'V', i % 7 === 0));
 });
 
@@ -89,7 +89,7 @@ test('kalibrácia: 120 celoživotných partií (20 → 65) drží ciele', async 
   const { sumar: m } = await kalibruj(120, 45); // hra sa hrá vždy od 20 do 65 rokov
   console.log(JSON.stringify(m));
   assert.ok(m['bankrot %'] <= 15, `bankrotov ${m['bankrot %']} %`);
-  assert.ok(m['prvá investícia (kolo, medián)'] <= 12, 'prvá investícia príliš neskoro');
+  assert.ok(m['prvá investícia (kolo, medián)'] <= 14, 'prvá investícia príliš neskoro');
   assert.ok(m['koef medián'] >= 0.5 && m['koef medián'] <= 3, `medián koeficientu ${m['koef medián']}`);
   const kol = m['dĺžka (kôl, medián)'];
   assert.ok(kol >= 100 && kol <= 260, `hra trvá ${kol} kôl`);
@@ -113,7 +113,7 @@ test('simulácia: hra vždy skončí, čísla sú konečné, hotovosť nie je z�
 test('jedinečné karty len raz, automaty a byty po kusoch s dokupovaním', async () => {
   const { prilezitost } = await import('../js/engine.js');
   const g = novaHra({ hraci: [{ prof: 'PR10' }], seed: 1 });
-  g.podielGen = 0; // len pevné karty z balíčka
+  g.podielGen = 0; g.podielPodvod = 0; // len pevné karty z balíčka
   const p = g.hraci[0];
   p.hotovost = 100000;
   let ponuka = null;
@@ -363,7 +363,7 @@ test('generátor príležitostí: rozsah vkladu podľa balíčka, unikátne id, 
 
 test('ak hráč príležitosť už vlastní a nemôže ju kúpiť znova, ťahá sa iná', async () => {
   const { prilezitost } = await import('../js/engine.js');
-  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 12 }), p = g.hraci[0];
+  const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 12 }), p = g.hraci[0]; g.podielPodvod = 0;
   p.hotovost = 50000;
   p.aktiva.push({ id: 'M22', nazov: 'Fotovoltika', typ: 'fotovoltika', cena: 6000, vklad: 6000, uver: 0, cf: -15, ks: 1 });
   for (let i = 0; i < 30; i++) {
@@ -481,4 +481,26 @@ test('zaniknúť môžu len rizikové podnikania; nehnuteľnosti, automaty a pre
   assert.ok(drz.every(a => p.aktiva.includes(a)), 'nič z bezpečných nezaniklo');
   assert.ok(!p.aktiva.some(a => a.id === 'M11'), 'stánok časom skrachoval');
   assert.ok(vypadkov > 100);
+});
+
+test('podvody: asi 20 % príležitostí, v skrátenej hre žiadne', async () => {
+  const { pole } = await import('../js/engine.js');
+  const podiel = async skratena => {
+    const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 40, skratena }), p = g.hraci[0]; let n = 0;
+    for (let i = 0; i < 2000; i++) { p.pole = DOSKA.indexOf('P'); await pole(g, { vyber: (_, d, c, m) => { if (d === 'podvod') n++; return m.length - 1; } }, p); }
+    return n / 2000;
+  };
+  const x = await podiel(false); assert.ok(x > 0.17 && x < 0.23, `podiel ${x}`);
+  assert.equal(await podiel(true), 0);
+});
+
+test('dvojičky: dve deti, dvojnásobné výdavky a bonus, pri odmietnutí nikdy', async () => {
+  const skus = async volba => {
+    const g = novaHra({ hraci: [{ prof: 'PR08' }], seed: 41 }), p = g.hraci[0]; g.vek0 = 27; g.sancaDvojiciek = 1;
+    p.partner = true; p.hotovost = 9000; p.milniky = ['doprava', 'odchod', 'partner', 'svadba', 'byvanie']; p.stoj = 0;
+    let pred, po; await tah(g, { vyber: (_, d, c, m) => { if (d === 'milnik') { pred = { deti: p.deti, mzda: p.mzda }; return volba; } return m.length - 1; }, kocky: () => { po ??= { deti: p.deti, mzda: p.mzda, n: p.pocetDeti, r: [...(p.detiRoky || [])] }; } });
+    return { d: po.deti - pred.deti, m: po.mzda - pred.mzda, n: po.n, r: po.r };
+  };
+  assert.deepEqual(await skus(0), { d: 500, m: 200, n: 2, r: [27, 27] });
+  assert.deepEqual(await skus(1), { d: 0, m: 0, n: 0, r: [] });
 });

@@ -5,6 +5,7 @@ import { TYPY } from './data.js';
 import { postava } from './postavy.js';
 
 const N = DOSKA.length, KROK = 360 / N, V = 900, R = 1000, VRCH = 500, POMER_X = 0.42; // škrečok stojí v 42 % šírky, vidno viac dopredu
+const NAZOV = { ...POLIA, D: 'Charita' }; // na políčko kratší názov, aby bol čitateľný
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const IKONY = {
@@ -45,12 +46,12 @@ const strom = v => `<path d="M-4 4h8v${f1(-v * 0.6)}h-8z" fill="#6b4a3a"/><path 
 const na = (i, s, r = R) => `<g transform="rotate(${f1(i * KROK * 100) / 100}) translate(0 ${-r})">${s}</g>`;
 
 function policko(typ, i) {
-  const p = (d, r) => { const a = d * KROK * Math.PI / 180; return `${f1(Math.sin(a) * r)} ${f1(-Math.cos(a) * r)}`; }, a = 0.475, r1 = R - 6, r0 = R - 128, slova = POLIA[typ].split(' ');
+  const p = (d, r) => { const a = d * KROK * Math.PI / 180; return `${f1(Math.sin(a) * r)} ${f1(-Math.cos(a) * r)}`; }, a = 0.475, r1 = R - 6, r0 = R - 128, slova = NAZOV[typ].split(' ');
   const text = (y, v, s) => `<text y="${y}" font-size="${v}" text-anchor="middle">${s}</text>`;
   return `<g class="seg" data-t="${typ}" data-i="${i}" transform="rotate(${i * KROK})"><title>${i + 1}. ${POLIA[typ]}</title>
     <path class="podklad" d="M${p(-a, r1)}A${r1} ${r1} 0 0 1 ${p(a, r1)}L${p(a, r0)}A${r0} ${r0} 0 0 0 ${p(-a, r0)}Z"/>
     <g transform="translate(-20 ${-R + 18}) scale(1.667)" class="ikona"><path d="${IKONY[typ]}"/></g>
-    ${slova.length > 1 ? text(-R + 83, 21, slova[0]) + text(-R + 106, 21, slova.slice(1).join(' ')) : text(-R + 95, slova[0].length > 9 ? 16 : 22, slova[0])}</g>`;
+    ${slova.length > 1 ? text(-R + 83, 21, slova[0]) + text(-R + 106, 21, slova.slice(1).join(' ')) : text(-R + 95, 23, slova[0])}</g>`;
 }
 
 // ---------- stavba scény ----------
@@ -73,6 +74,8 @@ export function postavPlanetu(hra) {
       ${g.hraci.map((p, i) => `<g class="pfig" id="fig-${i}"><g transform="translate(0 ${-R + 8})"><g class="mera"><g class="telo"><title>${esc(p.meno)}</title>${postava(p.farba, p.zena)}</g></g></g></g>`).join('')}</g></g></svg>
     <div class="cas" id="cas"></div><div class="mapka" id="mapka"></div><div class="jadro-obsah" id="stred"></div><div class="figurky" id="figurky"></div>`;
   uhly = g.hraci.map(p => p.pole * KROK); svet = uhly[g.na];
+  // názov, ktorý sa nezmestí medzi okraje políčka, sa zmenší podľa skutočnej šírky písma
+  document.fonts.load('700 22px Fraunces', 'Príležitosť').catch(() => {}).then(() => b.querySelectorAll('.seg text').forEach(t => { const w = t.getComputedTextLength(); if (w > 88) t.setAttribute('font-size', f1(t.getAttribute('font-size') * 88 / w)); }));
 }
 
 // cisla = ukáž pri najbližších 6 poliach, čo padne na kocke; ms = dĺžka otočenia

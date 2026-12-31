@@ -60,6 +60,26 @@ export const STYLY = {
       if (i % 2) z.hat(0.04);
     },
   },
+  rock: {
+    nazov: 'Rock', bpm: 126, swing: 0,
+    A: { akordy: ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'E'], melodia: [
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 72, 74, 0, 72, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 74, 76, 0, 74, 71,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 72, 76, 0, 74, 72, 77, 0, 76, 0, 72, 0, 69, 0, 71, 0, 0, 0, 68, 0, 71, 0] },
+    B: { akordy: ['F', 'G', 'Am', 'Am', 'F', 'G', 'C', 'G'], melodia: [
+      81, 0, 0, 79, 77, 0, 76, 0, 79, 0, 0, 77, 74, 0, 71, 0, 76, 0, 0, 0, 72, 74, 76, 0, 81, 0, 79, 76, 74, 0, 72, 0,
+      77, 0, 0, 76, 72, 0, 69, 0, 74, 0, 0, 76, 79, 0, 83, 0, 84, 0, 0, 0, 83, 0, 79, 0, 79, 0, 0, 0, 74, 76, 79, 0] },
+    hraj(z, i, ak, nota, takt) {
+      const k = ak.koren - 12;
+      if (i === 0 || i === 3 || i === 6) z.gitara([k, k + 7, k + 12], i === 0 ? 0.62 : 0.4, 0.2); // power akordy
+      else z.gitara([k], 0.11, 0.13);                                                              // tlmené osminy
+      if (nota) z.gitara([nota], 0.45, 0.11, 5.5);
+      z.ton(k - 12, 0.22, 'triangle', 0.5);
+      if (i === 0 || i === 3 || i === 4) z.kick(0.9);
+      if (i === 2 || i === 6 || (takt === 7 && i > 4)) z.snare(0.42);
+      z.hat(i % 2 ? 0.05 : 0.09);
+      if (i === 0 && takt % 4 === 0) z.sum('highpass', 4000, 0.9, 0.12); // činel
+    },
+  },
   jazz: {
     nazov: 'Jazz', bpm: 132, swing: 0.33,
     A: { akordy: ['Dm7', 'G7', 'Cmaj7', 'Cmaj7', 'Em7', 'A7', 'Dm7', 'G7'], melodia: [
@@ -80,6 +100,7 @@ export const STYLY = {
   },
 };
 
+const SKRESLENIE = Float32Array.from({ length: 512 }, (_, i) => Math.tanh((i / 255.5 - 1) * 7));
 let ctx = null, hudbaGain = null, zvukyGain = null, sum = null, casovac = null, dalsiCas = 0, krok = 0;
 let styl = 'lofi', hlasitost = 0.6, stlmenie = 1;
 
@@ -111,6 +132,17 @@ function hlasy(cas, ciel) {
       g.gain.exponentialRampToValueAtTime(0.0001, cas + dlzka);
       o.connect(g).connect(ciel);
       o.start(cas); o.stop(cas + dlzka + 0.03);
+    },
+    gitara(tony, dlzka, sila, vibrato = 0) { // skreslená gitara: píly cez orezanie a reprobox (dolná priepust)
+      const sk = ctx.createWaveShaper(), f = ctx.createBiquadFilter(), g = ctx.createGain(), vstup = ctx.createGain();
+      sk.curve = SKRESLENIE; vstup.gain.value = 0.55; f.type = 'lowpass'; f.frequency.value = 2900;
+      g.gain.setValueAtTime(0, cas); g.gain.linearRampToValueAtTime(sila, cas + 0.006); g.gain.setValueAtTime(sila, cas + dlzka * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, cas + dlzka);
+      for (const m of tony) {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m);
+        if (vibrato) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vibrato; lg.gain.value = 9; l.connect(lg).connect(o.detune); l.start(cas + 0.1); l.stop(cas + dlzka); }
+        o.connect(vstup); o.start(cas); o.stop(cas + dlzka + 0.03);
+      }
+      vstup.connect(sk).connect(f).connect(g).connect(ciel);
     },
     sum(filter, freq, dlzka, sila) {
       const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
