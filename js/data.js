@@ -235,7 +235,7 @@ export const KURZY = [
 export const POISTENIA = [
   { id: 'domacnost', nazov: 'Poistenie domácnosti a elektroniky', mesacne: 10, spoluucast: 50, kryje: ['E01', 'E02', 'E08', 'E20'],
     popis: 'Rozbitý mobil, notebook, práčka či konzola: zaplatíš len spoluúčasť 50 €.' },
-  { id: 'pn', nazov: 'Poistenie PN a úrazu', mesacne: 15, popis: 'Na poli Zdravie neplatíš nič – výpadok príjmu ti preplatí poisťovňa.' },
+  { id: 'pn', nazov: 'Poistenie PN a úrazu', mesacne: 15, popis: 'Na poli Zdravie neprídeš o výplatu – výpadok príjmu preplatí poisťovňa.' },
 ];
 
 // 7 stupňov finančného zdravia – metodika Mgr. Anity Klimkovej (anitaklimkova.sk/financne-sluzby/financne-zdravie/)

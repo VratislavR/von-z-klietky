@@ -17,11 +17,18 @@ export const KOL_ZA_ROK = 8; // jedno kolo ≈ 3,5 poľa ≈ 1/16 okruhu, okruh 
 export const mesiacov = g => g.mesiacov || 3;
 export const kolZaRok = g => KOL_ZA_ROK * 3 / mesiacov(g);
 
+// Každý hráč má vlastný vek: posunie ho o štvrťrok každý prechod cez Výplatu. Bez hráča = ten, kto je na ťahu.
+// Staré uložené hry počítadlo nemajú, vek sa im dopočíta z kôl.
+const stvrtroky = (g, p) => p.stvrtrokov ?? Math.round(g.kolo * 4 / kolZaRok(g));
+export const rok = (g, p = naTahu(g)) => (g.vek0 ?? 20) + Math.floor(stvrtroky(g, p) / 4);
+export const konVek = g => (g.vek0 ?? 20) + g.maxKol / kolZaRok(g);
+export const naDochodku = (g, p) => rok(g, p) >= konVek(g); // dohral, už len čaká na ostatných
+
 // ---------- inflácia: 2 % ročne (ceny aj mzdy) + mimoriadne skoky z kariet Trh ----------
 export const INFLACIA = 0.02;
 export const ZIVOTNY_STYL = 0.5; // koľko z reálneho zvýšenia mzdy hráč „prežije“ vyššími výdavkami
 export const profesia = p => PROFESIE.find(x => x.id === p.profId) || PROFESIE.find(x => x.m === p.prof || x.z === p.prof);
-export const index = g => (1 + INFLACIA) ** (g.kolo / kolZaRok(g)) * (g.inflTrh || 1);
+export const index = g => (1 + INFLACIA) ** (stvrtroky(g, naTahu(g)) / 4) * (g.inflTrh || 1);
 const r10 = (g, x) => Math.round(x * index(g) / 10) * 10; // suma v dnešných cenách, zaokrúhlená na 10 €
 // prepočíta sumy „1 234 €“ v texte karty na dnešné ceny; presne = na 1 € ako cashflow kariet, inak na 10 € ako efekty
 export const textCien = (g, text, presne) => index(g) === 1 || !text ? text
@@ -107,7 +114,7 @@ export function novaHra({ hraci, roky = 10, skratena = false, seed = Date.now(),
       prof: sc.szco && !nazov.includes('SZČO') ? `${nazov} (SZČO)` : nazov, profId: pr.id, zakladMzda: mzda,
       mzda, zivot: zivot - najom, najom: sc.uRodicov ? 180 : najom, najomPodnajom: najom, uRodicov: !!sc.uRodicov, kolisNavyse: sc.szco ? 0.1 : 0,
       deti: 0, dlhy: [...(pr.dlh ? [{ urok: 0.08, ...pr.dlh }] : []), ...(sc.dlh ? [{ ...sc.dlh }] : [])], pozicka: 0, pozickaSplatka: 0,
-      hotovost: pr.hotovost + (sc.hotovost || 0), aktiva: [], pole: 0, okruhy: 0, stoj: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
+      hotovost: pr.hotovost + (sc.hotovost || 0), aktiva: [], pole: 0, okruhy: 0, stvrtrokov: 0, bezVyplaty: 0, dveKocky: 0, lotto: 0, bankrot: false, podvody: 0, von: false,
       partner: false, auto: !!(pr.auto || sc.auto), milniky: [], poistky: [], kurzy: [], zivotRaz: [], pocetDeti: 0, koefHist: [0],
     };
     if (p.auto) noveAuto(p, pr.auto ? pr.dlh.suma : 4000, 'praca');
@@ -417,6 +424,7 @@ async function trh(g, io, p) {
     const v = c.vsetci;
     if (v.zivotPct) g.inflTrh = (g.inflTrh || 1) * (1 + v.zivotPct / 100); // ceny kariet
     for (const h of g.hraci) {
+      if (naDochodku(g, h)) continue; // kto dohral, toho výsledok sa už nemení
       if (v.zivotPct) for (const k of ['zivot', 'najom', 'deti']) h[k] = Math.round((h[k] || 0) * (1 + v.zivotPct / 100));
       if (v.mzdaPct) h.mzda = Math.round(h.mzda * (1 + v.mzdaPct / 100));
       for (const a of h.aktiva) {
@@ -428,6 +436,7 @@ async function trh(g, io, p) {
     if (!c.ponuka) return;
   }
   for (const h of g.hraci) {
+    if (naDochodku(g, h)) continue;
     for (const a of [...h.aktiva]) {
       const nas = c.ponuka[a.typ];
       if (!nas) continue;
@@ -550,18 +559,21 @@ async function ponukaPrace(g, io, p, c) {
 
 // ---------- ťah ----------
 function vyplata(g, p) {
+  p.stvrtrokov = stvrtroky(g, p) + mesiacov(g) / 3;
   const strata = stvrtrok(g, p);
   const mes = mesiacov(g), c = C(p) - strata / mes;
   const kolis = (profesia(p)?.kolis || 0) + (p.kolisNavyse || 0), odchylka = Math.round(mes * p.mzda * kolis * (2 * rnd(g) - 1)); // provízie, prepitné, zákazky
-  const suma = mes * c + odchylka;
+  const vypadok = p.bezVyplaty > 0; // PN alebo strata práce: štvrťrok bez výplaty (záporný cashflow treba zaplatiť aj tak)
+  if (vypadok) p.bezVyplaty--;
+  const suma = vypadok ? Math.min(0, mes * c) : mes * c + odchylka;
   if (suma >= 0) p.hotovost += suma; else zaplat(g, p, -suma, 'záporný cashflow');
   p.koefHist.push(Math.round(koef(p) * 100) / 100);
   p.imanieHist.push(Math.round(imanie(p)));
-  zapis(g, `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow${Math.abs(odchylka) >= 50 ? `, ${odchylka > 0 ? 'lepší' : 'slabší'} ${mes === 12 ? 'rok' : 'štvrťrok'} o ${eur(Math.abs(odchylka))}` : ''}).`);
+  zapis(g, vypadok ? `${p.meno}: štvrťrok bez výplaty${suma < 0 ? `, treba doplatiť ${eur(-suma)}` : ''}.` : `${p.meno}: výplata ${suma >= 0 ? '+' : '−'}${eur(Math.abs(suma))} (${mes} × cashflow${Math.abs(odchylka) >= 50 ? `, ${odchylka > 0 ? 'lepší' : 'slabší'} ${mes === 12 ? 'rok' : 'štvrťrok'} o ${eur(Math.abs(odchylka))}` : ''}).`);
 }
 
 export async function pole(g, io, p) {
-  const typ = DOSKA[p.pole], b = B(p);
+  const typ = DOSKA[p.pole];
   if (g.skratena && typ === 'R') { zapis(g, `${p.meno}: pole ${POLIA[typ]} sa v skrátenej hre preskakuje.`); return; }
   switch (typ) {
     case 'P': return prilezitost(g, io, p);
@@ -599,19 +611,14 @@ export async function pole(g, io, p) {
         zapis(g, `${p.meno}: vo firme prepúšťali, ale ${p.zena ? 'ona ostala' : 'on ostal'} – istá práca.`, p);
         return io.ukaz?.(p, 'praca', { ista: true, sanca });
       }
-      if (p.prof.includes('SZČO')) { // živnostník neprichádza o mzdu, len nemá zákazky
-        p.stoj += 3;
-        zapis(g, `${p.meno} nemá zákazky: 3 kolá stojí, príjem sa nemení.`, p);
-        return io.ukaz?.(p, 'praca', { szco: true });
-      }
-      zapis(g, `${p.meno} ${p.zena ? 'prišla' : 'prišiel'} o prácu: platí ${eur(b)} (mesačné výdavky) a 2 kolá stojí.`, p);
-      await io.ukaz?.(p, 'praca', { suma: b });
-      zaplat(g, p, b, 'stratu práce'); p.stoj += 2; return;
+      p.bezVyplaty = (p.bezVyplaty || 0) + 1;
+      zapis(g, p.prof.includes('SZČO') ? `${p.meno} nemá zákazky: najbližšia výplata nepríde.` : `${p.meno} ${p.zena ? 'prišla' : 'prišiel'} o prácu: najbližšia výplata nepríde.`, p);
+      return io.ukaz?.(p, 'praca', { szco: p.prof.includes('SZČO') });
     case 'Z': {
-      const suma = ma(p, 'pn') ? 0 : r10(g, rezerva(p) ? 100 : 200) * (p.prof.includes('SZČO') ? 2 : 1); // živnostník nemá nemocenskú
-      zapis(g, `${p.meno} je na PN: −${eur(suma)}${ma(p, 'pn') ? ' (kryje poistenie)' : rezerva(p) ? ' (rezerva → polovica)' : ''}.`);
-      await io.ukaz?.(p, 'zdravie', { suma, rezerva: rezerva(p), poistene: ma(p, 'pn') });
-      return zaplat(g, p, suma, 'PN');
+      const poistene = ma(p, 'pn');
+      if (!poistene) p.bezVyplaty = (p.bezVyplaty || 0) + 1;
+      zapis(g, `${p.meno} je na PN: ${poistene ? 'výpadok príjmu kryje poistenie' : 'najbližšia výplata nepríde'}.`);
+      return io.ukaz?.(p, 'zdravie', { poistene });
     }
     case 'K': {
       const kurzy = KURZY.filter(k => !p.kurzy.includes(k.id)).map(k => ({ ...k, cena: r10(g, k.cena), mzda: k.mzda && r10(g, k.mzda) })).filter(k => k.cena <= p.hotovost);
@@ -699,13 +706,15 @@ async function milnik(g, io, p) {
 export const sklon = (n, jeden, dva, vela) => (n === 1 ? jeden : n > 1 && n < 5 ? dva : vela);
 // „2 deti (3 a 6 r.)“ – počet aj vek sa menia s časom
 export function opisDeti(g, p) {
-  const n = p.pocetDeti || 0, veky = (p.detiRoky || []).map(y => rok(g) - y).sort((a, b) => a - b);
+  const n = p.pocetDeti || 0, veky = (p.detiRoky || []).map(y => rok(g, p) - y).sort((a, b) => a - b);
   return `${n} ${sklon(n, 'dieťa', 'deti', 'detí')}${veky.length ? ` (${veky.join(' a ')} r.)` : ''}`;
 }
 
 // staré uložené hry nemajú nové polia
-function doplnStav(p) {
+function doplnStav(g, p) {
   p.najom ??= 0; p.pozickaSplatka ??= p.pozicka * 0.02; p.milniky ??= []; p.imanieHist ??= []; p.poistky ??= [];
+  p.stvrtrokov ??= stvrtroky(g, p);
+  if (p.stoj) { p.bezVyplaty = 1; p.stoj = 0; } // predtým sa stálo, teraz vypadne výplata
   p.kurzy ??= []; p.zivotRaz ??= []; p.pocetDeti ??= Math.round(p.deti / 250);
   if (p.auto && !mojeAuto(p)) noveAuto(p, 3000, 'praca');
 }
@@ -719,48 +728,52 @@ export async function tah(g, io) {
 
 export async function odohraj(g, io) {
   const p = naTahu(g);
-  doplnStav(p);
-  if (p.stoj > 0) {
-    p.stoj--; zapis(g, `${p.meno} tento ťah stojí.`);
-  } else {
-    const cakaVyhra = p.lotto > 0; // ťah, v ktorom vyhral, sa do lehoty nepočíta
-    if (p.ai) { aiSplacaj(g, p); for (const id of ['pn', 'domacnost']) if (!ma(p, id) && C(p) >= 120) poisti(g, p, id); }
-    await milnik(g, io, p);
-    const kocky = p.dveKocky > 0 ? [kocka(g), kocka(g)] : [kocka(g)];
-    if (p.dveKocky > 0) p.dveKocky--;
-    const bolBankrot = p.bankrot;
-    await io.kocky?.(p, kocky);
-    for (let s = kocky.reduce((a, b) => a + b); s > 0; s--) {
-      p.pole = (p.pole + 1) % DOSKA.length;
-      if (p.pole === 0) p.okruhy++;
-      await io.krok?.(p, s - 1);
-      if (DOSKA[p.pole] === 'V') { const pred = p.hotovost; vyplata(g, p); p.poslednaVyplata = p.hotovost - pred; await io.vyplata?.(p, p.poslednaVyplata); }
-    }
-    for (const u of g.udalosti?.splice(0) || []) await io.ukaz?.(g.hraci[u.i], u.druh, u.ctx);
-    await pole(g, io, p);
-    if (p.bankrot && !bolBankrot) await io.ukaz?.(p, 'bankrot', {});
-    if (cakaVyhra && p.lotto && !--p.lotto) { // celé 2 ťahy na investovanie, až potom sa polovica minie
-      const m = Math.min(Math.round((p.lottoSuma || 5000) / 2), Math.max(0, p.hotovost));
-      p.hotovost -= m; zapis(g, `${p.meno} neinvestoval(a) výhru – minul(a) ${eur(m)}.`, p);
-    }
-    if (!p.von && koef(p) >= 1) {
-      p.von = true;
-      zapis(g, `${p.meno} je VON Z KLIETKY! Pasívny príjem pokryje výdavky. Hrá sa ďalej, kým nebudú von všetci.`);
-      await io.ukaz?.(p, 'von', { a: A(p), b: B(p) });
-    }
+  doplnStav(g, p);
+  const cakaVyhra = p.lotto > 0; // ťah, v ktorom vyhral, sa do lehoty nepočíta
+  if (p.ai) { aiSplacaj(g, p); for (const id of ['pn', 'domacnost']) if (!ma(p, id) && C(p) >= 120) poisti(g, p, id); }
+  await milnik(g, io, p);
+  const kocky = p.dveKocky > 0 ? [kocka(g), kocka(g)] : [kocka(g)];
+  if (p.dveKocky > 0) p.dveKocky--;
+  const bolBankrot = p.bankrot;
+  await io.kocky?.(p, kocky);
+  for (let s = kocky.reduce((a, b) => a + b); s > 0; s--) {
+    p.pole = (p.pole + 1) % DOSKA.length;
+    if (p.pole === 0) p.okruhy++;
+    await io.krok?.(p, s - 1);
+    if (DOSKA[p.pole] === 'V') { const pred = p.hotovost; vyplata(g, p); p.poslednaVyplata = p.hotovost - pred; await io.vyplata?.(p, p.poslednaVyplata); }
+  }
+  for (const u of g.udalosti?.splice(0) || []) await io.ukaz?.(g.hraci[u.i], u.druh, u.ctx);
+  await pole(g, io, p);
+  if (p.bankrot && !bolBankrot) await io.ukaz?.(p, 'bankrot', {});
+  if (cakaVyhra && p.lotto && !--p.lotto) { // celé 2 ťahy na investovanie, až potom sa polovica minie
+    const m = Math.min(Math.round((p.lottoSuma || 5000) / 2), Math.max(0, p.hotovost));
+    p.hotovost -= m; zapis(g, `${p.meno} neinvestoval(a) výhru – minul(a) ${eur(m)}.`, p);
+  }
+  if (!p.von && koef(p) >= 1) {
+    p.von = true;
+    zapis(g, `${p.meno} je VON Z KLIETKY! Pasívny príjem pokryje výdavky. Hrá sa ďalej, kým nebudú von všetci.`);
+    await io.ukaz?.(p, 'von', { a: A(p), b: B(p) });
+  }
+  if (!p.dochodca && naDochodku(g, p)) {
+    p.dochodca = true;
+    zapis(g, `${p.meno} má ${konVek(g)} rokov a odchádza do dôchodku. Ostatní hrajú ďalej.`);
+    await io.ukaz?.(p, 'dochodca', { vek: konVek(g) });
   }
 }
 
+
 export function posun(g) {
-  g.na = (g.na + 1) % g.hraci.length;
-  if (g.na === 0) {
-    g.kolo++;
-    if (g.hraci.every(p => koef(p) >= 1)) { // všetci sú von z klietky – nie je na čo čakať
-      g.koniec = true; g.vsetciVon = true; zapis(g, 'Všetci hráči majú pasívny príjem aspoň na úrovni výdavkov – všetci sú von z klietky! Koniec hry.');
-    } else if (g.kolo >= g.maxKol || (g.posledneKolo !== null && g.kolo > g.posledneKolo)) {
-      g.koniec = true; zapis(g, 'Koniec hry. Ideme rátať body.');
+  do {
+    g.na = (g.na + 1) % g.hraci.length;
+    if (g.na === 0) {
+      g.kolo++;
+      if (g.hraci.every(p => koef(p) >= 1)) { // všetci sú von z klietky – nie je na čo čakať
+        g.koniec = true; g.vsetciVon = true; zapis(g, 'Všetci hráči majú pasívny príjem aspoň na úrovni výdavkov – všetci sú von z klietky! Koniec hry.');
+      } else if (g.hraci.every(p => koef(p) >= 1 || naDochodku(g, p)) || (g.posledneKolo !== null && g.kolo > g.posledneKolo)) {
+        g.koniec = true; zapis(g, 'Koniec hry. Ideme rátať body.');
+      }
     }
-  }
+  } while (!g.koniec && naDochodku(g, naTahu(g))); // kto je na dôchodku, už nehádže
 }
 
 // ---------- finančné zdravie: rovnaké pravidlá ako kalkulačka 7 stupňov na anitaklimkova.sk ----------
@@ -828,5 +841,4 @@ export function dochodok(p) {
 
 // Učiteľ ukončí hru po dohraní aktuálneho kola.
 export function ukonciPoKole(g) { if (g.posledneKolo === null) g.posledneKolo = g.kolo; }
-export const rok = g => (g.vek0 ?? 20) + Math.floor(g.kolo / kolZaRok(g));
 export { TYPY, RASTOVE };

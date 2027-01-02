@@ -36,7 +36,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 - **Bývanie:** nájom je samostatná položka výdavkov. S partnerom sa nájom delí na polovicu. Vlastný byt (míľnik vo veku 25) = koniec nájmu, ale hypotéka a nulový pasívny príjem.
 - **Míľniky života podľa veku:** 20 auto alebo MHD, 22 spoločné bývanie, 24 svadba, 25 vlastné bývanie, 26 a 29 deti (dieťa ~250 € mesačne, daňový bonus ~100 €).
 - **Kurzy na poli Vzdelanie:** odborný certifikát (1 200 €, +90 €), angličtina B2 (800 €, +60 €), rekvalifikácia (2 000 €, náhodné lepšie platené povolanie). Karta Rodina „Ponuka inej práce“ ponúkne náhodné povolanie.
-- **Poistenie** (v karte hráča, dá sa uzavrieť aj zrušiť počas ťahu): domácnosť a elektronika 10 €/mes. (vybrané extra výdaje len so spoluúčasťou 50 €), PN a úraz 15 €/mes. (Zdravie zadarmo). Poistné sa pripočíta k výdavkom B.
+- **Poistenie** (v karte hráča, dá sa uzavrieť aj zrušiť počas ťahu): domácnosť a elektronika 10 €/mes. (vybrané extra výdaje len so spoluúčasťou 50 €), PN a úraz 15 €/mes. (pri PN neprídeš o výplatu). Poistné sa pripočíta k výdavkom B.
 - **Investičné životné poistenie** (karta M23, lekcia o nevýhodnom produkte): 50 € mesačne, prvé 2 roky zjedia poplatky, potom sa sporí 85 % platieb. Dá sa zrušiť v karte hráča za odkupnú hodnotu.
 - **Celý život:** výplata je každý štvrťrok (3 × cashflow). Východ jedného hráča hru neukončí – hrá sa, kým nie sú von všetci alebo do 65 rokov.
 - **Ponúknutie karty inému hráčovi** zatiaľ nie je.
@@ -57,7 +57,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 ## Celý pracovný život a finančné zdravie
 
-- Hra sa hrá vždy od 20 do 65 rokov (výplata = štvrťrok, rok = 8 kôl, najviac 360 kôl). Učiteľ ju môže ukončiť skôr tlačidlom **Posledné kolo**.
+- **Každý hráč má vlastný vek:** štyri prechody cez Výplatu sú jeden rok. Ceny, inflácia, míľniky a bilancia sa riadia vekom hráča na ťahu. Kto má 65, ide do dôchodku a čaká, kým ostatní dohrajú. Učiteľ môže hru ukončiť skôr tlačidlom **Posledné kolo**.
 - Ťahy počítača majú pevné, pokojné tempo.
 - **Bilancia vo veku 30, 40, 50 a 60 rokov:** pre každého hráča úroveň podľa metodiky
   [7 stupňov finančného zdravia](https://www.anitaklimkova.sk/financne-sluzby/financne-zdravie/) (Mgr. Anita Klimková)
@@ -68,7 +68,7 @@ Odchýlky od papierového dizajnu (rozhodnuté pri programovaní, na diskusiu):
 
 - **Inflácia 2 % ročne:** pri každej výplate rastú mzdy, výdavky, nájom, výdavky na deti aj nájomné z nehnuteľností.
   Ceny kariet (investície, výdavky, udalosti, kurzy, ponuky práce) sú vždy v dnešných cenách. Karty Inflácia na Trhu sú mimoriadne skoky navyše.
-- **Strata práce:** zamestnanec zaplatí jeden mesiac výdavkov a 2 kolá stojí. SZČO (kaderník, elektrikár) 3 kolá stojí bez zákaziek, ale nič neplatí a príjem sa nemení.
+- **Strata práce a PN:** hráč nestojí, ale pri najbližšom prechode cez Výplatu nedostane výplatu za štvrťrok (záporný cashflow musí doplatiť). Platí aj pre SZČO. Pri PN to kryje poistenie PN a úrazu.
 - **Mínus na účte:** keď nemáš na výdavok, účet ide do mínusu (úrok 15 % ročne) až po 3 mesačné mzdy; za hranicou osobný bankrot: banka predá majetok (vlastný byt až posledný, splatí sa hypotéka) a zvyšné dlhy sa odpíšu.
 - **Doprava kedykoľvek:** v karte hráča sa dá počas ťahu prejsť medzi MHD, jazdeným autom a novým autom na úver. Auto je v súvahe, stráca 15 % ročne, predáva sa o 10 % pod trhovou cenou a splatí sa z neho úver. Povolania, ktoré auto potrebujú, na MHD prejsť nemôžu.
 - **Hypotéka** je najviac na 30 rokov a splatená do 70. roku života. **Poistné** rastie s cenami.
@@ -100,7 +100,7 @@ Vyberajú sa v nastavení (platia pre všetkých hráčov), hra vždy končí v 
 | Absolvent VŠ | 24 r. | mzda +25 %, +500 €, pôžička od rodiny 4 000 € (2 %) |
 | Remeselník na živnosti | 27 r. | mzda +35 %, výdavky +15 %, +2 200 € a auto; všetci SZČO |
 
-Pre každého SZČO platí: väčšie kolísanie príjmu, PN dvojnásobná (bez nemocenskej), štátny dôchodok 35 % mzdy namiesto 50 %.
+Pre každého SZČO platí: väčšie kolísanie príjmu, štátny dôchodok 35 % mzdy namiesto 50 %.
 Simulácia (100 partií na scenár): medián koeficientu 1,45 – 1,63, bankrot do 4 %.
 
 ## Vedľajšie biznisy
@@ -142,7 +142,7 @@ Počítačový hráč hrá „priemerne rozumne“ – kupuje investície s výn
 - **Karta Dieťa:** k výdavkom 180 € pribudol daňový bonus 100 € mesačne (približne podľa slovenského daňového bonusu na dieťa do 15 rokov – treba overiť aktuálnu sumu). Bez neho jedno dieťa poslalo profesie s C pod 100 € do bankrotu.
 - **Lacnejšie malé príležitosti:** akcie, fond, dlhopis, automat a kolobežky od 500 €, nové karty Požičovňa stanov (600 €) a 3D tlačiareň (900 €). Výnos v % sa nezmenil.
 - **Malý biznis:** výnos 40 – 44 % ročne (horná hranica rozsahu 20 – 45 % z dizajnu).
-- **PN:** 200 €, s rezervou 100 €.
+- **PN:** výpadok výplaty za štvrťrok.
 
 Dlhšia hra = viac hráčov von: pri 6 rokoch ~1 %, pri 8 rokoch ~4 %, pri 10 rokoch ~11 %. Celoživotná hra so štvrťročnou výplatou: medián 178 kôl, bankrot ~1 %, von z klietky sa dostanú všetci počítačoví hráči.
 
